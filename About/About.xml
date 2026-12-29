@@ -7,9 +7,9 @@
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>Your colony's dogs can smell when something is wrong. When a dog comes close to someone carrying a condition on your list, a letter tells you the dog is alerting to an unknown health condition, and on whom. It doesn't say what the condition is. A doctor can then examine the patient to find out.
+  <description>Your colony's dogs can smell when something is wrong. When someone comes near a dog, or walks past it, carrying a condition on your list, a letter tells you the dog is alerting to an unknown health condition, and on whom. It doesn't say what the condition is. A doctor can then examine the patient to find out.
 
-Every grown dog can do this from the start, and training makes them faster. You decide in the options which conditions dogs react to, and which animals count as dogs.
+Every grown dog can do this from the start, and training makes them better at it. You decide in the options which conditions dogs react to, and which animals count as dogs.
 
 Requires Harmony.</description>
   <modDependencies>

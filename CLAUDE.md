@@ -9,3 +9,4 @@ Studio rules come from `E:\RimWorldDev\CLAUDE.md` (loaded automatically). This f
 - **Soft dependencies:** Aliens: Xenomorph, Necroa Archovirus, The Army Of Fetid Corpses (Continued), Gloria A Las Plagas. Their harmful conditions start on the list, each only when that mod is loaded. The mod must work with all, some or none of them.
 - **Other mods' examinations:** ours never uses up, replaces or blocks another mod's (for example Realistic Diseases & Exposure).
 - **Rule tests:** `Tests/Rules/` (numbers and decisions, run without opening RimWorld); everything else is Pickle.
+- **Running Pickle:** the mod is not in the normal game's mod list, so use the isolated setup: build `Source/`, then `Pickle/Steps/`, then `run-tests.ps1 -Mod TheNoseKnows -SaveDataFolder E:/RimWorldDev/_investigations/nose-knows/gamedata`. If the setup is missing: `setup-repro.ps1 -Name nose-knows -LocalMods TheNoseKnows`.

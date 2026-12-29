@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- RimWorld 1.7 only: net10.0 (Waylith engine, .NET 10 CLR). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>TheNoseKnows</RootNamespace>
+    <AssemblyName>TheNoseKnows</AssemblyName>
+
+    <OutputPath>..\Assemblies\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+
+    <!-- Avoids stray .pdb files that can trip up RimWorld's assembly loader -->
+    <DebugType>none</DebugType>
+    <!-- .NET Core builds emit a .deps.json; RimWorld doesn't need it -->
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+
+    <Nullable>disable</Nullable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+
+    <!-- The Harmony mod's own 1.7 assembly. Override HarmonyModPath in
+         E:\RimWorldDev\Directory.Build.props if the Workshop folder moves. -->
+    <HarmonyModPath Condition="'$(HarmonyModPath)' == ''">$(RimWorldPath)\..\..\workshop\content\294100\2009463077</HarmonyModPath>
+  </PropertyGroup>
+
+  <!-- Harmony is a hard dependency (About.xml) and supplies 0Harmony.dll at runtime. -->
+  <ItemGroup>
+    <Reference Include="0Harmony">
+      <HintPath>$(HarmonyModPath)\1.7\Assemblies\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Auto-references the game's own DLLs. -->
+  <ItemGroup>
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.4984-unstable" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <RimWorldModsPath Condition="'$(RimWorldModsPath)' == ''">$(RimWorldPath)\Mods</RimWorldModsPath>
+    <ModPublishDir>$(RimWorldModsPath)\$(AssemblyName)</ModPublishDir>
+  </PropertyGroup>
+
+  <Target Name="PublishToModsFolder" AfterTargets="Build">
+    <ItemGroup>
+      <AboutFiles Include="$(ProjectDir)..\About\**\*.*" />
+      <AssemblyFiles Include="$(ProjectDir)..\Assemblies\**\*.*" />
+      <DefsFiles Include="$(ProjectDir)..\Defs\**\*.*" />
+      <TextureFiles Include="$(ProjectDir)..\Textures\**\*.*" />
+      <PatchesFiles Include="$(ProjectDir)..\Patches\**\*.*" />
+      <LanguagesFiles Include="$(ProjectDir)..\Languages\**\*.*" />
+      <!-- Pickle in-game tests: only the Pickle mod reads this folder; players never see it run.
+           The steps' sources stay behind; their DLL goes to Pickle\Assemblies. -->
+      <PickleFiles Include="$(ProjectDir)..\Pickle\**\*.*" Exclude="$(ProjectDir)..\Pickle\Steps\**\*.*" />
+    </ItemGroup>
+    <!-- Copying never removes: an earlier build's skill Def in XML would take the place of the one made in code. -->
+    <Delete Files="$(ModPublishDir)\Defs\TrainableDefs\Sniffing.xml" />
+    <Copy SourceFiles="@(AboutFiles)" DestinationFolder="$(ModPublishDir)\About\%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(AssemblyFiles)" DestinationFolder="$(ModPublishDir)\Assemblies\%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(DefsFiles)" DestinationFolder="$(ModPublishDir)\Defs\%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(TextureFiles)" DestinationFolder="$(ModPublishDir)\Textures\%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(PatchesFiles)" DestinationFolder="$(ModPublishDir)\Patches\%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(LanguagesFiles)" DestinationFolder="$(ModPublishDir)\Languages\%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(PickleFiles)" DestinationFolder="$(ModPublishDir)\Pickle\%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

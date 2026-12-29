@@ -1,0 +1,58 @@
+using RimWorld;
+using Verse;
+using Verse.AI;
+
+namespace TheNoseKnows
+{
+    /// <summary>
+    /// The order in a patient's right-click menu. The game finds this class itself. No work giver goes with it,
+    /// so doctors never start an examination on their own.
+    /// </summary>
+    public class FloatMenuOptionProvider_ExamineAfterAlert : FloatMenuOptionProvider
+    {
+        protected override bool Drafted => true;
+
+        protected override bool Undrafted => true;
+
+        protected override bool Multiselect => false;
+
+        protected override bool RequiresManipulation => true;
+
+        protected override FloatMenuOption GetSingleOptionFor(Pawn clickedPawn, FloatMenuContext context)
+        {
+            Pawn doctor = context.FirstSelectedPawn;
+            if (doctor == null || doctor == clickedPawn || doctor.WorkTypeIsDisabled(WorkTypeDefOf.Doctor)
+                || !Examination.CanBeExamined(clickedPawn))
+            {
+                return null;
+            }
+
+            string label = "TNK_OrderExamine".Translate(clickedPawn.LabelShort.Named("PATIENT"));
+            string whyNot = WhyNot(doctor, clickedPawn);
+            return whyNot != null
+                ? new FloatMenuOption(label + ": " + whyNot, null)
+                : new FloatMenuOption(label, () => doctor.jobs.TryTakeOrderedJob(
+                    JobMaker.MakeJob(NoseDefOf.TNK_ExamineAfterAlert, clickedPawn), JobTag.Misc));
+        }
+
+        private static string WhyNot(Pawn doctor, Pawn patient)
+        {
+            int cooldown = Examination.CooldownTicksLeft(patient);
+            if (cooldown > 0)
+            {
+                return "TNK_OrderCooldown".Translate(cooldown.ToStringTicksToPeriod().Named("TIME"));
+            }
+
+            if (!doctor.CanReach(patient, PathEndMode.Touch, Danger.Deadly))
+            {
+                return "TNK_OrderNoPath".Translate();
+            }
+
+            Pawn examiner = doctor.Map.reservationManager
+                .FirstRespectedReserver(patient, doctor, NoseDefOf.TNK_Examination);
+            return examiner != null && examiner != doctor
+                ? "TNK_OrderAlreadyExamined".Translate().ToString()
+                : null;
+        }
+    }
+}

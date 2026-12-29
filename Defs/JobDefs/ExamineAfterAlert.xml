@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <JobDef>
+    <defName>TNK_ExamineAfterAlert</defName>
+    <driverClass>TheNoseKnows.JobDriver_ExamineAfterAlert</driverClass>
+    <reportString>examining TargetA after a dog's alert.</reportString>
+  </JobDef>
+
+</Defs>

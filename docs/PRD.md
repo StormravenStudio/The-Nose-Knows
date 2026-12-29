@@ -43,13 +43,15 @@ Your colony's dogs can smell when something is wrong. When a dog comes close to 
 - Not visitors, raiders or wild animals.
 
 ### 5.3 Finding something
-- Now and then, a dog notices a condition on someone close to it. You don't have to give an order.
+- When someone comes near a dog, even just walking past, the dog has a chance to notice a condition on them. You don't have to give an order. Near means within 20 tiles, in the same room or both outdoors.
+- After a dog has noticed something, it needs a while before it can notice anything else. Other dogs still can.
 - It works for conditions you can't see yet, and for ones already on the health tab, as long as they're on your list.
-- An untrained dog takes a while to notice. A trained dog is much faster.
+- Training gives a dog a better chance, and it needs less time after a find.
+- A dog posted in the kitchen should catch most sick colonists as they come in to eat.
 
 ### 5.4 Training
-- Sniffing is a new skill on the dog's Training tab, taught by an animal handler like the other skills.
-- A dog without the training can still find things, only slower.
+- Sniffing is a new skill on the dog's Training tab, taught by an animal handler like the other skills. It has 7 levels, and every level counts: an untrained dog has a 30% chance and needs 16 hours after a find, a fully trained one has a 100% chance and needs 2 hours.
+- A dog without the training can still find things, only not as well.
 
 ### 5.5 The alert
 - A letter says which dog is alerting, and to whom, for example: "Rex is alerting to an unknown health condition on Ted."
@@ -108,7 +110,7 @@ Everything else starts switched off, including the base game's own diseases. You
 
 ## 9. Open Questions
 
-- **How fast?** How long an untrained and a trained dog usually take to notice something, and how close they need to be. We decide, then tune it in the playtest.
+- **How soon again?** How soon a dog that found nothing may try the same patient again. We decide (2 hours), then tune it in the playtest. (The distance, the chances and the time after a find are settled with the customer.)
 - **How hard is the examination?** How much each skill level adds to the chance. We decide, then tune it in the playtest.
 - **Can every condition be revealed?** Some mods hide their conditions in their own way. We check the four mods first. If one can't be shown on the health tab, the examination at least tells you its name.
 - **Which conditions exactly?** We go through the four mods and make the starting list.
@@ -126,3 +128,4 @@ Everything else starts switched off, including the base game's own diseases. You
 - 2026-12-28: Idea clarified with the customer: hidden and visible conditions, training as a speed boost instead of a requirement, the four starting mods, options with search by mod, and the doctor's examination in the first version.
 - 2026-12-28: The customer agreed with our listed assumptions and added one requirement: our examination must not get in the way of examinations from other mods (sections 5.6 and 7).
 - 2026-12-28: Approved, with that requirement included.
+- 2026-12-29: In the scenario review the customer changed how dogs notice (section 5.3): a chance when someone comes within 20 tiles, then a cooldown for that dog, instead of time spent close by. The customer also gave Sniffing 7 training levels (section 5.4). Everything else was approved as it was.
