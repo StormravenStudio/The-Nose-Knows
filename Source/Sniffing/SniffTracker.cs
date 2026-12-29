@@ -6,17 +6,26 @@ using Verse;
 namespace TheNoseKnows
 {
     /// <summary>
-    /// Looks over each map now and then: first for patients with a listed condition no dog has reported yet,
-    /// and only when there are some, for dogs close to them.
+    /// Looks over each map often: first for patients with a listed condition no dog has reported yet, and only
+    /// when there are some, for dogs near them. A dog gets one chance with a patient, and the next one only
+    /// later; a dog that notices something then rests.
     /// </summary>
     public class SniffTracker : GameComponent
     {
-        /// <summary>Keeps the maps' scans on different ticks.</summary>
+        /// <summary>Keeps the maps' scans on different ticks: one tick apart for each step of the map's
+        /// number, as it is one more than the time between scans.</summary>
         private const int MapTickOffset = 61;
 
         private readonly Dictionary<int, PatientRecord> records = new Dictionary<int, PatientRecord>();
 
-        private readonly Func<Pawn, float> randomRoll = dog => Rand.Value;
+        /// <summary>The dogs that have noticed something not long ago.</summary>
+        private readonly Dictionary<int, DogRecord> dogRecords = new Dictionary<int, DogRecord>();
+
+        /// <summary>When each dog last had a chance with each patient. Not saved.</summary>
+        private readonly Dictionary<(int dog, int patient), int> lastRolls = new Dictionary<(int, int), int>();
+
+        /// <summary>The dice of the game's own scans, 0 to 1 for a dog. Tests replace them.</summary>
+        internal Func<Pawn, float> dice = dog => Rand.Value;
 
         public SniffTracker(Game game)
         {
@@ -34,22 +43,31 @@ namespace TheNoseKnows
                 ? new List<PatientRecord>(records.Values)
                 : null;
             Scribe_Collections.Look(ref saved, "patients", LookMode.Deep);
+            List<DogRecord> savedDogs = Scribe.mode == LoadSaveMode.Saving
+                ? new List<DogRecord>(dogRecords.Values)
+                : null;
+            Scribe_Collections.Look(ref savedDogs, "dogs", LookMode.Deep);
             if (Scribe.mode != LoadSaveMode.LoadingVars)
             {
                 return;
             }
 
+            lastRolls.Clear();
             records.Clear();
-            if (saved == null)
-            {
-                return;
-            }
-
-            foreach (PatientRecord record in saved)
+            foreach (PatientRecord record in saved ?? new List<PatientRecord>())
             {
                 if (record != null)
                 {
                     records[record.pawnId] = record;
+                }
+            }
+
+            dogRecords.Clear();
+            foreach (DogRecord record in savedDogs ?? new List<DogRecord>())
+            {
+                if (record != null)
+                {
+                    dogRecords[record.pawnId] = record;
                 }
             }
         }
@@ -60,6 +78,7 @@ namespace TheNoseKnows
             if (tick % GenDate.TicksPerDay == 0)
             {
                 CheckAllPatients();
+                DropPastTimes(tick);
             }
 
             List<Map> maps = Find.Maps;
@@ -67,10 +86,20 @@ namespace TheNoseKnows
             {
                 if ((tick + maps[i].uniqueID * MapTickOffset) % SniffRules.ScanIntervalTicks == 0)
                 {
-                    Scan(maps[i], randomRoll);
+                    Scan(maps[i], dice);
                 }
             }
         }
+
+        /// <summary>As if no dog had noticed anything or had a chance yet. For tests.</summary>
+        internal void RestDogs()
+        {
+            dogRecords.Clear();
+            ForgetRolls();
+        }
+
+        /// <summary>Every dog may try every patient again. For tests.</summary>
+        internal void ForgetRolls() => lastRolls.Clear();
 
         /// <summary>One look over a map.</summary>
         /// <param name="roll">The dice roll of a dog, 0 to 1; below the chance is a hit.</param>
@@ -101,6 +130,7 @@ namespace TheNoseKnows
                 return;
             }
 
+            int now = Find.TickManager.TicksGame;
             List<Pawn> colony = map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer);
             for (int i = 0; i < colony.Count; i++)
             {
@@ -110,23 +140,74 @@ namespace TheNoseKnows
                     continue;
                 }
 
-                float chance = SniffRules.NoticeChance(HasLearnedSniffing(dog));
+                bool trained = HasLearnedSniffing(dog);
+                if (dogRecords.TryGetValue(dog.thingIDNumber, out DogRecord found)
+                    && SniffRules.CooldownLeft(found.lastFoundTick, now, trained) > 0)
+                {
+                    continue;
+                }
+
+                float chance = SniffRules.NoticeChance(trained);
                 foreach ((Pawn patient, List<HediffDef> conditions) in carriers)
                 {
-                    if (conditions.Count == 0 || dog == patient || !InReach(dog, patient))
+                    if (conditions.Count == 0 || dog == patient)
                     {
                         continue;
                     }
 
-                    for (int c = 0; c < conditions.Count; c++)
+                    // Cheapest first: rooms are only looked up for a pair that is near and due.
+                    int distance = (dog.Position - patient.Position).LengthHorizontalSquared;
+                    if (!SniffRules.InReach(distance, true, false))
                     {
-                        if (roll(dog) < chance)
-                        {
-                            Record(patient).AddAlert(conditions[c].defName);
-                            conditions.RemoveAt(c--);
-                            AlertLetter.Send(dog, patient);
-                        }
+                        continue;
                     }
+
+                    (int, int) pair = (dog.thingIDNumber, patient.thingIDNumber);
+                    int lastRoll = lastRolls.TryGetValue(pair, out int tick) ? tick : -1;
+                    if (!SniffRules.MayRoll(lastRoll, now) || !InReach(dog, patient, distance))
+                    {
+                        continue;
+                    }
+
+                    lastRolls[pair] = now;
+                    if (roll(dog) >= chance)
+                    {
+                        continue;
+                    }
+
+                    // One condition of one patient, and the dog is done.
+                    Record(patient).AddAlert(conditions[0].defName);
+                    conditions.RemoveAt(0);
+                    dogRecords[dog.thingIDNumber] = new DogRecord { pawnId = dog.thingIDNumber, lastFoundTick = now };
+                    AlertLetter.Send(dog, patient);
+                    break;
+                }
+            }
+        }
+
+        /// <summary>The daily clear-out of rolls and finds too old to matter.</summary>
+        private void DropPastTimes(int now)
+        {
+            var oldPairs = new List<(int, int)>();
+            foreach (KeyValuePair<(int dog, int patient), int> entry in lastRolls)
+            {
+                if (SniffRules.MayRoll(entry.Value, now))
+                {
+                    oldPairs.Add(entry.Key);
+                }
+            }
+
+            foreach ((int, int) pair in oldPairs)
+            {
+                lastRolls.Remove(pair);
+            }
+
+            foreach (DogRecord record in new List<DogRecord>(dogRecords.Values))
+            {
+                // The untrained cooldown is the longest.
+                if (SniffRules.CooldownLeft(record.lastFoundTick, now, false) == 0)
+                {
+                    dogRecords.Remove(record.pawnId);
                 }
             }
         }
@@ -296,7 +377,7 @@ namespace TheNoseKnows
             RestUtility.Awake(pawn),
             pawn.Downed);
 
-        /// <summary>All steps of the skill; a partly trained dog is as slow as an untrained one.</summary>
+        /// <summary>All steps of the skill; a partly trained dog does no better than an untrained one.</summary>
         private static bool HasLearnedSniffing(Pawn dog) =>
             dog.training != null && dog.training.HasLearned(ActiveLists.Sniffing);
 
@@ -305,16 +386,9 @@ namespace TheNoseKnows
             pawn.ageTracker.CurLifeStageIndex == pawn.RaceProps.lifeStageAges.Count - 1
             || pawn.ageTracker.CurLifeStage.reproductive;
 
-        private static bool InReach(Pawn dog, Pawn patient)
+        /// <param name="distance">The squared distance between the two.</param>
+        private static bool InReach(Pawn dog, Pawn patient, int distance)
         {
-            int distance = (dog.Position - patient.Position).LengthHorizontalSquared;
-
-            // Rooms are only looked up for pairs that are close enough.
-            if (!SniffRules.InReach(distance, true, false))
-            {
-                return false;
-            }
-
             Room dogRoom = dog.GetRoom();
             Room patientRoom = patient.GetRoom();
             bool known = dogRoom != null && patientRoom != null;

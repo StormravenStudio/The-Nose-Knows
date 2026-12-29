@@ -14,64 +14,63 @@ namespace RuleTests
         // Notice chance
 
         [Case("R1")]
-        static void UntrainedChance() => Check.Near(0.0125, SniffRules.NoticeChance(false), 1e-6, "untrained chance");
+        static void UntrainedChance() => Check.Near(0.25, SniffRules.NoticeChance(false), 1e-6, "untrained chance");
 
         [Case("R2")]
-        static void TrainedChance() => Check.Near(0.05, SniffRules.NoticeChance(true), 1e-6, "trained chance");
+        static void TrainedChance() => Check.Near(0.75, SniffRules.NoticeChance(true), 1e-6, "trained chance");
 
         [Case("R3")]
         static void TrainedAtMostAThirdOfTheTime()
         {
             float untrained = SniffRules.NoticeChance(false);
             float trained = SniffRules.NoticeChance(true);
-            Check.True(trained >= 3 * untrained, $"trained {trained} is under three times untrained {untrained}");
             Check.True(untrained > 0 && untrained <= 1, $"untrained chance {untrained}");
             Check.True(trained > 0 && trained <= 1, $"trained chance {trained}");
+            Check.True(3 * (1 / trained - 1) <= 1 / untrained - 1,
+                $"trained {trained} takes over a third of the time of untrained {untrained}");
         }
 
         [Case("R4")]
         static void TrainedDogThreeTimesAsFastOverManyTrials()
         {
-            double untrained = AverageScans(false, 20000);
-            double trained = AverageScans(true, 20000);
-            Check.True(trained <= untrained / 3, $"trained {trained} scans, untrained {untrained} scans");
+            double untrained = AverageTicksToAlert(false);
+            double trained = AverageTicksToAlert(true);
+            Check.True(trained <= untrained / 3, $"trained {trained} ticks, untrained {untrained} ticks");
         }
 
-        static double AverageScans(bool trained, int trials)
+        /// <summary>A dog close to a patient all the time, over 20,000 alerts. The first roll comes at once.</summary>
+        static double AverageTicksToAlert(bool trained)
         {
+            const int Trials = 20000;
             float chance = SniffRules.NoticeChance(trained);
-            long scans = 0;
-            for (int i = 0; i < trials; i++)
+            long waits = 0;
+            for (int i = 0; i < Trials; i++)
             {
-                do
+                while (Rand.Value >= chance)
                 {
-                    scans++;
+                    waits++;
                 }
-                while (Rand.Value >= chance);
             }
 
-            return (double)scans / trials;
+            return (double)waits * SniffRules.RetryTicks / Trials;
         }
 
         [Case("R5")]
-        static void UntrainedUsuallyWarnsInEightHours()
+        static void ThreeVisitsToAnUntrainedDog()
         {
-            double chance = HitWithinEightHours(false);
-            Check.True(chance >= 0.55 && chance <= 0.70, $"chance {chance}");
+            double chance = HitWithin(3, false);
+            Check.True(chance > 0.5, $"chance {chance}");
         }
 
         [Case("R6")]
-        static void TrainedNearlyAlwaysWarnsInEightHours()
+        static void OneVisitToATrainedDog()
         {
-            double chance = HitWithinEightHours(true);
-            Check.True(chance > 0.95, $"chance {chance}");
+            double chance = HitWithin(1, true);
+            Check.True(chance > 0.5, $"chance {chance}");
         }
 
-        static double HitWithinEightHours(bool trained)
-        {
-            int scans = 8 * ExamRules.TicksPerHour / SniffRules.ScanIntervalTicks;
-            return 1 - Math.Pow(1 - SniffRules.NoticeChance(trained), scans);
-        }
+        static double HitWithin(int rolls, bool trained) =>
+            1 - Math.Pow(1 - SniffRules.NoticeChance(trained), rolls);
 
         // Reach
 
@@ -83,16 +82,20 @@ namespace RuleTests
         static void WellInside() => Reach(true, 1, true, false);
 
         [Case("R8")]
-        static void JustInside() => Reach(true, 24, true, false);
+        static void JustInside() => Reach(true, 399, true, false);
 
         [Case("R9")]
-        static void ExactlyFiveTiles() => Reach(true, 25, true, false);
+        static void ExactlyTwentyTiles()
+        {
+            Reach(true, 400, true, false);
+            Reach(true, 400, false, true);
+        }
 
         [Case("R10")]
-        static void JustOutside() => Reach(false, 26, true, false);
+        static void JustOutside() => Reach(false, 401, true, false);
 
         [Case("R11")]
-        static void OutsideOutdoors() => Reach(false, 26, false, true);
+        static void OutsideOutdoors() => Reach(false, 401, false, true);
 
         [Case("R12")]
         static void CloseOutdoors() => Reach(true, 4, false, true);
@@ -454,5 +457,144 @@ namespace RuleTests
 
         [Case("R80")]
         static void AlertWithOldExamination() => Kept(true, 1, 100000, 900000);
+
+        // The dog's cooldown
+
+        static int Untrained => SniffRules.CooldownTicks(false);
+
+        static int Trained => SniffRules.CooldownTicks(true);
+
+        static void Resting(int expected, int lastFound, int now, bool trained) =>
+            Check.Equal(expected, SniffRules.CooldownLeft(lastFound, now, trained),
+                $"CooldownLeft({lastFound}, {now}, {trained})");
+
+        [Case("R81")]
+        static void UntrainedCooldown() => Check.Equal(30000, Untrained, "untrained cooldown");
+
+        [Case("R82")]
+        static void TrainedCooldown() => Check.Equal(10000, Trained, "trained cooldown");
+
+        [Case("R83")]
+        static void TrainedCooldownIsShorter() =>
+            Check.True(Trained > 0 && Trained < Untrained, $"trained {Trained}, untrained {Untrained}");
+
+        [Case("R84")]
+        static void NeverFoundAnything()
+        {
+            foreach (int now in new[] { 0, 100000 })
+            {
+                Resting(0, -1, now, false);
+                Resting(0, -1, now, true);
+            }
+        }
+
+        [Case("R85")]
+        static void JustFound()
+        {
+            Resting(Untrained, 100000, 100000, false);
+            Resting(Trained, 100000, 100000, true);
+        }
+
+        [Case("R86")]
+        static void Resting4000TicksIn()
+        {
+            Resting(Untrained - 4000, 100000, 104000, false);
+            Resting(Trained - 4000, 100000, 104000, true);
+        }
+
+        [Case("R87")]
+        static void OneTickBeforeTheDogIsReady()
+        {
+            Resting(1, 100000, 100000 + Untrained - 1, false);
+            Resting(1, 100000, 100000 + Trained - 1, true);
+        }
+
+        [Case("R88")]
+        static void DogExactlyReady()
+        {
+            Resting(0, 100000, 100000 + Untrained, false);
+            Resting(0, 100000, 100000 + Trained, true);
+        }
+
+        [Case("R89")]
+        static void DogLongReady()
+        {
+            Resting(0, 100000, 900000, false);
+            Resting(0, 100000, 900000, true);
+        }
+
+        [Case("R90")]
+        static void FoundAtTheFirstTick()
+        {
+            Resting(Untrained, 0, 0, false);
+            Resting(Trained, 0, 0, true);
+        }
+
+        [Case("R91")]
+        static void LearnedDuringTheCooldown()
+        {
+            int now = 100000 + Trained + 2000;
+            Check.True(Untrained - Trained - 2000 > 0, "the untrained cooldown should still be running");
+            Resting(Untrained - Trained - 2000, 100000, now, false);
+            Resting(0, 100000, now, true);
+        }
+
+        // The time between a dog's rolls for one patient
+
+        static void Rolls(bool expected, int lastRoll, int now) =>
+            Check.Equal(expected, SniffRules.MayRoll(lastRoll, now), $"MayRoll({lastRoll}, {now})");
+
+        [Case("R92")]
+        static void NeverRolled()
+        {
+            Rolls(true, -1, 0);
+            Rolls(true, -1, 100000);
+        }
+
+        [Case("R93")]
+        static void TooSoon()
+        {
+            Rolls(false, 100000, 100000);
+            Rolls(false, 100000, 100000 + SniffRules.RetryTicks - 1);
+        }
+
+        [Case("R94")]
+        static void DueAgain()
+        {
+            Rolls(true, 100000, 100000 + SniffRules.RetryTicks);
+            Rolls(true, 100000, 900000);
+        }
+
+        [Case("R95")]
+        static void RolledAtTheFirstTick()
+        {
+            Rolls(false, 0, 0);
+            Rolls(false, 0, SniffRules.RetryTicks - 1);
+            Rolls(true, 0, SniffRules.RetryTicks);
+        }
+
+        [Case("R96")]
+        static void TimeBetweenRolls() => Check.Equal(5000, SniffRules.RetryTicks, "retry");
+
+        [Case("R97")]
+        static void ScansCloseTogether() =>
+            Check.True(SniffRules.ScanIntervalTicks > 0 && SniffRules.ScanIntervalTicks <= 100,
+                $"scan interval {SniffRules.ScanIntervalTicks}");
+
+        [Case("R98")]
+        static void AverageHoursToAlert()
+        {
+            double untrained = AverageTicksToAlert(false) / ExamRules.TicksPerHour;
+            double trained = AverageTicksToAlert(true) / ExamRules.TicksPerHour;
+            Check.True(untrained >= 5.5 && untrained <= 6.5, $"untrained {untrained} hours");
+            Check.True(trained >= 0.6 && trained <= 0.75, $"trained {trained} hours");
+        }
+
+        [Case("R99")]
+        static void TwoVisitsToATrainedDog()
+        {
+            double chance = HitWithin(2, true);
+            Check.True(chance >= 0.9, $"chance {chance}");
+        }
     }
 }

@@ -81,7 +81,7 @@ namespace TheNoseKnows.Steps
                 float trained = SniffRules.NoticeChance(true);
                 ctx.Require(trained > untrained, "a trained dog's chance is not above an untrained one's");
                 float between = (untrained + trained) / 2f;
-                SniffTracker.Instance.Scan(RequireMap(ctx), dog => between);
+                SniffSteps.ScanRested(RequireMap(ctx), dog => between);
             });
         }
 

@@ -17,7 +17,7 @@ namespace TheNoseKnows.Steps
     [PickleSteps]
     public class SniffSteps
     {
-        private const float LosingRoll = 0.999f;
+        internal const float LosingRoll = 0.999f;
 
         /// <summary>The player's own settings and pause option while a scenario has changed them.</summary>
         private static NoseSettings ownSettings;
@@ -121,10 +121,18 @@ namespace TheNoseKnows.Steps
         // Scans
         // ====================================================================================
 
+        /// <summary>One scan with rested dogs: no cooldown and no earlier chance holds anybody back.</summary>
+        internal static void ScanRested(Map map, Func<Pawn, float> roll)
+        {
+            SniffTracker tracker = SniffTracker.Instance;
+            tracker.RestDogs();
+            tracker.Scan(map, roll);
+        }
+
         [When("the dogs sniff once and every roll succeeds")]
         public Task SniffAll(PickleContext ctx)
         {
-            return OnMain(() => SniffTracker.Instance.Scan(RequireMap(ctx), dog => 0f));
+            return OnMain(() => ScanRested(RequireMap(ctx), dog => 0f));
         }
 
         [When("the dogs sniff once and only the roll of {string} succeeds")]
@@ -133,7 +141,7 @@ namespace TheNoseKnows.Steps
             return OnMain(() =>
             {
                 Pawn winner = Get(ctx, name);
-                SniffTracker.Instance.Scan(RequireMap(ctx), dog => dog == winner ? 0f : LosingRoll);
+                ScanRested(RequireMap(ctx), dog => dog == winner ? 0f : LosingRoll);
             });
         }
 
@@ -171,7 +179,7 @@ namespace TheNoseKnows.Steps
                 Map map = RequireMap(ctx);
                 for (int i = 0; i < ScansPerChunk && left > 0; i++, left--)
                 {
-                    SniffTracker.Instance.Scan(map, dog => 0f);
+                    ScanRested(map, dog => 0f);
                 }
 
                 return left <= 0;

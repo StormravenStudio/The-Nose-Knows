@@ -125,10 +125,11 @@ namespace TheNoseKnows.Steps
         }
 
         /// <summary>
-        /// Times scans in which every roll fails, then the colony's ticks with both lists empty, on this
-        /// machine in this run, and compares the scan's share of a tick with the tick itself.
+        /// Times scans in which every roll fails, once with every dog and patient due a roll and once with
+        /// none due, then the colony's ticks with both lists empty, on this machine in this run, and compares
+        /// each scan's share of a tick with the tick itself.
         /// </summary>
-        [Then("one scan's time, shared over the ticks between scans, is at most {int} percent of the colony's tick time",
+        [Then("scans with every roll due and with none due each cost at most {int} percent of the colony's tick time",
             TimeoutSeconds = 1800)]
         public async Task ScanCost(PickleContext ctx, int percent)
         {
@@ -137,10 +138,15 @@ namespace TheNoseKnows.Steps
             const int TicksPerChunk = 100;
 
             int rolls = 0;
-            double scanMs = await OnMain(() =>
+            int dueRolls = 0;
+            int idleRolls = 0;
+            double dueMs = 0;
+            double idleMs = 0;
+            await OnMain(() =>
             {
                 Map map = RequireMap(ctx);
                 SniffTracker tracker = SniffTracker.Instance;
+                tracker.RestDogs();
                 Func<Pawn, float> fail = dog =>
                 {
                     rolls++;
@@ -150,20 +156,38 @@ namespace TheNoseKnows.Steps
                 // Warm up first, so that compiling the code is not measured.
                 for (int i = 0; i < 20; i++)
                 {
+                    tracker.ForgetRolls();
                     tracker.Scan(map, fail);
                 }
 
                 rolls = 0;
-                Stopwatch clock = Stopwatch.StartNew();
+                var clock = new Stopwatch();
+                for (int i = 0; i < Scans; i++)
+                {
+                    tracker.ForgetRolls();
+                    clock.Start();
+                    tracker.Scan(map, fail);
+                    clock.Stop();
+                }
+
+                dueRolls = rolls;
+                dueMs = clock.Elapsed.TotalMilliseconds / Scans;
+
+                tracker.ForgetRolls();
+                tracker.Scan(map, fail);
+                rolls = 0;
+                clock.Restart();
                 for (int i = 0; i < Scans; i++)
                 {
                     tracker.Scan(map, fail);
                 }
 
                 clock.Stop();
-                return clock.Elapsed.TotalMilliseconds / Scans;
+                idleRolls = rolls;
+                idleMs = clock.Elapsed.TotalMilliseconds / Scans;
             });
-            ctx.Require(rolls > 0, "the scans rolled no dice, so no dog was in reach of a patient and nothing was measured");
+            ctx.Require(dueRolls > 0, "the scans rolled no dice, so no dog was in reach of a patient and nothing was measured");
+            ctx.Require(idleRolls == 0, $"the scans with no roll due rolled {idleRolls} times");
 
             NoseSettings full = await OnMain(() =>
             {
@@ -219,14 +243,16 @@ namespace TheNoseKnows.Steps
             }
 
             double tickMs = tickClock.Elapsed.TotalMilliseconds / Ticks;
-            double sharedMs = scanMs / SniffRules.ScanIntervalTicks;
-            string measured = $"one scan {scanMs:F4} ms ({rolls / Scans} rolls), {sharedMs:F5} ms per tick; "
-                + $"one tick of the colony {tickMs:F4} ms; the scans are {sharedMs / tickMs * 100:F3} percent of it";
+            double dueShare = dueMs / SniffRules.ScanIntervalTicks / tickMs * 100;
+            double idleShare = idleMs / SniffRules.ScanIntervalTicks / tickMs * 100;
+            string measured = $"one tick of the colony {tickMs:F4} ms; every roll due: one scan {dueMs:F4} ms "
+                + $"({dueRolls / Scans} rolls), {dueShare:F3} percent of a tick; none due: one scan {idleMs:F4} ms, "
+                + $"{idleShare:F3} percent of a tick";
             ctx.Attach("sc-010", measured);
             await OnMain(() =>
             {
                 Log.Message(LogPrefix + "SC-010: " + measured);
-                ctx.Assert(sharedMs <= tickMs * percent / 100, measured + $", more than {percent} percent");
+                ctx.Assert(dueShare <= percent && idleShare <= percent, measured + $", more than {percent} percent");
             });
         }
 
