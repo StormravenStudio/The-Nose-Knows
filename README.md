@@ -19,6 +19,8 @@ Huskies, labradors and Yorkshire terriers count as dogs from the start; add othe
 - [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)
 - No DLC needed.
 
+Removing the mod in the middle of a colony is not clean: expect some errors when you next load that save, and what your dogs learned of Sniffing is gone. Keep a backup of the save.
+
 ## Supported mods (all optional)
 
 Aliens: Xenomorph, Necroa Archovirus, The Army Of Fetid Corpses (Continued) and Gloria A Las Plagas. Details are in [docs/connected-mods.md](docs/connected-mods.md).

@@ -30,6 +30,9 @@ namespace TheNoseKnows
         /// <summary>When our last finished examination ended; -1 for never.</summary>
         public int lastExaminedTick = -1;
 
+        /// <summary>When the daily look first did not find the patient; -1 while it is found.</summary>
+        public int missingSinceTick = -1;
+
         public bool HasAlert(string conditionDefName)
         {
             foreach (AlertRecord alert in alerts)
@@ -55,6 +58,7 @@ namespace TheNoseKnows
         {
             Scribe_Values.Look(ref pawnId, "pawnId");
             Scribe_Values.Look(ref lastExaminedTick, "lastExaminedTick", -1);
+            Scribe_Values.Look(ref missingSinceTick, "missingSinceTick", -1);
             Scribe_Collections.Look(ref alerts, "alerts", LookMode.Deep);
             if (Scribe.mode == LoadSaveMode.LoadingVars)
             {

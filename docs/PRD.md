@@ -128,4 +128,4 @@ Everything else starts switched off, including the base game's own diseases. You
 - 2026-12-28: Idea clarified with the customer: hidden and visible conditions, training as a speed boost instead of a requirement, the four starting mods, options with search by mod, and the doctor's examination in the first version.
 - 2026-12-28: The customer agreed with our listed assumptions and added one requirement: our examination must not get in the way of examinations from other mods (sections 5.6 and 7).
 - 2026-12-28: Approved, with that requirement included.
-- 2026-12-29: In the scenario review the customer changed how dogs notice (section 5.3): a chance when someone comes within 20 tiles, then a cooldown for that dog, instead of time spent close by. She also gave Sniffing 7 training levels (section 5.4). Everything else was approved as it was.
+- 2026-12-29: In the scenario review the customer changed how dogs notice (section 5.3): a chance when someone comes within 20 tiles, then a cooldown for that dog, instead of time spent close by. The customer also gave Sniffing 7 training levels (section 5.4). Everything else was approved as it was.

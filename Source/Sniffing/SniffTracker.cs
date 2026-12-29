@@ -24,6 +24,15 @@ namespace TheNoseKnows
         /// <summary>When each dog last had a chance with each patient. Not saved.</summary>
         private readonly Dictionary<(int dog, int patient), int> lastRolls = new Dictionary<(int, int), int>();
 
+        /// <summary>The dogs' Sniffing as the loaded save holds it. Only filled while a game loads.</summary>
+        private readonly Dictionary<int, SniffingValues> savedSniffing = new Dictionary<int, SniffingValues>();
+
+        private int savedSniffingIndex = -1;
+
+        /// <summary>Where Sniffing was in the list of skills when the game being loaded was saved; -1 when the
+        /// save does not say, or no game is loading.</summary>
+        internal int SavedSniffingIndex => savedSniffingIndex;
+
         /// <summary>The dice of the game's own scans, 0 to 1 for a dog. Tests replace them.</summary>
         internal Func<Pawn, float> dice = dog => Rand.Value;
 
@@ -47,9 +56,29 @@ namespace TheNoseKnows
                 ? new List<DogRecord>(dogRecords.Values)
                 : null;
             Scribe_Collections.Look(ref savedDogs, "dogs", LookMode.Deep);
+            int sniffingIndex = -1;
+            List<SniffingValues> sniffing = null;
+            if (Scribe.mode == LoadSaveMode.Saving && ActiveLists.Sniffing != null)
+            {
+                sniffingIndex = ActiveLists.Sniffing.index;
+                sniffing = SniffingOfEveryPawn();
+            }
+
+            Scribe_Values.Look(ref sniffingIndex, "sniffingIndex", -1);
+            Scribe_Collections.Look(ref sniffing, "sniffing", LookMode.Deep);
             if (Scribe.mode != LoadSaveMode.LoadingVars)
             {
                 return;
+            }
+
+            savedSniffingIndex = sniffingIndex;
+            savedSniffing.Clear();
+            foreach (SniffingValues values in sniffing ?? new List<SniffingValues>())
+            {
+                if (values != null)
+                {
+                    savedSniffing[values.pawnId] = values;
+                }
             }
 
             lastRolls.Clear();
@@ -68,6 +97,60 @@ namespace TheNoseKnows
                 if (record != null)
                 {
                     dogRecords[record.pawnId] = record;
+                }
+            }
+        }
+
+        /// <summary>What the loading save holds of one pawn's Sniffing, or null.</summary>
+        internal SniffingValues SavedSniffing(Pawn pawn) =>
+            savedSniffing.TryGetValue(pawn.thingIDNumber, out SniffingValues values) ? values : null;
+
+        /// <summary>Every pawn has its training back by now.</summary>
+        public override void LoadedGame()
+        {
+            savedSniffing.Clear();
+            savedSniffingIndex = -1;
+        }
+
+        private static List<SniffingValues> SniffingOfEveryPawn()
+        {
+            var found = new Dictionary<int, SniffingValues>();
+            foreach (Pawn pawn in EveryPawn())
+            {
+                SniffingValues values = TrainingTables.Read(pawn);
+                if (values != null)
+                {
+                    found[values.pawnId] = values;
+                }
+            }
+
+            return new List<SniffingValues>(found.Values);
+        }
+
+        /// <summary>Every pawn the game still has, the dead too. Some come more than once.</summary>
+        private static IEnumerable<Pawn> EveryPawn()
+        {
+            foreach (Pawn pawn in PawnsFinder.AllMapsWorldAndTemporary_AliveOrDead)
+            {
+                yield return pawn;
+            }
+
+            foreach (Pawn pawn in PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive)
+            {
+                yield return pawn;
+            }
+
+            // The dead on a map, in the open or in a grave.
+            var corpses = new List<Corpse>();
+            foreach (Map map in Find.Maps)
+            {
+                ThingOwnerUtility.GetAllThingsRecursively(map, ThingRequest.ForGroup(ThingRequestGroup.Corpse), corpses);
+                foreach (Corpse corpse in corpses)
+                {
+                    if (corpse.InnerPawn != null)
+                    {
+                        yield return corpse.InnerPawn;
+                    }
                 }
             }
         }
@@ -229,8 +312,8 @@ namespace TheNoseKnows
             }
         }
 
-        /// <summary>The daily look at every record, wherever its patient is. Drops those whose pawn no
-        /// longer exists.</summary>
+        /// <summary>The daily look at every record, wherever its patient is. Drops those whose pawn is gone for
+        /// good, or has not been found for several days: one on the way somewhere can be out of sight.</summary>
         private void CheckAllPatients()
         {
             if (records.Count == 0)
@@ -239,35 +322,11 @@ namespace TheNoseKnows
             }
 
             var existing = new Dictionary<int, Pawn>();
-            void Note(Pawn pawn)
+            foreach (Pawn pawn in EveryPawn())
             {
                 if (records.ContainsKey(pawn.thingIDNumber))
                 {
                     existing[pawn.thingIDNumber] = pawn;
-                }
-            }
-
-            foreach (Pawn pawn in PawnsFinder.AllMapsWorldAndTemporary_AliveOrDead)
-            {
-                Note(pawn);
-            }
-
-            foreach (Pawn pawn in PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive)
-            {
-                Note(pawn);
-            }
-
-            // The dead on a map, in the open or in a grave.
-            var corpses = new List<Corpse>();
-            foreach (Map map in Find.Maps)
-            {
-                ThingOwnerUtility.GetAllThingsRecursively(map, ThingRequest.ForGroup(ThingRequestGroup.Corpse), corpses);
-                foreach (Corpse corpse in corpses)
-                {
-                    if (corpse.InnerPawn != null)
-                    {
-                        Note(corpse.InnerPawn);
-                    }
                 }
             }
 
@@ -276,9 +335,21 @@ namespace TheNoseKnows
             {
                 if (existing.TryGetValue(record.pawnId, out Pawn pawn))
                 {
-                    Update(record, pawn, now);
+                    record.missingSinceTick = -1;
+                    if (pawn.Discarded)
+                    {
+                        records.Remove(record.pawnId);
+                    }
+                    else
+                    {
+                        Update(record, pawn, now);
+                    }
                 }
-                else
+                else if (record.missingSinceTick < 0)
+                {
+                    record.missingSinceTick = now;
+                }
+                else if (PatientRules.MissingTooLong(record.missingSinceTick, now))
                 {
                     records.Remove(record.pawnId);
                 }
@@ -326,7 +397,11 @@ namespace TheNoseKnows
             return false;
         }
 
-        private PatientRecord Record(Pawn patient)
+        /// <summary>Forgets every alert and examination. For tests.</summary>
+        internal void ForgetPatients() => records.Clear();
+
+        /// <summary>What is remembered about a pawn, made if there is nothing yet.</summary>
+        internal PatientRecord Record(Pawn patient)
         {
             if (!records.TryGetValue(patient.thingIDNumber, out PatientRecord record))
             {
@@ -359,7 +434,7 @@ namespace TheNoseKnows
             return found;
         }
 
-        internal static bool IsPatient(Pawn pawn) =>PatientRules.IsPatient(
+        internal static bool IsPatient(Pawn pawn) => PatientRules.IsPatient(
             pawn.Dead,
             pawn.RaceProps.IsMechanoid,
             pawn.IsMutant,

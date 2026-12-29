@@ -24,4 +24,4 @@ _For each "No" above: what a player would notice, and what we do about it (nothi
 - **Aliens: Xenomorph changes how it hides embryos:** our examination would still name the condition, but it might not show on the health tab, and that mod's own examination would be needed to find it. The game's own way of showing a condition doesn't work on embryos, so we call `AvP.HediffComp_XenoEmbryo.Reveal()` (specs/001-dog-health-alerts/research.md, R7). If it is renamed or removed, there is one warning in the log at startup and nothing else changes.
 
 ## Known clashes
-_Mods that don't work well with this one, what happens, and the workaround. "None known" if so._
+None known.

@@ -673,5 +673,56 @@ namespace RuleTests
                 Hit(false, roll, n - 1);
             }
         }
+
+        // Saved training
+
+        [Case("R107")]
+        static void NoSavedPosition() => Check.True(!TrainingRules.Moved(-1, 14), "moved");
+
+        [Case("R108")]
+        static void SamePosition() => Check.True(!TrainingRules.Moved(14, 14), "moved");
+
+        [Case("R109")]
+        static void SkillAddedOrRemoved()
+        {
+            Check.True(TrainingRules.Moved(14, 15), "added: not moved");
+            Check.True(TrainingRules.Moved(14, 13), "removed: not moved");
+        }
+
+        [Case("R110")]
+        static void OldPositionAnotherSkills()
+        {
+            Check.True(TrainingRules.OldSlotInUse(14, 15, 16), "added: not in use");
+            Check.True(!TrainingRules.OldSlotInUse(14, 13, 14), "removed: in use");
+            Check.True(!TrainingRules.OldSlotInUse(14, 14, 15), "not moved: in use");
+        }
+
+        [Case("R111")]
+        static void StillOursAtTheOldPosition()
+        {
+            Check.True(TrainingRules.HoldsOurs(3, true, 3, true), "learned steps");
+            Check.True(TrainingRules.HoldsOurs(0, true, 0, true), "the wish only");
+        }
+
+        [Case("R112")]
+        static void AnotherSkillsValues()
+        {
+            Check.True(!TrainingRules.HoldsOurs(2, true, 3, true), "other steps");
+            Check.True(!TrainingRules.HoldsOurs(3, false, 3, true), "other wish");
+            Check.True(!TrainingRules.HoldsOurs(0, false, 0, false), "nothing");
+        }
+
+        // Missing patients
+
+        [Case("R113")]
+        static void FoundIsNotMissing() => Check.True(!PatientRules.MissingTooLong(-1, 900000), "too long");
+
+        [Case("R114")]
+        static void MissingForFiveDays()
+        {
+            Check.True(!PatientRules.MissingTooLong(100000, 100000), "at once");
+            Check.True(!PatientRules.MissingTooLong(100000, 399999), "one tick early");
+            Check.True(PatientRules.MissingTooLong(100000, 400000), "after 5 days");
+        }
     }
 }

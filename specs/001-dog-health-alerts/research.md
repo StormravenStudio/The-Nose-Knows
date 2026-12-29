@@ -31,7 +31,7 @@ _Rewritten after the customer's scenario review; the first version had an averag
 
 **Not saving the rolls**: After loading, each pair may roll again at once. That can only make a warning come a little sooner, and saves up to dogs × carriers values.
 
-**Alternatives**: A roll in every scan (the chance would again depend on the time spent near, which she turned down); a roll only on entering the range (a patient lying in bed beside the dog would get one chance in all); a cooldown per dog and patient (she chose the dog's own).
+**Alternatives**: A roll in every scan (the chance would again depend on the time spent near, which the customer turned down); a roll only on entering the range (a patient lying in bed beside the dog would get one chance in all); a cooldown per dog and patient (the customer chose the dog's own).
 
 ## R3. Close, same room, grown, awake
 
@@ -67,6 +67,8 @@ A doorway is a room of its own, so a pawn standing in one isn't noticed for that
 **Without Odyssey (Probe P3)**: With Odyssey, only animals that list the skill are offered it. With the base game alone, the game ignores the list: husky, cow and labrador were all offered the skill and showed it, listed or not. So a narrow Harmony postfix on `Pawn_TrainingTracker.CanAssignToTrain` that answers for our skill only is needed (T024). To check the Training tab without any DLC, use the Core-only setup in `E:\RimWorldDev\_investigations\nose-knows\gamedata-nodlc` (`run-tests.ps1 -SaveDataFolder`).
 
 **Saved training (Probe P4)**: A dog's training is saved as lists of values by position (15 values each), in the order of the game's list of skills. A skill defined in XML sits before the skills of mods that load after ours and would shift their training. So the Def is created in code at the end of startup, last, followed by `TrainableUtility.Reset()` (T014). The evidence is the saved XML; the probe's stand-in for a later mod's skill also "changed" in its control load, so that part of the probe proved nothing. Not tried: by the same positional saving, a skill that a player adds to a running game later would sit just before ours and could take over the values saved for ours.
+
+**Added after review**: Confirmed in the game's code: `DefMap` saves a bare list and, on loading, only pads or cuts it to the number of skills. So the tracker also saves each dog's Sniffing by pawn id, with the position the skill had. When that position has changed, the values are put back as each animal's training loads, and the old position is cleared if it still holds them. Skills of other mods that move among themselves are left to the game.
 
 **Alternatives**: `trainableTags` (checked by the game's general rules too, so weakly trainable breeds would be left out); a patch from the start (principle VI).
 

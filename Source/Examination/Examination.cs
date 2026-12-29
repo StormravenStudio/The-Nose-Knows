@@ -13,7 +13,29 @@ namespace TheNoseKnows
     {
         /// <summary>Whether an examination has anything to look for, whatever the cooldown says.</summary>
         public static bool CanBeExamined(Pawn patient) =>
-            SniffTracker.IsPatient(patient) && Unidentified(patient).Count > 0;
+            SniffTracker.IsPatient(patient) && HasUnidentified(patient);
+
+        /// <summary>Whether <see cref="Unidentified"/> would hold anything. Makes no list, as a running
+        /// examination asks every tick.</summary>
+        private static bool HasUnidentified(Pawn patient)
+        {
+            PatientRecord record = SniffTracker.Instance.RecordFor(patient);
+            if (record == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < record.alerts.Count; i++)
+            {
+                AlertRecord alert = record.alerts[i];
+                if (!alert.identified && SniffTracker.HasCondition(patient, alert.conditionDefName))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         /// <summary>The alerts not identified yet whose condition the patient still has. The condition is
         /// looked at now, as the next scan may not have dropped the alert yet.</summary>

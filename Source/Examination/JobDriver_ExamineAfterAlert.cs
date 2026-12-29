@@ -51,12 +51,14 @@ namespace TheNoseKnows
             yield return Toils_General.Do(() => Examination.Finish(pawn, Patient, Rand.Value));
         }
 
-        /// <summary>A patient who is up is asked to stand still; one lying down is left alone.</summary>
+        /// <summary>A patient who is up is asked to stand still; one lying down is left alone, and so is one in
+        /// a mental state or hostile to the doctor.</summary>
         private void StartExamining()
         {
             examining = true;
             Pawn patient = Patient;
-            if (patient.Downed || patient.InBed() || !patient.Awake())
+            if (patient.Downed || patient.InBed() || !patient.Awake()
+                || patient.InMentalState || patient.HostileTo(pawn))
             {
                 return;
             }

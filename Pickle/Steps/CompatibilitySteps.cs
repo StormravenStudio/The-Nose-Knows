@@ -53,6 +53,60 @@ namespace TheNoseKnows.Steps
             });
         }
 
+        /// <summary>Saves, makes the file look as if it had been written with one training skill fewer before
+        /// Sniffing, and loads it: what adding a mod with such a skill does to a running colony.</summary>
+        [When("the game is reloaded as if a mod with a training skill had been added", TimeoutSeconds = 300)]
+        public Task ReloadSkillAdded(PickleContext ctx)
+        {
+            return ReloadEdited(ctx, "skill-added", (context, save) => ShiftSniffing(context, save, added: true));
+        }
+
+        /// <summary>The other way round: the file was written with one skill more before Sniffing, which holds 2
+        /// steps and the wish to be taught.</summary>
+        [When("the game is reloaded as if a mod with a training skill had been removed", TimeoutSeconds = 300)]
+        public Task ReloadSkillRemoved(PickleContext ctx)
+        {
+            return ReloadEdited(ctx, "skill-removed", (context, save) => ShiftSniffing(context, save, added: false));
+        }
+
+        private static void ShiftSniffing(PickleContext ctx, XDocument save, bool added)
+        {
+            int skills = DefDatabase<TrainableDef>.DefCount;
+            ctx.Require(ActiveLists.Sniffing != null && ActiveLists.Sniffing.index == skills - 1,
+                "Sniffing is not the last skill");
+
+            XElement recorded = OwnComponents(save).Select(c => c.Element("sniffingIndex")).FirstOrDefault(e => e != null);
+            ctx.Require(recorded != null, "the save does not say where Sniffing was");
+            recorded.Value = (added ? skills - 2 : skills).ToString();
+
+            var tables = new[] { ("wantedTrainables", "True"), ("steps", "2"), ("learned", "False") };
+            int changed = 0;
+            foreach (XElement training in save.Descendants("training").ToList())
+            {
+                foreach ((string table, string foreign) in tables)
+                {
+                    List<XElement> values = training.Element(table)?.Element("vals")?.Elements("li").ToList();
+                    if (values == null || values.Count != skills)
+                    {
+                        continue;
+                    }
+
+                    if (added)
+                    {
+                        values[skills - 2].Remove();
+                    }
+                    else
+                    {
+                        values[skills - 1].AddBeforeSelf(new XElement("li", foreign));
+                    }
+
+                    changed++;
+                }
+            }
+
+            ctx.Require(changed > 0, "no animal's saved training was changed");
+        }
+
         // ====================================================================================
         // Speed (SC-010)
         // ====================================================================================
@@ -142,12 +196,34 @@ namespace TheNoseKnows.Steps
             int idleRolls = 0;
             double dueMs = 0;
             double idleMs = 0;
+            int openAlerts = 0;
             await OnMain(() =>
             {
                 Map map = RequireMap(ctx);
                 TrainingSteps.RequireCanLose(ctx);
                 SniffTracker tracker = SniffTracker.Instance;
                 tracker.RestDogs();
+
+                // Every patient has one alert that stays open, which each scan looks at.
+                List<Pawn> alerted = map.mapPawns.AllPawnsSpawned.Where(p => SniffTracker.IsPatient(p)
+                    && p.health.hediffSet.hediffs.Any(h => ActiveLists.Conditions.Contains(h.def))).ToList();
+                foreach (Pawn patient in alerted)
+                {
+                    tracker.Record(patient).AddAlert(patient.health.hediffSet.hediffs
+                        .First(h => ActiveLists.Conditions.Contains(h.def)).def.defName);
+                }
+
+                openAlerts = alerted.Count;
+                ctx.Require(openAlerts > 0, "there is no patient to give an alert to");
+
+                // And every second one an alert whose condition is gone, for the next scan to end.
+                void SeedEnding()
+                {
+                    for (int i = 0; i < alerted.Count; i += 2)
+                    {
+                        tracker.Record(alerted[i]).AddAlert("TNK_TestConditionGone");
+                    }
+                }
                 Func<Pawn, float> fail = dog =>
                 {
                     rolls++;
@@ -166,10 +242,14 @@ namespace TheNoseKnows.Steps
                 for (int i = 0; i < Scans; i++)
                 {
                     tracker.ForgetRolls();
+                    SeedEnding();
                     clock.Start();
                     tracker.Scan(map, fail);
                     clock.Stop();
                 }
+
+                ctx.Require(!tracker.RecordFor(alerted[0]).HasAlert("TNK_TestConditionGone"),
+                    "the scans ended no alert, so ending alerts was not measured");
 
                 dueRolls = rolls;
                 dueMs = clock.Elapsed.TotalMilliseconds / Scans;
@@ -186,6 +266,9 @@ namespace TheNoseKnows.Steps
                 clock.Stop();
                 idleRolls = rolls;
                 idleMs = clock.Elapsed.TotalMilliseconds / Scans;
+
+                // So that the colony's own ticks, the measure of comparison, carry none of them.
+                tracker.ForgetPatients();
             });
             ctx.Require(dueRolls > 0, "the scans rolled no dice, so no dog was in reach of a patient and nothing was measured");
             ctx.Require(idleRolls == 0, $"the scans with no roll due rolled {idleRolls} times");
@@ -246,7 +329,8 @@ namespace TheNoseKnows.Steps
             double tickMs = tickClock.Elapsed.TotalMilliseconds / Ticks;
             double dueShare = dueMs / SniffRules.ScanIntervalTicks / tickMs * 100;
             double idleShare = idleMs / SniffRules.ScanIntervalTicks / tickMs * 100;
-            string measured = $"one tick of the colony {tickMs:F4} ms; every roll due: one scan {dueMs:F4} ms "
+            string measured = $"one tick of the colony {tickMs:F4} ms; {openAlerts} open alerts; "
+                + $"every roll due: one scan {dueMs:F4} ms "
                 + $"({dueRolls / Scans} rolls), {dueShare:F3} percent of a tick; none due: one scan {idleMs:F4} ms, "
                 + $"{idleShare:F3} percent of a tick";
             ctx.Attach("sc-010", measured);

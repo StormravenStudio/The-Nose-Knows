@@ -44,7 +44,7 @@ Also ours, for the customer to check in the scenario review. Read from the four 
 
 ### Session 2026-12-29: Building starts before the scenario review is answered
 
-The owner decided to start building with this spec as it stands. The customer has the scenario list and hasn't answered yet, so nothing below is her approval. If she wants something different, it is taken in when she answers.
+The owner decided to start building with this spec as it stands. The customer has the scenario list and hasn't answered yet, so nothing below is the customer's approval. If they want something different, it is taken in when they answer.
 
 - Q: Which scenarios and choices do we build? → A: User stories 1 to 7, the edge cases and all our own choices in this spec, unchanged.
 - Q: Does our examination count as finding a xenomorph embryo or neomorph spores, so they can be cut out without that mod's probe? → A: Yes, if it can be done cleanly; otherwise the probe stays necessary. "Cleanly" is defined in research.md, R7. This is the one exception to "never marks anything as examined in another mod".
@@ -68,7 +68,7 @@ Ours, small points the scenarios left open.
 
 ### Session 2026-12-29: The customer's scenario review
 
-She approved the scenario list, the embryo question included, and changed how dogs notice. This replaces the first answer under "Session 2026-12-29" and "Is the first pace fast enough?". The first three answers and the table are hers or approved by her; the rest she left to us. The numbers can still change in the playtest.
+The customer approved the scenario list, the embryo question included, and changed how dogs notice. This replaces the first answer under "Session 2026-12-29" and "Is the first pace fast enough?". The first three answers and the table are the customer's or approved by them; the rest she left to us. The numbers can still change in the playtest.
 
 - Q: How does a dog notice something? → A: A patient coming near a dog gives that dog a chance to discover something, even if they only walk past. No time spent together is needed.
 - Q: How near? → A: Within 20 tiles, in the same room or both outdoors.
@@ -229,7 +229,7 @@ The player has a mod that adds more breeds. They add those breeds to the dogs li
 
 The player runs a very large mod list, including one where a doctor has to examine a patient before treating them. Our mod goes into their running colony and nothing else changes: that mod's examination still works on the same patient, right after ours.
 
-**Why this priority**: The customer made this a condition of her approval, and a mod that breaks others or a save can't be released.
+**Why this priority**: The customer made this a condition of their approval, and a mod that breaks others or a save can't be released.
 
 **Independent Test**: With Realistic Diseases & Exposure active, do our examination and then that mod's on the same patient during our cooldown, and confirm both work.
 

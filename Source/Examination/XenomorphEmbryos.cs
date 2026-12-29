@@ -42,9 +42,22 @@ namespace TheNoseKnows
 
             foreach (HediffComp comp in withComps.comps)
             {
-                if (reveal.DeclaringType.IsInstanceOfType(comp))
+                if (!reveal.DeclaringType.IsInstanceOfType(comp))
+                {
+                    continue;
+                }
+
+                try
                 {
                     reveal.Invoke(comp, null);
+                }
+                catch (Exception e)
+                {
+                    reveal = null;
+                    Log.Warning($"[The Nose Knows] {CompName}.Reveal failed, and is not called again until the "
+                        + "game restarts. An examination still names an Aliens: Xenomorph embryo, but it may stay "
+                        + $"hidden on the health tab. {e.InnerException ?? e}");
+                    return;
                 }
             }
         }

@@ -83,6 +83,42 @@ namespace TheNoseKnows.Steps
             });
         }
 
+        [Given("{string} is marked to learn Sniffing")]
+        public Task MarkToLearn(PickleContext ctx, string name)
+        {
+            return OnMain(() => Training(ctx, name).SetWantedRecursive(Sniffing(ctx), true));
+        }
+
+        [Then("{string} is still marked to learn Sniffing")]
+        public Task StillMarked(PickleContext ctx, string name)
+        {
+            return OnMain(() => ctx.Assert(Training(ctx, name).GetWanted(Sniffing(ctx)),
+                $"{name} is no longer marked to learn Sniffing"));
+        }
+
+        [Then("{string} knows exactly {int} steps of Sniffing")]
+        public Task KnowsSteps(PickleContext ctx, string name, int steps)
+        {
+            return OnMain(() =>
+            {
+                int now = Steps(ctx, Training(ctx, name), Sniffing(ctx));
+                ctx.Assert(now == steps, $"{name} has {now} steps of Sniffing, not {steps}");
+            });
+        }
+
+        [Then("{string} holds nothing for the training skill before Sniffing")]
+        public Task NothingBefore(PickleContext ctx, string name)
+        {
+            return OnMain(() =>
+            {
+                Pawn_TrainingTracker training = Training(ctx, name);
+                TrainableDef before = DefDatabase<TrainableDef>.AllDefsListForReading[Sniffing(ctx).index - 1];
+                int steps = Steps(ctx, training, before);
+                ctx.Assert(steps == 0 && !training.GetWanted(before),
+                    $"{name} has {steps} steps of {before.defName}, wanted {training.GetWanted(before)}");
+            });
+        }
+
         [When("the dogs sniff once with a roll only Sniffing level {int} or higher can win")]
         public Task SniffFromLevel(PickleContext ctx, int level)
         {

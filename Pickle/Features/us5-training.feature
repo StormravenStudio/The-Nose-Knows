@@ -221,3 +221,23 @@ Feature: The Nose Knows - training makes a dog better at it
     When the dogs sniff once with a roll only Sniffing level 3 or higher can win
     Then the number of dog alert letters is 1
     And the master test save "noses-base" was not changed
+
+  # The game saves training by position in the list of skills. The save file is edited as another mod's
+  # skill, coming or going, would leave it.
+  @us5 @edge @master-save
+  Scenario Outline: Edge - a mod with a training skill is <change>, and the dogs keep their Sniffing
+    Given "Rex" has learned 3 steps of Sniffing
+    And "Rex" is marked to learn Sniffing
+    When the game is reloaded as if a mod with a training skill had been <change>
+    Then "Rex" knows exactly 3 steps of Sniffing
+    And "Rex" is still marked to learn Sniffing
+    And "Rex" holds nothing for the training skill before Sniffing
+    And "Bella" knows exactly 0 steps of Sniffing
+    When I save and reload the game
+    Then "Rex" knows exactly 3 steps of Sniffing
+    And the master test save "noses-base" was not changed
+
+    Examples:
+      | change  |
+      | added   |
+      | removed |
