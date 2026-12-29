@@ -52,6 +52,10 @@ The owner decided to start building with this spec as it stands. The customer ha
 - Q: What has to stay easy to change? → A: The distance, the times, the examination's odds and length, and the starting lists. Each is kept in one place in the code.
 - Q: What if the player has set the game itself to pause on every letter? → A: Then the game pauses for ours too, as that is the player's own choice. With any other setting our letters never pause (our reading of FR-008).
 
+### Session 2026-12-29: The options window mockup
+
+- Q: Is the mockup's layout and wording of the options window right? → A: Yes. The customer approved mockup round 1 as it is ("Clear and understandable"), with no changes: a conditions list with search by name and by mod, showing only what is ticked at first (the player switches that off to see everything); a red cross on what dogs ignore and one click to turn it on; a list of dogs; and the time between examinations. The window is built to that layout.
+
 ### Session 2026-12-29: Settled while writing the tests
 
 Ours, small points the scenarios left open.
