@@ -718,6 +718,7 @@ namespace TheNoseKnows.Steps
                     surgeon.skills.GetSkill(SkillDefOf.Medicine).Level = 20;
 
                     bool first = true;
+                    bool examReported = false;
                     foreach (string defName in new[] { "AvP_XenomorphImpregnation", "AvP_NeomorphImpregnation" })
                     {
                         foreach (float severity in new[] { 0.01f, 0.5f })
@@ -744,22 +745,31 @@ namespace TheNoseKnows.Steps
                             report.Say($"{tag} AFTER SetVisible: {State(a)}");
                             ReportRemovals(report, $"{tag} after SetVisible", shown, def);
 
+                            shown.health.RemoveHediff(a);
+
                             RecipeDef exam = DefDatabase<RecipeDef>.GetNamedSilentFail("AvP_XenoExamination");
                             if (exam != null)
                             {
+                                if (!examReported)
+                                {
+                                    ReportWrites(report, exam.Worker.GetType());
+                                    examReported = true;
+                                }
+
+                                Dictionary<string, Member> before = Members(b);
                                 report.Try($"{tag}: the mod's own examination done on a second patient", () =>
                                 {
                                     exam.Worker.ApplyOnPawn(examined, null, surgeon, new List<Thing>(), null);
                                     return State(b);
                                 });
                                 ReportRemovals(report, $"{tag} after the mod's examination", examined, def);
+                                TryFoundMembers(report, tag, shown, def, severity, before, Members(b));
                             }
                             else
                             {
                                 report.Say("no RecipeDef AvP_XenoExamination");
                             }
 
-                            shown.health.RemoveHediff(a);
                             if (examined.health.hediffSet.hediffs.Contains(b))
                             {
                                 examined.health.RemoveHediff(b);
@@ -773,6 +783,176 @@ namespace TheNoseKnows.Steps
                     report.Attach(ctx, "probe-P1");
                 }
             });
+        }
+
+        /// <summary>A field or property the condition's own class or comp holds, and its value.</summary>
+        private sealed class Member
+        {
+            public MemberInfo Info;
+            public object Value;
+
+            public bool PubliclyWritable =>
+                Info is FieldInfo f ? f.IsPublic && !f.IsInitOnly && !f.IsLiteral : ((PropertyInfo)Info).GetSetMethod(false) != null;
+
+            public string Signature => Info is FieldInfo f
+                ? $"{(f.IsPublic ? "public" : "non-public")}{(f.IsInitOnly ? " readonly" : string.Empty)} field {f.FieldType.FullName} {f.DeclaringType.FullName}.{f.Name}"
+                : $"property {((PropertyInfo)Info).PropertyType.FullName} {Info.DeclaringType.FullName}.{Info.Name} {{ public get;{(PubliclyWritable ? " public set;" : string.Empty)} }}";
+        }
+
+        /// <summary>The condition itself, then its comps, leaving out the game's own classes.</summary>
+        private static IEnumerable<object> OwnParts(Hediff hediff)
+        {
+            yield return hediff;
+            foreach (HediffComp comp in (hediff as HediffWithComps)?.comps ?? new List<HediffComp>())
+            {
+                if (comp.GetType().Assembly != typeof(Hediff).Assembly)
+                {
+                    yield return comp;
+                }
+            }
+        }
+
+        private static IEnumerable<Type> OwnTypes(object part)
+        {
+            for (Type type = part.GetType(); type != null && type.Assembly != typeof(Hediff).Assembly; type = type.BaseType)
+            {
+                yield return type;
+            }
+        }
+
+        private static Dictionary<string, Member> Members(Hediff hediff)
+        {
+            var found = new Dictionary<string, Member>();
+            foreach (object part in OwnParts(hediff))
+            {
+                foreach (Type type in OwnTypes(part))
+                {
+                    foreach (FieldInfo field in type.GetFields(AllDeclared).Where(f => !f.IsStatic))
+                    {
+                        found[$"{type.Name}.{field.Name}"] = new Member { Info = field, Value = field.GetValue(part) };
+                    }
+
+                    foreach (PropertyInfo property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                        .Where(p => p.GetGetMethod(false) != null && p.GetIndexParameters().Length == 0))
+                    {
+                        try
+                        {
+                            found[$"{type.Name}.{property.Name}"] = new Member { Info = property, Value = property.GetValue(part) };
+                        }
+                        catch (Exception)
+                        {
+                            // A getter that can't answer here tells us nothing about "found".
+                        }
+                    }
+                }
+            }
+
+            return found;
+        }
+
+        /// <summary>Which fields the examination's code writes and what it calls, read from the method
+        /// bodies of its worker and, one step further, of the mod's methods it calls.</summary>
+        private static void ReportWrites(Report report, Type worker)
+        {
+            var seen = new HashSet<MethodBase>();
+            var queue = new Queue<(MethodBase method, int depth)>(worker.GetMethods(AllDeclared).Select(m => ((MethodBase)m, 0)));
+            while (queue.Count > 0)
+            {
+                (MethodBase method, int depth) = queue.Dequeue();
+                if (!seen.Add(method))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    var writes = new List<string>();
+                    var calls = new List<string>();
+                    foreach (KeyValuePair<OpCode, object> line in PatchProcessor.ReadMethodBody(method))
+                    {
+                        if ((line.Key == OpCodes.Stfld || line.Key == OpCodes.Stsfld) && line.Value is FieldInfo field)
+                        {
+                            writes.Add($"{(field.IsPublic ? "public" : "non-public")} {field.DeclaringType?.FullName}.{field.Name}");
+                        }
+                        else if (line.Value is MethodBase called)
+                        {
+                            calls.Add($"{called.DeclaringType?.Name}.{called.Name}");
+                            if (depth < 2 && called.DeclaringType?.Assembly == worker.Assembly)
+                            {
+                                queue.Enqueue((called, depth + 1));
+                            }
+                        }
+                    }
+
+                    report.Say($"examination code {method.DeclaringType?.FullName}.{method.Name}: writes [{string.Join(", ", writes)}], calls [{string.Join(", ", calls)}]");
+                }
+                catch (Exception)
+                {
+                    // No body to read.
+                }
+            }
+        }
+
+        /// <summary>Sets on a fresh patient what the examination changed and is publicly settable, and
+        /// calls the public parameterless methods named like "found", each alone.</summary>
+        private static void TryFoundMembers(Report report, string tag, Pawn patient, HediffDef def, float severity,
+            Dictionary<string, Member> before, Dictionary<string, Member> after)
+        {
+            List<Member> changed = after.Where(m => !before.TryGetValue(m.Key, out Member old) || Show(old.Value) != Show(m.Value.Value))
+                .Select(m => m.Value).ToList();
+            report.Say($"{tag}: the examination changed: " + (changed.Count == 0 ? "no member of the condition or its comp"
+                : string.Join("; ", changed.Select(m => $"{m.Signature} -> {Show(m.Value)}"))));
+
+            var attempts = new List<(string name, Action<object> run, Type owner)>();
+            foreach (Member member in changed.Where(m => m.PubliclyWritable))
+            {
+                attempts.Add(($"set {member.Signature} = {Show(member.Value)}", part =>
+                {
+                    if (member.Info is FieldInfo field)
+                    {
+                        field.SetValue(part, member.Value);
+                    }
+                    else
+                    {
+                        ((PropertyInfo)member.Info).SetValue(part, member.Value);
+                    }
+                }, member.Info.DeclaringType));
+            }
+
+            Hediff sample = Give(patient, def, severity);
+            foreach (object part in OwnParts(sample))
+            {
+                foreach (Type type in OwnTypes(part))
+                {
+                    report.Say($"{tag}: public members of {type.FullName}: " + string.Join("; ", type
+                        .GetMembers(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                        .Select(m => $"{m.MemberType} {m}")));
+                    foreach (MethodInfo method in type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                        .Where(m => !m.IsSpecialName && m.GetParameters().Length == 0
+                            && new[] { "Found", "Discover", "Reveal", "Examin", "Detect", "Identif" }.Any(word => m.Name.Contains(word))))
+                    {
+                        attempts.Add(($"call public {method} on {type.FullName}", target => method.Invoke(target, null), type));
+                    }
+                }
+            }
+
+            patient.health.RemoveHediff(sample);
+            if (attempts.Count == 0)
+            {
+                report.Say($"{tag}: ANSWER nothing public to set or call: the examination's changes are not publicly settable, and no public method is named for it");
+            }
+
+            foreach ((string name, Action<object> run, Type owner) in attempts)
+            {
+                Hediff fresh = Give(patient, def, severity);
+                report.Try($"{tag}: fresh patient, {name}", () =>
+                {
+                    run(OwnParts(fresh).First(owner.IsInstanceOfType));
+                    return $"ANSWER Visible {fresh.Visible}, label \"{fresh.LabelCap}\"";
+                });
+                ReportRemovals(report, $"{tag} after {name}", patient, def);
+                patient.health.RemoveHediff(fresh);
+            }
         }
 
         private static Hediff Give(Pawn pawn, HediffDef def, float severity)
