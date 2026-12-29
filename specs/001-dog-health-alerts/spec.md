@@ -67,14 +67,26 @@ Ours, small points the scenarios left open.
 
 ### Session 2026-12-29: The customer's scenario review
 
-She approved the scenario list, the embryo question included, and changed how dogs notice. This replaces the first answer under "Session 2026-12-29" and "Is the first pace fast enough?". The first three answers are hers; the rest she left to us, and the numbers are tuned in the playtest.
+She approved the scenario list, the embryo question included, and changed how dogs notice. This replaces the first answer under "Session 2026-12-29" and "Is the first pace fast enough?". The first three answers and the table are hers or approved by her; the rest she left to us. The numbers can still change in the playtest.
 
 - Q: How does a dog notice something? → A: A patient coming near a dog gives that dog a chance to discover something, even if they only walk past. No time spent together is needed.
 - Q: How near? → A: Within 20 tiles, in the same room or both outdoors.
 - Q: What limits it, and what does training do? → A: When a dog discovers something, that dog has a cooldown, during which it discovers nothing else. The cooldown is the dog's own, not one per patient, and other dogs aren't affected. Training makes the cooldown shorter and the chance higher.
-- Q: How big is the chance, and how long the cooldown? → A: 25% untrained and 75% trained; 12 hours untrained and 4 hours trained.
-- Q: What if the dog finds nothing, or the patient stays? → A: The same dog gets another chance with the same patient after 2 hours, whether the patient stayed, left and came back, or walks past again. A failed chance starts no cooldown and doesn't affect the dog's chances with other patients. Near a patient all the time, an untrained dog needs about 6 hours on average and a trained one well under an hour.
-- Q: Does that work for a dog posted in the kitchen? → A: Yes. A trained dog catches 3 in 4 sick colonists the first time they come in to eat, and nearly all by the second. An untrained one catches more than half within three visits, about a day. With several sick colonists at once, the cooldown spreads one dog's finds out; more dogs, or a trained one, find them sooner.
+- Q: How many training levels, how big is the chance, and how long the cooldown? → A: Sniffing has 7 levels, and every level counts, so a partly trained dog is already better than an untrained one. In in-game hours:
+
+  | Sniffing level | Chance | Cooldown after a find |
+  |---|---|---|
+  | 0 (untrained) | 30% | 16 hours |
+  | 1 | 40% | 14 hours |
+  | 2 | 50% | 12 hours |
+  | 3 | 60% | 10 hours |
+  | 4 | 70% | 8 hours |
+  | 5 | 80% | 6 hours |
+  | 6 | 90% | 4 hours |
+  | 7 (fully trained) | 100% | 2 hours |
+
+- Q: What if the dog finds nothing, or the patient stays? → A: The same dog gets another chance with the same patient after 2 hours, whether the patient stayed, left and came back, or walks past again. A failed chance starts no cooldown and doesn't affect the dog's chances with other patients. Near a patient all the time, an untrained dog needs under 5 hours on average, and a fully trained one notices at once.
+- Q: Does that work for a dog posted in the kitchen? → A: Yes. A fully trained dog without a cooldown notices a sick colonist the first time they come in to eat. An untrained one catches about two in three within three visits, about a day. With several sick colonists at once, the cooldown spreads one dog's finds out; more dogs, or a trained one, find them sooner.
 - Q: What does a dog discover on a patient with several listed conditions? → A: One of them. The next one takes another dog, or the same dog after its cooldown.
 - Q: Does it stay light with many dogs and patients? → A: Only patients with a listed condition nobody has reported are compared with dogs, dogs on cooldown are skipped, and each dog and patient roll at most once in 2 hours. SC-010 measures it.
 
@@ -179,7 +191,7 @@ The player opens the options and sees the conditions their dogs react to. With h
 
 ### User Story 5 - Training makes a dog better at it (Priority: P2)
 
-A handler teaches Rex to sniff, through the Training tab like any other skill. From then on Rex notices things much more often than the untrained dogs, and is ready again sooner after each find.
+A handler teaches Rex to sniff, through the Training tab like any other skill. With each of the 7 levels Rex notices things more often, and is ready again sooner after each find.
 
 **Why this priority**: It makes investing in a dog worthwhile, but the mod works without it.
 
@@ -189,7 +201,7 @@ A handler teaches Rex to sniff, through the Training tab like any other skill. F
 
 1. **Given** a colony dog, **When** the player opens its Training tab, **Then** Sniffing is there as a skill, and a handler teaches it the way other skills are taught.
 2. **Given** a trained and an untrained dog in the same situation, **When** many trials are compared, **Then** the trained dog's average time to alert is at most a third of the untrained dog's, and its cooldown after a find is shorter.
-3. **Given** a dog that is partly trained, **When** it is near a patient with a listed condition, **Then** it has the untrained chance and cooldown until the skill is learned.
+3. **Given** a dog that is partly trained, **When** it is near a patient with a listed condition, **Then** it has the chance and the cooldown of the level it has reached: better than the level before, not as good as the next.
 4. **Given** an animal whose kind isn't on the dogs list, **When** the player opens its Training tab, **Then** Sniffing can't be trained.
 5. **Given** a trained dog, **When** the game is saved and loaded, **Then** it is still trained.
 
@@ -242,7 +254,7 @@ The player runs a very large mod list, including one where a doctor has to exami
 - **The patient stops being one** (a prisoner is released, an animal is sold): no new alerts. The examination is offered only while they are a patient.
 - **The patient dies:** no alerts and no examination on corpses.
 - **The dog is asleep, downed or being carried:** it doesn't notice anything until it is up and awake. It gets its chance then, if the patient is still near.
-- **A dog learns Sniffing during its cooldown:** the shorter, trained length counts at once, from the last find. If it loses the skill, the untrained length counts in the same way.
+- **A dog gains a Sniffing level during its cooldown:** the shorter length counts at once, from the last find. If it loses a level, the longer length counts in the same way.
 - **The game is saved during a dog's cooldown:** the time left is the same after loading. Chances that failed aren't remembered: after loading, a dog may get a new chance before the 2 hours are over.
 - **A patient is near for less than about a second at normal speed:** this may go unnoticed, for example when someone only clips the edge of the 20 tiles.
 - **A wall between the dog and the patient:** the dog has to be in the same room, or both outdoors.
@@ -265,8 +277,8 @@ The player runs a very large mod list, including one where a doctor has to exami
 - **FR-003**: Dogs MUST be able to notice conditions on colonists, slaves, prisoners and colony animals, other dogs included, and MUST NOT notice them on themselves, visitors, raiders or wild animals. Colonists include children, babies, and quest lodgers while the player controls them; mechanoids and ghouls are never patients.
 - **FR-004**: Dogs MUST react only to conditions on the player's list, whether or not the condition is visible on the health tab.
 - **FR-005**: A dog MUST be near the patient (within 20 tiles), awake and up, and in the same room or both outdoors, to notice anything.
-- **FR-006**: When a patient with a listed condition nobody has alerted to comes near a dog, that dog MUST get one chance to notice one such condition: 25% for an untrained dog and 75% for a trained one. Walking past, or a short visit to a room, MUST be enough. The same dog MUST get no further chance with the same patient for 2 in-game hours, and then another one if they are near. Each dog MUST have its own chances. Whatever the playtest changes, a dog trained in Sniffing MUST on average need at most a third of the time an untrained one needs.
-- **FR-031**: A dog that has noticed something MUST notice nothing more, on any patient, until its own cooldown is over: 12 in-game hours for an untrained dog and 4 for a trained one, whatever the playtest changes shorter for a trained one. A chance that fails MUST NOT start the cooldown. Other dogs MUST NOT be affected.
+- **FR-006**: When a patient with a listed condition nobody has alerted to comes near a dog, that dog MUST get one chance to notice one such condition: 30% for an untrained dog and 10 points more for each Sniffing level, up to 100% at level 7. Walking past, or a short visit to a room, MUST be enough. The same dog MUST get no further chance with the same patient for 2 in-game hours, and then another one if they are near. Each dog MUST have its own chances. Whatever the playtest changes, a dog fully trained in Sniffing MUST on average need at most a third of the time an untrained one needs.
+- **FR-031**: A dog that has noticed something MUST notice nothing more, on any patient, until its own cooldown is over: 16 in-game hours for an untrained dog and 2 fewer for each Sniffing level, down to 2 at level 7. A chance that fails MUST NOT start the cooldown. Other dogs MUST NOT be affected.
 
 **The alert**
 
@@ -277,7 +289,7 @@ The player runs a very large mod list, including one where a doctor has to exami
 **Training**
 
 - **FR-010**: Sniffing MUST be a skill on the Training tab of animals on the dogs list, taught by a handler like the other skills, and not offered for other animals.
-- **FR-011**: A dog that hasn't fully learned Sniffing MUST have the untrained chance and cooldown.
+- **FR-011**: Sniffing MUST have 7 levels, shown on the Training tab like those of other skills, and each level MUST improve both the chance and the cooldown.
 
 **The examination**
 
@@ -330,7 +342,7 @@ The player runs a very large mod list, including one where a doctor has to exami
 - **SC-008**: All options are unchanged after a restart, including entries whose mod was missing for one session.
 - **SC-009**: With 5,000 conditions to choose from, search results update with no visible delay as the player types, and a known condition can be found and added in under 30 seconds.
 - **SC-010**: With 20 dogs and 100 patients on a map, game speed is within 2% of the same colony without the mod.
-- **SC-011**: A sick colonist who comes into a room with one waiting dog three times, more than 2 hours apart, is alerted on more often than not with an untrained dog. With a trained dog, one visit is enough more often than not.
+- **SC-011**: A sick colonist who comes into a room with one waiting dog three times, more than 2 hours apart, is alerted on more often than not with an untrained dog. With a fully trained dog that has no cooldown, one visit is always enough.
 
 ## Assumptions
 
@@ -338,7 +350,7 @@ Approved by the customer on 2026-12-28: only grown dogs sniff; a dog can alert o
 
 Ours, shown to the customer in the scenario review (see also Clarifications):
 
-- **The numbers** in FR-006, FR-013, FR-014 and FR-031 are starting values, tuned in the playtest. The 20 tiles of FR-005 are the customer's own.
+- **The numbers** in FR-013 and FR-014, and the 2 hours between chances in FR-006, are starting values, tuned in the playtest. The 20 tiles, the 7 levels, and their chances and cooldowns are approved by the customer.
 - **Removing a kind from the dogs list** stops its alerts at once. Training already learned isn't erased, so it counts again if the kind is added back.
 - **The starting conditions** are the nine in Clarifications. The customer checks them in the scenario review.
 - **Showing a condition on the health tab** is tried in the running game early in the build, for the two hidden ones of Aliens: Xenomorph first. Where one can't be shown, the examination still names it (User Story 3, scenario 13).

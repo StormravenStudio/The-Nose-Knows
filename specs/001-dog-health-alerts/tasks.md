@@ -148,6 +148,14 @@
 
 **Result 2026-12-29**: passed. All rule tests (99); with DLCs 149 passed, 15 `@window` skipped; optional-mods 30 of 30; without DLCs us1, us2, us5 and loads-cleanly, after one racy test was corrected (a real scan could run just after loading). SC-010: with 20 dogs and 100 sick patients the scans take 0.76% of the game's time when no roll is due (the usual case) and 1.59% if every roll were due in every scan.
 
+**The customer's 7 levels** (came in while the above was built; spec, "The customer's scenario review"): every level improves the chance and the cooldown. Replaces the two-value numbers of T042 and the "fully learned" check of T023.
+
+- [ ] T047 [US5] Give Sniffing 7 steps in `Source/Lists/ActiveLists.cs`, and make the chance, the hit and the cooldown in `Source/Rules/SniffRules.cs` depend on the level as in data-model.md, "Rules on plain values", with `Tests/Rules/RuleTests.cs`
+- [ ] T048 [US5] Use the dog's present level in `Source/Sniffing/SniffTracker.cs` (research.md, R2), and bring the skill's description in line with contracts/player-facing.md
+- [ ] T049 [US5] Bring the steps in `Pickle/Steps/` in line with test-steps.md, "The 7 levels"
+
+**Checkpoint**: The same runs as for T046 pass again.
+
 ---
 
 ## Phase 9: User Stories 4 and 6, the options window (P2, P3)

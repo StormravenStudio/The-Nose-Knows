@@ -4,7 +4,7 @@
 
 ## Summary
 
-The whole v1 mod. A game component checks every 60 ticks whether a colony dog has a patient with a listed condition near it. The dog then rolls once, at most every 2 hours for the same patient; a hit sends one letter that doesn't name the condition and starts the dog's own cooldown. Sniffing is a special trainable that raises the chance and shortens the cooldown. A right-click order sends a doctor to examine the patient; success names the condition and shows it with the game's own `Hediff.SetVisible()`. The options save only the player's changes to the starting lists. One narrow Harmony patch keeps Sniffing to listed dogs when no DLC is active (Probe P3). Details and reasons: [research.md](./research.md).
+The whole v1 mod. A game component checks every 60 ticks whether a colony dog has a patient with a listed condition near it. The dog then rolls once, at most every 2 hours for the same patient; a hit sends one letter that doesn't name the condition and starts the dog's own cooldown. Sniffing is a special trainable with 7 levels, each raising the chance and shortening the cooldown. A right-click order sends a doctor to examine the patient; success names the condition and shows it with the game's own `Hediff.SetVisible()`. The options save only the player's changes to the starting lists. One narrow Harmony patch keeps Sniffing to listed dogs when no DLC is active (Probe P3). Details and reasons: [research.md](./research.md).
 
 ## Technical Context
 

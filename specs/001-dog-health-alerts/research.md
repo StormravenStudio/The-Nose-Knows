@@ -21,12 +21,13 @@ Sources: the game's own Def files (RimWorld 1.7), the signatures in the public `
 _Rewritten after the customer's scenario review; the first version had an average time near the patient (8 and 2 hours)._
 
 **Decision**:
-- One roll per dog and patient when they are near each other: 25% untrained, 75% trained. The same pair rolls again 5,000 ticks (2 hours) later at the earliest.
-- A hit reports the patient's first listed condition without an alert and puts the dog on cooldown: 30,000 ticks (12 hours) untrained, 10,000 (4 hours) trained. A dog that hits doesn't look at further patients in that scan.
-- Time left = the tick of the dog's last find + its present length − now, so learning the skill counts at once.
+- One roll per dog and patient when they are near each other: 30% plus 10% for each Sniffing level, so 100% at level 7. At 100% every roll is a hit, whatever the dice show. The same pair rolls again 5,000 ticks (2 hours) later at the earliest.
+- A hit reports the patient's first listed condition without an alert and puts the dog on cooldown: 40,000 ticks (16 hours) less 5,000 (2 hours) for each level, so 5,000 at level 7. A dog that hits doesn't look at further patients in that scan.
+- Time left = the tick of the dog's last find + its present length − now, so a gained level counts at once.
+- The level is the number of training steps the dog has now. The game keeps that number to itself (`Pawn_TrainingTracker`), so access to it is prepared once at startup and not searched for in every scan. If it can't be found, one log line, and a dog counts as level 7 when it has learned the skill and 0 otherwise.
 - The tick of the last find is saved per dog, as plain values. The tick of a pair's last roll is kept in memory only.
 
-**Rationale**: "Once per pair in 2 hours" covers walking past, staying and coming back with one rule, so nobody rolls again by stepping in and out of reach. With p per roll, the average wait near a patient is (1/p − 1) × 2 hours: 6 hours untrained, 0.67 trained, inside "at most a third" of FR-006. Three visits to an untrained dog: 1 − 0.75³ = 58%; one to a trained dog: 75% (SC-011). A lone sick colonist with a xenomorph embryo (32 hours) near an untrained dog a few times a day is found in time more often than not.
+**Rationale**: "Once per pair in 2 hours" covers walking past, staying and coming back with one rule, so nobody rolls again by stepping in and out of reach. With p per roll, the average wait near a patient is (1/p − 1) × 2 hours: 4.7 hours untrained, none at level 7, inside "at most a third" of FR-006. Three visits to an untrained dog: 1 − 0.7³ = 66%; one to a fully trained dog: 100% (SC-011). A lone sick colonist with a xenomorph embryo (32 hours) near an untrained dog a few times a day is found in time more often than not.
 
 **Not saving the rolls**: After loading, each pair may roll again at once. That can only make a warning come a little sooner, and saves up to dogs × carriers values.
 
@@ -59,7 +60,7 @@ A doorway is a room of its own, so a pawn standing in one isn't noticed for that
 
 ## R6. Sniffing on the Training tab
 
-**Decision**: A `TrainableDef` with `specialTrainable`, prerequisite tameness, 3 steps. The mod adds it to `race.specialTrainables` of every animal on the dogs list, at startup and whenever the options change, and takes it off the others.
+**Decision**: A `TrainableDef` with `specialTrainable`, prerequisite tameness, 7 steps (the customer's 7 levels). The mod adds it to `race.specialTrainables` of every animal on the dogs list, at startup and whenever the options change, and takes it off the others.
 
 **Rationale**: This is how the game itself gives one skill to some animals: cats have trainability "None" and can still learn Comfort. No patch is needed, and the skill also works for animals from other mods that can't learn much. What a dog has learned is stored on the dog, so removing its kind from the list doesn't erase it.
 

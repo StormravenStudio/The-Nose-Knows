@@ -64,9 +64,10 @@ A name is never in both "on" and "off". Switching a starting entry back on only 
 
 | Rule | In | Out |
 |---|---|---|
-| `SniffRules.NoticeChance` | trained | chance per roll: 0.25 or 0.75 |
-| `SniffRules.CooldownTicks` | trained | 30,000 or 10,000 |
-| `SniffRules.CooldownLeft` | last found (−1 = never), now, trained | ticks, 0 = may notice again, never negative |
+| `SniffRules.NoticeChance` | level 0 to 7 | chance per roll: 0.30 + 0.10 per level, exactly 1 at level 7; a level outside the range counts as the nearest one |
+| `SniffRules.Notices` | roll 0 to 1, level | yes when the roll is below the chance; always at a chance of 1, also for a roll of exactly 1 |
+| `SniffRules.CooldownTicks` | level 0 to 7 | 40,000 − 5,000 per level; levels outside the range as above |
+| `SniffRules.CooldownLeft` | last found (−1 = never), now, level | ticks, 0 = may notice again, never negative |
 | `SniffRules.MayRoll` | last roll of this dog for this patient (−1 = never), now | yes when never, or at least `RetryTicks` (5,000) ago |
 | `SniffRules.InReach` | squared distance, same room, both outdoors | yes / no, up to `ReachTiles` (20) |
 | `SniffRules.CanSniff` | on the list, grown, of the colony, spawned, awake, downed | yes / no |
@@ -82,7 +83,7 @@ A name is never in both "on" and "off". Switching a starting entry back on only 
 
 | Def | Name | Note |
 |---|---|---|
-| TrainableDef | `TNK_Sniffing` | Special skill, prerequisite tameness, 3 steps. Created in code at the end of startup, so that it is the last skill (research.md, R6; T014), not in XML. Its name must not change after release |
+| TrainableDef | `TNK_Sniffing` | Special skill, prerequisite tameness, 7 steps (`SniffRules.Levels`). Created in code at the end of startup, so that it is the last skill (research.md, R6; T014), not in XML. Its name must not change after release |
 | JobDef | `TNK_ExamineAfterAlert` | |
 | ReservationLayerDef | `TNK_Examination` | |
 | LetterDef | `TNK_DogAlert`, `TNK_Identified` | |
