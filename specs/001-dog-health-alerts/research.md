@@ -70,6 +70,8 @@ A doorway is a room of its own, so a pawn standing in one isn't noticed for that
 
 **Added after review**: Confirmed in the game's code: `DefMap` saves a bare list and, on loading, only pads or cuts it to the number of skills. So the tracker also saves each dog's Sniffing by pawn id, with the position the skill had. When that position has changed, the values are put back as each animal's training loads, and the old position is cleared if it still holds them. Skills of other mods that move among themselves are left to the game.
 
+**Icon (added after the look check)**: The game draws a skill's icon only as the header of an Animals tab column, and only for skills that aren't special. So a prefix and postfix on `TrainingCardUtility.TryDrawTrainableRow` draw ours, 16 px, in the free gap between the checkbox and "n / 7" on the Sniffing row.
+
 **Alternatives**: `trainableTags` (checked by the game's general rules too, so weakly trainable breeds would be left out); a patch from the start (principle VI).
 
 ## R7. Showing a condition, and the xenomorph embryo
