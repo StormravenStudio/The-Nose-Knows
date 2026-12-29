@@ -14,11 +14,33 @@
 
 Settled by the dev side, as the PRD's open questions leave these to us. The customer sees them in the scenario review, and the numbers are tuned in the playtest.
 
-- Q: How close does a dog have to be, and how long does it take? → A: Within 5 tiles, in the same room or both outdoors. An untrained dog needs 24 in-game hours close to the patient on average, a trained one 6. The time doesn't have to be in one stretch, and every dog has its own chance, so more dogs notice sooner.
+- Q: How close does a dog have to be, and how long does it take? → A: Within 5 tiles, in the same room or both outdoors. An untrained dog needs 8 in-game hours close to the patient on average, a trained one 2 (first set at 24 and 6; changed the same day, see "Reading the starter mods"). The time doesn't have to be in one stretch, and every dog has its own chance, so more dogs notice sooner.
 - Q: How long does an examination take, and how likely is it to work? → A: One in-game hour, with no medicine and no bed needed. The chance is 20% at Medical 0 and rises evenly to 95% at Medical 20. Nothing but the doctor's Medical skill changes it.
 - Q: What does one examination cover when a patient has several unidentified alerts? → A: All of them, with one roll.
 - Q: Who counts as a patient in the unusual cases? → A: Children and babies of the colony do, and so do quest lodgers and other temporary colonists while the player controls them. Mechanoids and ghouls don't.
 - Q: What if a condition turns into a different one, as some infections do when they progress? → A: The new one is a condition of its own. If it is on the list, dogs can alert to it with its own letter.
+
+### Session 2026-12-29: Reading the starter mods
+
+Also ours, for the customer to check in the scenario review. Read from the four mods and Realistic Diseases & Exposure as downloaded that day. All five load together on RimWorld 1.7 without errors at startup, although two of them (Necroa Archovirus and Gloria A Las Plagas) only list 1.6.
+
+- Q: Which conditions are on the starting list? → A: The nine infections and parasites a colonist or animal can catch and that can still be acted on:
+
+  | Mod | Condition | Hidden by the mod? |
+  |---|---|---|
+  | Aliens: Xenomorph | xenomorph embryo | Yes, until that mod's own examination finds it |
+  | Aliens: Xenomorph | neomorph spores | Yes, in the same way |
+  | Aliens: Xenomorph | parasitic fever | No |
+  | Necroa Archovirus | necroa | No |
+  | The Army Of Fetid Corpses (Continued) | airborne necronoid infection | Only at first |
+  | The Army Of Fetid Corpses (Continued) | necronoid infection | Until the game discovers it |
+  | Gloria A Las Plagas | las Plagas | No |
+  | Gloria A Las Plagas | las Plagas (Superior) | No |
+  | Gloria A Las Plagas | las Plagas (Dominant) | No |
+
+- Q: What was left off, and why? → A: Things a dog's warning adds nothing to: a facehugger (it is on the face, and the victim is unconscious), venoms, burns and other effects of a fight, necronoid incubation (it kills within moments), hosts Las Plagas has already taken over, the brain parasite implant (someone puts it in on purpose), and buffs, drugs and traits of the mods' own creatures. The player can add any of them in the options.
+- Q: Is the first pace fast enough? → A: No. A xenomorph embryo and neomorph spores grow from nothing to deadly in about 32 hours. At 24 hours close by on average, an untrained dog would usually be too late for the conditions the customer most wants to find. So it is now 8 hours untrained and 2 trained: a patient who spends 8 of those hours near one untrained dog gets a warning about 6 times out of 10, and with a trained dog nearly always.
+- Q: Two of these mods have examinations of their own. How does ours fit with them? → A: Aliens: Xenomorph has a painful probe that finds embryos, and only a found embryo can be cut out. Realistic Diseases & Exposure hides illnesses until its own examination and won't have them treated before that. Ours names the condition and shows it on the health tab where that mod lets us. It never marks anything as examined or diagnosed in another mod by itself, and never removes the need for, or the possibility of, that mod's examination. For the embryo we would like ours to count as finding it, so it can be cut out without the probe: the customer decides in the scenario review. If it can't be done cleanly, the probe stays necessary.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -167,6 +189,8 @@ The player runs a very large mod list, including one where a doctor has to exami
 4. **Given** a colony started without the mod, **When** the mod is added and the save is loaded, **Then** there are no errors, and dogs and conditions already there work as described.
 5. **Given** listed conditions or animals from a mod that is then removed, **When** the game starts and the save is loaded, **Then** there are no errors, and they work again if that mod comes back.
 6. **Given** a colony with many dogs, patients and conditions, **When** the game runs, **Then** the dogs cause no slowdown the player would notice.
+7. **Given** Aliens: Xenomorph is active and our examination has just finished on a patient, successful or not, **When** the player orders that mod's own probe on the same patient, **Then** it can be done at once and works as usual.
+8. **Given** an illness Realistic Diseases & Exposure keeps hidden, **When** our examination identifies it, **Then** the player is told its name, and that mod's own examination and treatment go on as if ours hadn't happened.
 
 ### Edge Cases
 
@@ -199,7 +223,7 @@ The player runs a very large mod list, including one where a doctor has to exami
 - **FR-003**: Dogs MUST be able to notice conditions on colonists, slaves, prisoners and colony animals, other dogs included, and MUST NOT notice them on themselves, visitors, raiders or wild animals. Colonists include children, babies, and quest lodgers while the player controls them; mechanoids and ghouls are never patients.
 - **FR-004**: Dogs MUST react only to conditions on the player's list, whether or not the condition is visible on the health tab.
 - **FR-005**: A dog MUST be close to the patient (within 5 tiles), awake and up, and in the same room or both outdoors, to notice anything.
-- **FR-006**: Noticing MUST take a varying amount of time spent close to the patient, in one stretch or several: on average 24 in-game hours for an untrained dog and 6 for a trained one. Each dog MUST have its own chance. Whatever the playtest changes, a dog trained in Sniffing MUST on average need at most a third of the time an untrained one needs.
+- **FR-006**: Noticing MUST take a varying amount of time spent close to the patient, in one stretch or several: on average 8 in-game hours for an untrained dog and 2 for a trained one. Each dog MUST have its own chance. Whatever the playtest changes, a dog trained in Sniffing MUST on average need at most a third of the time an untrained one needs.
 
 **The alert**
 
@@ -229,7 +253,7 @@ The player runs a very large mod list, including one where a doctor has to exami
 - **FR-021**: The options MUST show the animals that count as dogs, and let the player add, remove and search animals from the base game and other mods.
 - **FR-022**: The options MUST let the player set the examination cooldown, from none to 5 days. It starts at half a day (12 in-game hours).
 - **FR-023**: Changed options MUST apply without a restart and MUST be kept after a restart and after an update of the mod.
-- **FR-024**: The conditions list MUST start with the chosen harmful conditions of Aliens: Xenomorph, Necroa Archovirus, The Army Of Fetid Corpses (Continued) and Gloria A Las Plagas, each only when that mod is active. Every other condition MUST start off.
+- **FR-024**: The conditions list MUST start with the nine harmful conditions of Aliens: Xenomorph, Necroa Archovirus, The Army Of Fetid Corpses (Continued) and Gloria A Las Plagas listed in Clarifications ("Reading the starter mods"), each only when that mod is active. Every other condition MUST start off.
 - **FR-025**: The dogs list MUST start with the husky, the labrador retriever and the Yorkshire terrier.
 
 **Compatibility and saves**
@@ -271,7 +295,7 @@ Ours, shown to the customer in the scenario review (see also Clarifications):
 
 - **The numbers** in FR-005, FR-006, FR-013 and FR-014 are starting values, tuned in the playtest.
 - **Removing a kind from the dogs list** stops its alerts at once. Training already learned isn't erased, so it counts again if the kind is added back.
-- **The starting conditions** are picked by reading the four mods before the scenario review, where the customer sees the picks.
-- **How each mod hides its conditions** is checked at the same time. Where one can't be shown on the health tab, the examination still names it (User Story 3, scenario 13).
+- **The starting conditions** are the nine in Clarifications. The customer checks them in the scenario review.
+- **Showing a condition on the health tab** is tried in the running game early in the build, for the two hidden ones of Aliens: Xenomorph first. Where one can't be shown, the examination still names it (User Story 3, scenario 13).
 
 Out of scope: treating or slowing conditions, new conditions, new animals, changes to other mods, and dogs checking visitors, raiders or wild animals.
