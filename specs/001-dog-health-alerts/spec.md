@@ -1,0 +1,264 @@
+# Feature Specification: Dog Health Alerts
+
+**Feature Branch**: `001-dog-health-alerts`
+
+**Created**: 2026-12-29
+
+**Status**: Draft
+
+**Input**: User description: "The Nose Knows, the whole v1 mod. Source of truth: docs/PRD.md (Status: Approved by the customer on 2026-12-28). The colony's grown dogs notice listed health conditions on colonists, slaves, prisoners and colony animals close to them. A letter names the dog and the patient, never the condition. Sniffing is a skill on the Training tab that makes dogs faster but isn't required. After an alert, the player can order a doctor to examine the patient; the chance to identify the condition rises with Medical skill, with a cooldown per patient (half a day by default). The options hold the list of conditions (search, filter by mod), the list of animals that count as dogs, and the cooldown. The list starts with the harmful conditions of four optional mods. Our examination never gets in the way of another mod's."
+
+## User Scenarios & Testing *(mandatory)*
+
+In every scenario, "listed" means the condition is on the player's conditions list, "dog" means a grown colony animal of a kind on the player's dogs list, and "patient" means a colonist, slave, prisoner or colony animal.
+
+### User Story 1 - A dog warns you (Priority: P1)
+
+A colonist is carrying a parasite that nothing on the screen shows yet. The colony's husky spends time near them, and after a while a letter arrives: "Rex is alerting to an unknown health condition on Ted." The player clicks it and the camera goes to Ted. The letter doesn't say what is wrong, only that something is.
+
+**Why this priority**: This is the heart of the mod. A hidden condition no longer catches the player completely by surprise, even without training, examinations or changed options.
+
+**Independent Test**: Put an untrained grown husky close to a colonist with a listed hidden condition, let time pass, and confirm that one letter arrives naming the dog and the colonist but not the condition.
+
+**Acceptance Scenarios**:
+
+1. **Given** an untrained dog close to a colonist with a listed condition the player can't see yet, **When** enough time passes, **Then** a letter says which dog is alerting to an unknown health condition, and on whom.
+2. **Given** a listed condition that already shows on the patient's health tab, **When** a dog spends enough time close to the patient, **Then** the dog alerts in the same way.
+3. **Given** any alert, **When** the player reads the letter's title and text, **Then** neither contains the condition's name, its description or the mod it comes from.
+4. **Given** the game is running, **When** an alert letter arrives, **Then** the game doesn't pause.
+5. **Given** an alert letter, **When** the player follows it, **Then** the camera goes to the patient.
+6. **Given** a slave, a prisoner or a colony animal with a listed condition, **When** a dog spends enough time close to them, **Then** the dog alerts; an animal without a name of its own is given as the game shows it, for example "Cow #2".
+7. **Given** a visitor, a raider or a wild animal with a listed condition, **When** a dog spends any amount of time close to them, **Then** there is no alert.
+8. **Given** a patient whose conditions are all unlisted, **When** a dog spends any amount of time close to them, **Then** there is no alert.
+9. **Given** a patient with a listed condition and no dog close to them, **When** time passes, **Then** there is no alert.
+10. **Given** a puppy of a kind on the dogs list, **When** it spends any amount of time close to a patient with a listed condition, **Then** it doesn't alert; once grown, it can.
+11. **Given** a dog that has a listed condition itself, **When** it is alone, **Then** it doesn't alert on itself; **and when** another dog spends enough time close to it, **Then** that dog can alert on it.
+12. **Given** a wild dog, or a dog belonging to someone else, **When** it is close to a patient with a listed condition, **Then** it doesn't alert.
+
+---
+
+### User Story 2 - One letter, not a stream (Priority: P1)
+
+Three dogs live with the same sick colonist. The player gets one letter about it, not one per dog and not one every day. If the colonist is cured and catches it again months later, the dogs warn again.
+
+**Why this priority**: An alert that repeats gets ignored, or gets the mod removed. Story 1 isn't usable without this.
+
+**Independent Test**: Keep several dogs next to a patient who has already been alerted on and confirm no second letter arrives; then cure the condition, give it again and confirm a new letter arrives.
+
+**Acceptance Scenarios**:
+
+1. **Given** a dog has alerted to a condition on a patient, **When** that dog or any other stays close to the patient, **Then** no further letter arrives for that condition.
+2. **Given** a patient with two different listed conditions, **When** dogs notice both, **Then** the player gets two letters, one for each.
+3. **Given** a patient with the same listed condition on several body parts, **When** dogs notice it, **Then** the player gets one letter.
+4. **Given** an alerted condition that is gone and later returns on the same patient, **When** a dog notices it, **Then** a new letter arrives.
+5. **Given** an alert has been given, **When** the game is saved and loaded, **Then** no second letter arrives for the same condition on that patient.
+6. **Given** two patients with the same listed condition, **When** dogs notice both, **Then** the player gets one letter for each patient.
+
+---
+
+### User Story 3 - A doctor finds out what it is (Priority: P2)
+
+After the letter about Ted, the player orders a doctor to examine him. The doctor walks over and takes a little time. A good doctor will probably find the answer, and a poor one may not. When it works, the player is told what the condition is and it shows on Ted's health tab from then on. When it doesn't, Ted can be examined again half a day later.
+
+**Why this priority**: It turns the warning into something to act on. The alert already has value alone, so it comes second.
+
+**Independent Test**: With an outstanding alert on a patient, order an examination with a guaranteed success and confirm the condition is named and visible; repeat with a guaranteed failure and confirm nothing is revealed and the cooldown runs.
+
+**Acceptance Scenarios**:
+
+1. **Given** a patient with an alert that hasn't been identified, **When** the player selects a colonist who can do doctor work and right-clicks the patient, **Then** there is an order for our examination, under its own name.
+2. **Given** a patient no dog has alerted on, **When** the player looks at the orders for them, **Then** our examination isn't offered.
+3. **Given** the order is given, **When** the doctor reaches the patient, **Then** the examination takes a little time, and the result comes only when it is finished.
+4. **Given** a successful examination, **When** it finishes, **Then** the player is told what the condition is, and it shows on the patient's health tab from then on, also after saving and loading.
+5. **Given** a failed examination, **When** it finishes, **Then** the player is told the doctor couldn't identify it, and nothing about the condition is given away.
+6. **Given** two doctors with different Medical skill, **When** their chances are compared, **Then** the more skilled one's is higher, at every skill level up to the highest chance.
+7. **Given** a patient who has just been examined, **When** the same or another doctor is told to examine them during the cooldown, **Then** it isn't possible, and the player can see how long is left.
+8. **Given** the cooldown is over and there is still something unidentified, **When** the player looks at the orders, **Then** the examination is offered again.
+9. **Given** an examination that is interrupted before it finishes, **When** the doctor leaves, **Then** there is no result and no cooldown.
+10. **Given** a colony animal, a slave or a prisoner with an alert, **When** a doctor examines them, **Then** it works the same as for a colonist.
+11. **Given** any examination, successful or not, **When** it finishes, **Then** the condition itself is unchanged: not treated, slowed, worsened or cured.
+12. **Given** an alert on a patient, **When** the player gives no order, **Then** no doctor starts our examination on their own.
+13. **Given** a condition that can't be made to show on the health tab, **When** an examination succeeds, **Then** the player is still told its name.
+
+---
+
+### User Story 4 - Choosing what dogs react to (Priority: P2)
+
+The player opens the options and sees the conditions their dogs react to. With hundreds of mods there are thousands of conditions, so they type part of a name or pick a mod, and switch on the ones they care about.
+
+**Why this priority**: The starting list covers the customer's four mods. Everyone else, and every other mod, needs the options.
+
+**Independent Test**: Search for a base game disease in the options, add it, restart, and confirm it is still listed and that dogs alert to it.
+
+**Acceptance Scenarios**:
+
+1. **Given** one or more of the four starter mods is active and the options haven't been changed, **When** the player opens the conditions list, **Then** the chosen harmful conditions of each active starter mod are on it, and nothing else.
+2. **Given** none of the four starter mods is active, **When** the game starts with unchanged options, **Then** the list is empty, there are no errors, and conditions can be added.
+3. **Given** the conditions page, **When** the player types part of a name, **Then** only conditions whose name contains it are shown, whether typed in capitals or not.
+4. **Given** the conditions page, **When** the player picks a mod, **Then** only that mod's conditions are shown, and a search applies within them.
+5. **Given** an unlisted condition, such as a base game disease, **When** the player adds it, **Then** dogs can alert to it without a restart.
+6. **Given** a listed condition, **When** the player removes it, **Then** dogs no longer alert to it.
+7. **Given** a starter condition the player has removed, **When** the game is restarted or the mod is updated, **Then** it stays removed.
+8. **Given** changed options, **When** the game is restarted, **Then** all of them are as the player left them.
+9. **Given** the examination cooldown option, **When** it hasn't been changed, **Then** it is half a day; **and when** the player changes it, **Then** the new length applies to every patient.
+
+---
+
+### User Story 5 - Training makes a dog faster (Priority: P2)
+
+A handler teaches Rex to sniff, through the Training tab like any other skill. From then on Rex notices things much sooner than the untrained dogs.
+
+**Why this priority**: It makes investing in a dog worthwhile, but the mod works without it.
+
+**Independent Test**: Compare how long trained and untrained dogs take, over many trials, to alert on the same condition at the same distance.
+
+**Acceptance Scenarios**:
+
+1. **Given** a colony dog, **When** the player opens its Training tab, **Then** Sniffing is there as a skill, and a handler teaches it the way other skills are taught.
+2. **Given** a trained and an untrained dog in the same situation, **When** many trials are compared, **Then** the trained dog's average time to alert is at most a third of the untrained dog's.
+3. **Given** a dog that is partly trained, **When** it is close to a patient with a listed condition, **Then** it notices at the untrained speed until the skill is learned.
+4. **Given** an animal whose kind isn't on the dogs list, **When** the player opens its Training tab, **Then** Sniffing can't be trained.
+5. **Given** a trained dog, **When** the game is saved and loaded, **Then** it is still trained.
+
+---
+
+### User Story 6 - Dogs from other mods (Priority: P3)
+
+The player has a mod that adds more breeds. They add those breeds to the dogs list in the options, and from then on the breeds sniff and can be trained like the base game's dogs.
+
+**Why this priority**: The base game's dogs cover most colonies.
+
+**Independent Test**: Add an animal to the dogs list and confirm it alerts and can be trained; remove it and confirm it does neither.
+
+**Acceptance Scenarios**:
+
+1. **Given** unchanged options, **When** the player opens the dogs list, **Then** it holds the husky, the labrador retriever and the Yorkshire terrier.
+2. **Given** an animal from another mod, **When** the player adds it to the list, **Then** grown colony animals of that kind can alert and can be trained in Sniffing.
+3. **Given** a kind on the list, base game dogs included, **When** the player removes it, **Then** animals of that kind no longer alert.
+4. **Given** the dogs page, **When** the player searches by name, **Then** only matching animals are shown.
+
+---
+
+### User Story 7 - Getting along with other mods and saves (Priority: P1)
+
+The player runs a very large mod list, including one where a doctor has to examine a patient before treating them. Our mod goes into their running colony and nothing else changes: that mod's examination still works on the same patient, right after ours.
+
+**Why this priority**: The customer made this a condition of her approval, and a mod that breaks others or a save can't be released.
+
+**Independent Test**: With Realistic Diseases & Exposure active, do our examination and then that mod's on the same patient during our cooldown, and confirm both work.
+
+**Acceptance Scenarios**:
+
+1. **Given** Realistic Diseases & Exposure is active and our examination has just finished, successful or not, **When** the player orders that mod's examination on the same patient, **Then** it can be done at once and treatment goes on as usual in that mod.
+2. **Given** that mod's examination has just been done on a patient with one of our alerts, **When** the player orders ours, **Then** it is available, and only our own cooldown can prevent it.
+3. **Given** all, some or none of the four starter mods, **When** the game starts, **Then** there are no errors or warnings from our mod.
+4. **Given** a colony started without the mod, **When** the mod is added and the save is loaded, **Then** there are no errors, and dogs and conditions already there work as described.
+5. **Given** listed conditions or animals from a mod that is then removed, **When** the game starts and the save is loaded, **Then** there are no errors, and they work again if that mod comes back.
+6. **Given** a colony with many dogs, patients and conditions, **When** the game runs, **Then** the dogs cause no slowdown the player would notice.
+
+### Edge Cases
+
+- **The condition goes away before the examination:** if nothing alerted and unidentified is left on the patient, our examination is no longer offered. If it goes away during the examination, the doctor stops, with no result and no cooldown.
+- **Several unidentified alerts on one patient:** one examination covers all of them, with one roll. Success identifies them all.
+- **A new alert during the cooldown:** the letter still arrives. The examination waits until the cooldown is over.
+- **A condition the player can already see:** the dog still alerts without naming it. The examination then tells the player which condition the dog meant.
+- **A condition becomes visible by itself after the alert:** no new letter. The examination stays available until it has been identified.
+- **A condition is removed from the list after an alert:** the alert already given stands and can still be examined.
+- **The patient stops being one** (a prisoner is released, an animal is sold): no new alerts. The examination is offered only while they are a patient.
+- **The patient dies:** no alerts and no examination on corpses.
+- **The dog is asleep, downed or being carried:** it doesn't notice anything until it is up and awake.
+- **A wall between the dog and the patient:** the dog has to be in the same room, or both outdoors.
+- **Travelling caravans:** dogs only sniff on a map, not while a caravan is on the road.
+- **The cooldown is changed while one is running:** the new length counts from the last examination.
+- **The game is saved during a cooldown:** the time left is the same after loading.
+- **The doctor examining themselves:** not possible; another doctor has to do it.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+**Noticing**
+
+- **FR-001**: Any grown animal that belongs to the colony and whose kind is on the dogs list MUST be able to notice listed conditions, without training or orders.
+- **FR-002**: Animals that aren't grown, are wild, or belong to someone else MUST NOT notice conditions.
+- **FR-003**: Dogs MUST be able to notice conditions on colonists, slaves, prisoners and colony animals, other dogs included, and MUST NOT notice them on themselves, visitors, raiders or wild animals.
+- **FR-004**: Dogs MUST react only to conditions on the player's list, whether or not the condition is visible on the health tab.
+- **FR-005**: A dog MUST be close to the patient, awake and up, and in the same room or both outdoors, to notice anything.
+- **FR-006**: Noticing MUST take a varying amount of time spent close to the patient. A dog trained in Sniffing MUST on average need at most a third of the time an untrained one needs.
+
+**The alert**
+
+- **FR-007**: When a dog notices a condition, the player MUST get a letter naming the dog and the patient and saying it is an unknown health condition.
+- **FR-008**: The letter MUST NOT name, describe or hint at the condition or its mod, MUST NOT pause the game, and MUST lead to the patient.
+- **FR-009**: There MUST be one letter for each kind of condition on each patient, however many dogs notice it and however many body parts it is on, until the condition is gone. If it returns, dogs MUST be able to alert again.
+
+**Training**
+
+- **FR-010**: Sniffing MUST be a skill on the Training tab of animals on the dogs list, taught by a handler like the other skills, and not offered for other animals.
+- **FR-011**: A dog that hasn't fully learned Sniffing MUST notice at the untrained speed.
+
+**The examination**
+
+- **FR-012**: The player MUST be able to order a colonist who can do doctor work to examine a patient who has an alert that hasn't been identified. It MUST NOT be offered otherwise, and doctors MUST NOT start it on their own.
+- **FR-013**: The examination MUST take a little time at the patient. An interrupted one MUST have no result and no cooldown.
+- **FR-014**: The chance of success MUST rise with the doctor's Medical skill.
+- **FR-015**: On success, the player MUST be told the name of every alerted condition on the patient, and each one that can be shown MUST show on the health tab from then on.
+- **FR-016**: On failure, the player MUST be told that it wasn't identified, with nothing given away.
+- **FR-017**: After a finished examination, successful or not, the patient MUST NOT be examined our way again by any doctor until the cooldown is over. The player MUST be able to see the time left.
+- **FR-018**: Neither the alert nor the examination may treat, cure, slow, worsen or otherwise change a condition, apart from making it visible.
+- **FR-019**: Our examination MUST have its own name and cooldown, and MUST NOT use up, replace, block or answer another mod's examination.
+
+**Options**
+
+- **FR-020**: The options MUST show every condition in the game with the mod it comes from, and let the player add and remove them, search by name and filter by mod.
+- **FR-021**: The options MUST show the animals that count as dogs, and let the player add, remove and search animals from the base game and other mods.
+- **FR-022**: The options MUST let the player set the examination cooldown, which starts at half a day.
+- **FR-023**: Changed options MUST apply without a restart and MUST be kept after a restart and after an update of the mod.
+- **FR-024**: The conditions list MUST start with the chosen harmful conditions of Aliens: Xenomorph, Necroa Archovirus, The Army Of Fetid Corpses (Continued) and Gloria A Las Plagas, each only when that mod is active. Every other condition MUST start off.
+- **FR-025**: The dogs list MUST start with the husky, the labrador retriever and the Yorkshire terrier.
+
+**Compatibility and saves**
+
+- **FR-026**: The mod MUST load without errors or warnings of its own, with all, some or none of the four starter mods and with no DLC.
+- **FR-027**: The mod MUST be safe to add to a running colony.
+- **FR-028**: Listed conditions and animals whose mod is missing MUST be skipped without errors and kept on the list for when it returns.
+- **FR-029**: Alerts already given, identified conditions, cooldowns and training MUST be kept when saving and loading.
+- **FR-030**: The dogs MUST NOT slow the game down noticeably, and the options MUST stay quick to search, with a very large mod list.
+
+### Key Entities
+
+- **Conditions list**: the conditions dogs react to: the starting ones plus the player's additions, minus their removals. The same for all saves.
+- **Dogs list**: the kinds of animals that count as dogs. The same for all saves.
+- **Alert**: one kind of condition on one patient that a dog has reported. It is unidentified until an examination succeeds, and ends when the condition is gone.
+- **Examination record**: when a patient was last examined our way, which the cooldown counts from.
+- **Sniffing**: the trained skill, held by each dog.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: The game starts, and a save made without the mod loads, with 0 errors or warnings from this mod, with none of the four starter mods, with each one alone and with all four.
+- **SC-002**: In 100% of tests, a dog kept close to a patient with a listed condition ends up alerting, for colonists, slaves, prisoners and colony animals alike, and no letter contains the condition's name.
+- **SC-003**: There are 0 alerts for unlisted conditions, visitors, raiders and wild animals.
+- **SC-004**: Over many trials, trained dogs take on average at most a third of the time untrained dogs take.
+- **SC-005**: With 5 dogs next to one patient for 10 in-game days, each condition gives exactly 1 letter.
+- **SC-006**: A doctor with Medical 15 identifies conditions at least twice as often as one with Medical 3.
+- **SC-007**: After an examination, 0 further ones of ours are possible on that patient until the cooldown is over, while Realistic Diseases & Exposure's own examination works on the same patient straight away.
+- **SC-008**: All options are unchanged after a restart, including entries whose mod was missing for one session.
+- **SC-009**: With 5,000 conditions to choose from, search results update with no visible delay as the player types, and a known condition can be found and added in under 30 seconds.
+- **SC-010**: With 20 dogs and 100 patients on a map, game speed is within 2% of the same colony without the mod.
+
+## Assumptions
+
+Approved by the customer on 2026-12-28: only grown dogs sniff; a dog can alert on another dog but not on itself; an examination needs an alert first; the player orders it; the cooldown is per patient; the mod is for everyone on the Workshop.
+
+Ours, for the clarify step to settle:
+
+- **Starting numbers, tuned in the playtest:** "close" is within about 5 tiles. An untrained dog needs about a day close to the patient on average, a trained one about a quarter of that. An examination takes about an hour of game time. The chance of success goes from about 20% with no skill to 95% at skill 20.
+- **Quest lodgers and other temporary colonists** count as colonists while the player controls them.
+- **Removing a kind from the dogs list** stops its alerts at once. Training already learned isn't erased, so it counts again if the kind is added back.
+- **One roll per examination** covers all of the patient's unidentified alerts (see Edge Cases).
+- **The starting conditions** are picked by reading the four mods during planning. The customer sees the picks in the scenario review.
+- **How each mod hides its conditions** is checked in planning. Where one can't be shown on the health tab, the examination still names it (User Story 3, scenario 13).
+
+Out of scope: treating or slowing conditions, new conditions, new animals, changes to other mods, and dogs checking visitors, raiders or wild animals.
