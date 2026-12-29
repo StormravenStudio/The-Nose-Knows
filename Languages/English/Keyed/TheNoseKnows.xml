@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+
+  <!-- Dog alert letter. It never names the condition. -->
+  <TNK_DogAlertLabel>Dog alert: {PATIENT}</TNK_DogAlertLabel>
+  <TNK_DogAlertText>{DOG} is alerting to an unknown health condition on {PATIENT}.\n\nA doctor can examine {PATIENT} to find out what it is.</TNK_DogAlertText>
+
+  <!-- Examination results -->
+  <TNK_IdentifiedLabel>Identified: {PATIENT}</TNK_IdentifiedLabel>
+  <TNK_IdentifiedText>{DOCTOR} examined {PATIENT} and found out what the dogs were alerting to: {CONDITIONS}.</TNK_IdentifiedText>
+  <TNK_ExaminationFailed>{DOCTOR} examined {PATIENT} but couldn't identify the condition.</TNK_ExaminationFailed>
+
+  <!-- The order -->
+  <TNK_OrderExamine>Examine {PATIENT} after the dog's alert</TNK_OrderExamine>
+  <TNK_OrderCooldown>can be examined again in {TIME}</TNK_OrderCooldown>
+  <TNK_OrderNoPath>no path</TNK_OrderNoPath>
+  <TNK_OrderAlreadyExamined>already being examined</TNK_OrderAlreadyExamined>
+
+</LanguageData>
