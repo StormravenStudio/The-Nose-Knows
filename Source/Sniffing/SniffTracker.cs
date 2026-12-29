@@ -223,7 +223,11 @@ namespace TheNoseKnows
             }
         }
 
-        private static bool HasCondition(Pawn pawn, string conditionDefName)
+        /// <summary>What is remembered about a pawn, or null.</summary>
+        internal PatientRecord RecordFor(Pawn pawn) =>
+            records.TryGetValue(pawn.thingIDNumber, out PatientRecord record) ? record : null;
+
+        internal static bool HasCondition(Pawn pawn, string conditionDefName)
         {
             List<Hediff> hediffs = pawn.health?.hediffSet?.hediffs;
             if (hediffs == null)
@@ -275,7 +279,7 @@ namespace TheNoseKnows
             return found;
         }
 
-        private static bool IsPatient(Pawn pawn) => PatientRules.IsPatient(
+        internal static bool IsPatient(Pawn pawn) =>PatientRules.IsPatient(
             pawn.Dead,
             pawn.RaceProps.IsMechanoid,
             pawn.IsMutant,
