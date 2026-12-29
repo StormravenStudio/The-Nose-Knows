@@ -156,6 +156,8 @@
 
 **Checkpoint**: The same runs as for T046 pass again.
 
+**Result 2026-12-29**: passed. All rule tests (106); with DLCs 158 passed, 15 `@window` skipped; optional-mods 30 of 30; without DLCs us1, us2, us5, us6 and loads-cleanly, after the step that follows a letter was made to wait for the camera to stop (US1-5 had failed once on that). SC-010: 0.77% when no roll is due, 1.45% if every roll were due in every scan. The new look state "Training tab at level 3" needs the "Looks" steps, like the others (T038).
+
 ---
 
 ## Phase 9: User Stories 4 and 6, the options window (P2, P3)
