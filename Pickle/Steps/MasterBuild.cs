@@ -150,8 +150,41 @@ namespace TheNoseKnows.Steps
                 }
             }
 
+            StripGear(map);
             Find.ResearchManager.ResetAllProgress();
             map.regionAndRoomUpdater.TryRebuildDirtyRegionsAndRooms();
+        }
+
+        /// <summary>
+        /// Some mods give a weapon a second biocoding comp. Both comps read the same node of a save,
+        /// so the game logs "the same load ID twice" when such a weapon is loaded, and no test save
+        /// holding one loads cleanly. World pawns lose all their gear (no test looks at it); anywhere
+        /// else only the doubly biocodable items go.
+        /// </summary>
+        private static void StripGear(Map map)
+        {
+            foreach (Pawn pawn in Find.WorldPawns.AllPawnsAliveOrDead.ToList())
+            {
+                pawn.equipment?.DestroyAllEquipment();
+                pawn.apparel?.DestroyAll();
+                pawn.inventory?.innerContainer.ClearAndDestroyContents();
+            }
+
+            var things = new List<Thing>(map.listerThings.AllThings);
+            foreach (Pawn pawn in map.mapPawns.AllPawns)
+            {
+                things.AddRange(pawn.equipment?.AllEquipmentListForReading ?? new List<ThingWithComps>());
+                things.AddRange(pawn.apparel?.WornApparel.Cast<Thing>() ?? Enumerable.Empty<Thing>());
+                things.AddRange(pawn.inventory?.innerContainer.ToList() ?? new List<Thing>());
+            }
+
+            foreach (Thing thing in things)
+            {
+                if (!thing.Destroyed && thing is ThingWithComps withComps && withComps.AllComps.OfType<CompBiocodable>().Count() > 1)
+                {
+                    thing.Destroy(DestroyMode.Vanish);
+                }
+            }
         }
 
         /// <summary>A pawn of the definition, without any health condition.</summary>

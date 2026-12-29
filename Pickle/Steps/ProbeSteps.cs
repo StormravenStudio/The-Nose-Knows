@@ -622,8 +622,78 @@ namespace TheNoseKnows.Steps
                         + $"{w.Pawn.Position == w.Goal || w.Pawn.CurJob?.targetA.Cell == w.Goal}");
                 }
 
-                report.Attach(ctx, "probe-P6");
             });
+
+            await P6Prisoner(ctx, report, walkers.Single(w => w.Name == "Pim").Pawn, WaitTicks);
+            await OnMain(() => report.Attach(ctx, "probe-P6"));
+        }
+
+        /// <summary>Why the prisoner stays in the wait: watch it long past its end, end it by hand,
+        /// then try once more on a path that is certainly inside the cell room.</summary>
+        private static async Task P6Prisoner(PickleContext ctx, Report report, Pawn pim, int waitTicks)
+        {
+            await OnMain(() => report.Say("Pim, first attempt, after the looks above: " + Details(pim)));
+
+            // The looks above already took about 1100 ticks.
+            await Ticks(ctx, 500);
+            await OnMain(() =>
+            {
+                report.Say("Pim 500 ticks later: " + Details(pim));
+                if (pim.CurJobDef == JobDefOf.Wait_MaintainPosture || pim.CurJobDef == JobDefOf.Wait)
+                {
+                    report.Say("Pim is still waiting: ending the job with EndCurrentJob(InterruptForced)");
+                    pim.jobs.EndCurrentJob(JobCondition.InterruptForced);
+                    report.Say("Pim right after EndCurrentJob: " + Details(pim));
+                }
+                else
+                {
+                    report.Say("Pim is no longer waiting, so nothing to end");
+                }
+            });
+            foreach (int ticks in new[] { 60, 600 })
+            {
+                await Ticks(ctx, ticks);
+                await OnMain(() => report.Say($"Pim {ticks} more ticks on: " + Details(pim)));
+            }
+
+            var goal = new IntVec3(92, 0, 93);
+            await OnMain(() =>
+            {
+                Move(pim, 90, 90);
+                report.Say($"Pim, second attempt: from {pim.Position} to {goal}, CanReach {pim.CanReach(goal, PathEndMode.OnCell, Danger.Deadly)}, "
+                    + $"same room {goal.GetRoom(pim.Map) == pim.GetRoom()}");
+                pim.jobs.StartJob(JobMaker.MakeJob(JobDefOf.Goto, goal), JobCondition.InterruptForced);
+                report.Say("Pim told to walk: " + Details(pim));
+            });
+            await Ticks(ctx, 15);
+            IntVec3 asked = default;
+            await OnMain(() =>
+            {
+                asked = pim.Position;
+                report.Say("Pim before ForceWait: " + Details(pim));
+                PawnUtility.ForceWait(pim, waitTicks, null, true);
+                report.Say($"Pim right after ForceWait({waitTicks}): " + Details(pim));
+            });
+            int passed = 0;
+            foreach (int at in new[] { 60, 300, 540, 660, 900, 1500 })
+            {
+                await Ticks(ctx, at - passed);
+                passed = at;
+                await OnMain(() => report.Say($"Pim {at} ticks after ForceWait: " + Details(pim)));
+            }
+
+            await OnMain(() => report.Say($"Pim, second attempt: ANSWER asked at {asked}, {passed} ticks later at {pim.Position} with job {Job(pim)}; "
+                + $"{(pim.Position == goal ? "went on to the goal" : "did not reach the goal")}"));
+        }
+
+        private static string Details(Pawn pawn)
+        {
+            Verse.AI.Job job = pawn.CurJob;
+            string current = job == null ? "no job"
+                : $"job {Job(pawn)}, startTick {job.startTick} ({Find.TickManager.TicksGame - job.startTick} ago), expiryInterval {job.expiryInterval}, "
+                    + $"checkOverrideOnExpire {job.checkOverrideOnExpire}";
+            return $"tick {Find.TickManager.TicksGame}, at {pawn.Position}, {current}, queued {Queued(pawn)}, moving {pawn.pather.Moving}, "
+                + $"posture {pawn.GetPosture()}, downed {pawn.Downed}, awake {pawn.Awake()}, update rate {pawn.UpdateRateTicks} ticks";
         }
 
         private static string Job(Pawn pawn) => pawn.CurJob == null ? "none" : $"{pawn.CurJob.def.defName} {pawn.CurJob.targetA}";

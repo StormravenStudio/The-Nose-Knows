@@ -3,7 +3,7 @@ Feature: The Nose Knows - probes
   the thing and writes what it saw to the log, lines starting "[PROBE Pn]". A scenario passes when it
   could observe the answer, whatever the answer is. Removed again after the answers are recorded.
 
-  @probe-opt scenarios need the setup with the optional mods; @probe scenarios only ours.
+  The probe-opt scenarios need the setup with the optional mods; the probe scenarios only ours.
 
   Background:
     Given the master test save "noses-base" is up to date
