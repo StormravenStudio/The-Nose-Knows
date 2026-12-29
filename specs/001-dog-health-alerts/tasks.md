@@ -123,10 +123,12 @@
 
 - [x] T031 [US7] Write the steps for saves made without the mod, names whose mod is missing, and the speed measurement of SC-010 in `Pickle/Steps/CompatibilitySteps.cs`
 - [x] T032 [US7] Write the steps for the setup with the optional mods (their examinations after ours, the starting list with each of them) in `Pickle/Steps/OptionalModSteps.cs`, using Def names only, so they build and load without those mods
-- [ ] T033 [US7] Fix what these runs show, in the files concerned under `Source/`
-- [ ] T034 [US7] Fill in "Version checked" and "What was tested" in `docs/connected-mods.md`
+- [x] T033 [US7] Fix what these runs show, in the files concerned under `Source/`
+- [x] T034 [US7] Fill in "Version checked" and "What was tested" in `docs/connected-mods.md`
 
 **Checkpoint**: User Story 7's scenarios pass with none, each and all of the starter mods.
+
+**Result 2026-12-29**: passed. Without the optional mods 12 of 12 (us7-compatibility, loads-cleanly); with all five 30 of 30 (optional-mods, loads-cleanly); loads-cleanly with each starter mod alone 7 of 7. No code fixes were needed (T033).
 
 ---
 
