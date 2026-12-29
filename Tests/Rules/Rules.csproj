@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Rule tests: a console program that calls the built mod's rules without opening RimWorld.
+       Lives in <Repo>\Tests\Rules\. Never published: the mod's build copies only the mod's own folders.
+       Change ModAssembly to the mod's DLL name; nothing else should need changing. -->
+  <PropertyGroup>
+    <ModAssembly>TheNoseKnows</ModAssembly>
+    <ModAssembliesDir Condition="'$(ModAssembliesDir)' == ''">$(MSBuildProjectDirectory)\..\..\Assemblies</ModAssembliesDir>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>RuleTests</RootNamespace>
+    <AssemblyName>RuleTests</AssemblyName>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <HarmonyModPath Condition="'$(HarmonyModPath)' == ''">$(RimWorldPath)\..\..\workshop\content\294100\2009463077</HarmonyModPath>
+  </PropertyGroup>
+
+  <!-- Compile-time only. At run time Harness.cs loads the real game's DLLs from its folder. -->
+  <ItemGroup>
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.4984-unstable" ExcludeAssets="runtime" />
+    <Reference Include="$(ModAssembly)">
+      <HintPath>$(ModAssembliesDir)\$(ModAssembly).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="GameDir" Value="$(RimWorldPath)" />
+    <AssemblyMetadata Include="ModDir" Value="$(ModAssembliesDir)" />
+    <AssemblyMetadata Include="HarmonyDir" Value="$(HarmonyModPath)\1.7\Assemblies" />
+    <AssemblyMetadata Include="CasesFile" Value="$(MSBuildProjectDirectory)\cases.md" />
+  </ItemGroup>
+
+</Project>
