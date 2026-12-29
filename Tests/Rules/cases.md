@@ -81,3 +81,10 @@ The methods are those of data-model.md, "Rules on plain values". The numbers of 
 | R71 | Names whose mod is missing are kept when something else is switched | `Switch({A}, {GoneOn}, {GoneOff}, B, true)` | GoneOn still on, GoneOff still off | FR-028, SC-008 |
 | R72 | A name is never in both on and off | 1,000 random `Switch` calls over names {A, B, C, D}, starting {A, B} | after every call on and off share no name, neither holds a name twice, and `Effective` contains the switched name exactly when wanted | data-model |
 | R73 | The input lists can be reused | `Switch({A}, {}, {}, A, false)` then `Effective` on the returned on and off | A is not in use; `StarterLists` still holds what it held | FR-024 |
+| R74 | A patient record with an alert and no examination is kept | `KeepRecord(alerts: 1, lastExamined: -1, now: 100000)` | yes | data-model: PatientRecord |
+| R75 | A record with no alert and no examination is dropped, also early in a new game | `KeepRecord(0, -1, 100000)` and `KeepRecord(0, -1, 0)` | no both times | data-model: PatientRecord |
+| R76 | Examined at the very first tick counts as examined | `KeepRecord(0, 0, 0)` | yes | data-model: PatientRecord |
+| R77 | No alert, one tick under 5 days since the examination | `KeepRecord(0, 100000, 399999)` | yes | data-model: PatientRecord |
+| R78 | No alert, exactly 5 days since the examination | `KeepRecord(0, 100000, 400000)` | no ("less than 5 days old") | data-model: PatientRecord |
+| R79 | No alert, long past 5 days | `KeepRecord(0, 100000, 900000)` | no | data-model: PatientRecord |
+| R80 | An alert keeps the record however old the examination is | `KeepRecord(1, 100000, 900000)` | yes | data-model: PatientRecord |

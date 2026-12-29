@@ -423,5 +423,36 @@ namespace RuleTests
             Names(StarterLists.Conditions, "conditions", conditions);
             Names(StarterLists.Animals, "animals", animals);
         }
+
+        // Patient records
+
+        static void Kept(bool expected, int alerts, int lastExamined, int now) =>
+            Check.Equal(expected, PatientRules.KeepRecord(alerts, lastExamined, now),
+                $"KeepRecord({alerts}, {lastExamined}, {now})");
+
+        [Case("R74")]
+        static void AlertNeverExamined() => Kept(true, 1, -1, 100000);
+
+        [Case("R75")]
+        static void NothingToRemember()
+        {
+            Kept(false, 0, -1, 100000);
+            Kept(false, 0, -1, 0);
+        }
+
+        [Case("R76")]
+        static void KeptAfterAnExaminationAtTickZero() => Kept(true, 0, 0, 0);
+
+        [Case("R77")]
+        static void OneTickUnderFiveDays() => Kept(true, 0, 100000, 399999);
+
+        [Case("R78")]
+        static void ExactlyFiveDays() => Kept(false, 0, 100000, 400000);
+
+        [Case("R79")]
+        static void LongPastFiveDays() => Kept(false, 0, 100000, 900000);
+
+        [Case("R80")]
+        static void AlertWithOldExamination() => Kept(true, 1, 100000, 900000);
     }
 }

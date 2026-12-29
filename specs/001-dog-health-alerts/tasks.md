@@ -89,9 +89,9 @@
 
 **Independent test**: Over many trials, a trained dog's average time to alert is at most a third of an untrained one's.
 
-- [ ] T023 [US5] Use the trained chance only for dogs that have fully learned Sniffing, in `Source/Sniffing/SniffTracker.cs`
-- [ ] T024 [US5] Needed (P3: without Odyssey every animal is offered the skill): `Source/Patches/Patch_CanAssignToTrain_Sniffing.cs`, a postfix that answers for our skill only, checks its target and logs once if it is missing
-- [ ] T025 [US5] Write this story's steps in `Pickle/Steps/TrainingSteps.cs`
+- [x] T023 [US5] Use the trained chance only for dogs that have fully learned Sniffing, in `Source/Sniffing/SniffTracker.cs`
+- [x] T024 [US5] Needed (P3: without Odyssey every animal is offered the skill): `Source/Patches/Patch_CanAssignToTrain_Sniffing.cs`, a postfix that answers for our skill only, checks its target and logs once if it is missing
+- [x] T025 [US5] Write this story's steps in `Pickle/Steps/TrainingSteps.cs`
 
 **Checkpoint**: User Story 5's scenarios pass.
 

@@ -101,7 +101,6 @@ namespace TheNoseKnows
                 return;
             }
 
-            float chance = SniffRules.NoticeChance(false);
             List<Pawn> colony = map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer);
             for (int i = 0; i < colony.Count; i++)
             {
@@ -111,6 +110,7 @@ namespace TheNoseKnows
                     continue;
                 }
 
+                float chance = SniffRules.NoticeChance(HasLearnedSniffing(dog));
                 foreach ((Pawn patient, List<HediffDef> conditions) in carriers)
                 {
                     if (conditions.Count == 0 || dog == patient || !InReach(dog, patient))
@@ -291,6 +291,10 @@ namespace TheNoseKnows
             pawn.Spawned,
             RestUtility.Awake(pawn),
             pawn.Downed);
+
+        /// <summary>All steps of the skill; a partly trained dog is as slow as an untrained one.</summary>
+        private static bool HasLearnedSniffing(Pawn dog) =>
+            dog.training != null && dog.training.HasLearned(ActiveLists.Sniffing);
 
         /// <summary>The last life stage, or one that can breed, for animals with extra stages.</summary>
         private static bool IsGrown(Pawn pawn) =>
