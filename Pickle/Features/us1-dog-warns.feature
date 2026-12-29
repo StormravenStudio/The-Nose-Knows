@@ -505,7 +505,7 @@ Feature: The Nose Knows - a dog warns you
     And no errors were logged
 
   # ---------------------------------------------------------------------------------------------
-  # The dog's cooldown (US1-14, FR-031; today's 12 hours)
+  # The dog's cooldown (US1-14, FR-031; 16 hours for an untrained dog)
   # ---------------------------------------------------------------------------------------------
 
   @us1 @master-save
@@ -519,7 +519,7 @@ Feature: The Nose Knows - a dog warns you
     And "Bram" has the condition "GutWorms"
     When without resting the dogs, a scan runs where every roll succeeds
     Then the number of dog alert letters is 1
-    When the game clock moves on 11 hours without running
+    When the game clock moves on 15 hours without running
     And without resting the dogs, a scan runs where every roll succeeds
     Then the number of dog alert letters is 1
     When the game clock moves on 1 hours without running
@@ -536,7 +536,7 @@ Feature: The Nose Knows - a dog warns you
     And "Ted" has the condition "LungRotExposure" at severity 0.1
     And without resting the dogs, a scan runs where every roll succeeds
     Then the number of dog alert letters is 1
-    When the game clock moves on 11 hours without running
+    When the game clock moves on 15 hours without running
     And without resting the dogs, a scan runs where every roll succeeds
     Then the number of dog alert letters is 1
     When the game clock moves on 1 hours without running
@@ -569,7 +569,7 @@ Feature: The Nose Knows - a dog warns you
     And "Bram" has the condition "GutWorms"
     When without resting the dogs, a scan runs where every roll succeeds
     Then the number of dog alert letters is 1
-    When the game clock moves on 6 hours without running
+    When the game clock moves on 10 hours without running
     And without resting the dogs, a scan runs where every roll succeeds
     Then the number of dog alert letters is 1
     When the game clock moves on 1 hours without running

@@ -200,7 +200,7 @@ A handler teaches Rex to sniff, through the Training tab like any other skill. W
 **Acceptance Scenarios**:
 
 1. **Given** a colony dog, **When** the player opens its Training tab, **Then** Sniffing is there as a skill, and a handler teaches it the way other skills are taught.
-2. **Given** a trained and an untrained dog in the same situation, **When** many trials are compared, **Then** the trained dog's average time to alert is at most a third of the untrained dog's, and its cooldown after a find is shorter.
+2. **Given** a fully trained and an untrained dog in the same situation, **When** many trials are compared, **Then** the trained dog's average time to alert is at most a third of the untrained dog's, and its cooldown after a find is shorter.
 3. **Given** a dog that is partly trained, **When** it is near a patient with a listed condition, **Then** it has the chance and the cooldown of the level it has reached: better than the level before, not as good as the next.
 4. **Given** an animal whose kind isn't on the dogs list, **When** the player opens its Training tab, **Then** Sniffing can't be trained.
 5. **Given** a trained dog, **When** the game is saved and loaded, **Then** it is still trained.
@@ -335,7 +335,7 @@ The player runs a very large mod list, including one where a doctor has to exami
 - **SC-001**: The game starts, and a save made without the mod loads, with 0 errors or warnings from this mod, with none of the four starter mods, with each one alone and with all four.
 - **SC-002**: In 100% of tests, a dog kept close to a patient with a listed condition ends up alerting, for colonists, slaves, prisoners and colony animals alike, and no letter contains the condition's name.
 - **SC-003**: There are 0 alerts for unlisted conditions, visitors, raiders and wild animals.
-- **SC-004**: Over many trials, trained dogs take on average at most a third of the time untrained dogs take.
+- **SC-004**: Over many trials, fully trained dogs take on average at most a third of the time untrained dogs take.
 - **SC-005**: With 5 dogs next to one patient for 10 in-game days, each condition gives exactly 1 letter.
 - **SC-006**: A doctor with Medical 15 identifies conditions at least twice as often as one with Medical 3.
 - **SC-007**: After an examination, 0 further ones of ours are possible on that patient until the cooldown is over, while Realistic Diseases & Exposure's own examination works on the same patient straight away.

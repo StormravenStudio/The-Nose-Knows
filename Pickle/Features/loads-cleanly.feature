@@ -19,7 +19,8 @@ Feature: The Nose Knows loads cleanly
   @smoke @no-fixture
   Scenario: US5-1 - the Sniffing skill exists and reads as the contract says
     Then def "TNK_Sniffing" of type "TrainableDef" exists
-    And def "TNK_Sniffing" field "description" is "The animal is much more likely to notice health conditions on people and animals that come near it, and is ready to notice the next one sooner. Dogs can do this without training, only not as well."
+    And def "TNK_Sniffing" field "description" is "The animal is much more likely to notice health conditions on people and animals that come near it, and is ready to notice the next one sooner. Dogs can do this without training, only not as well, and every level of training helps."
+    And def "TNK_Sniffing" field "steps" is "7"
     And the texture "TheNoseKnows/Sniffing" exists
 
   @smoke @no-fixture

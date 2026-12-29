@@ -47,7 +47,7 @@ Feature: The Nose Knows - dogs from other mods
     Given the animal "Cat" is switched on for the dogs
     And a colony animal of kind "Cat" called "Tom" stands at (122, 101)
     And "Tom" has been taught Sniffing completely
-    When the dogs sniff once with rolls only a trained dog can win
+    When the dogs sniff once with a roll only Sniffing level 7 or higher can win
     Then the number of dog alert letters is 1
 
   @us6 @lists @master-save
@@ -73,7 +73,7 @@ Feature: The Nose Knows - dogs from other mods
     And "Rex" knows Sniffing completely
     When the animal "Husky" is switched on for the dogs
     Then "Rex" knows Sniffing completely
-    When the dogs sniff once with rolls only a trained dog can win
+    When the dogs sniff once with a roll only Sniffing level 7 or higher can win
     Then the number of dog alert letters is 1
 
   @us6 @window @wip @master-save

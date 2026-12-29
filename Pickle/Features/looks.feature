@@ -128,6 +128,15 @@ Feature: The Nose Knows - look states
     And I take a screenshot "training-tab-dog"
 
   @looks @master-save
+  Scenario: Look - the Training tab of a dog partly trained in Sniffing, 3 of 7 levels
+    Given "Rex" has learned 3 steps of Sniffing
+    When I select the pawn "Rex"
+    And I open the "Training" inspect tab
+    And the game runs for 5 ticks
+    Then "Rex" can be trained in Sniffing
+    And I take a screenshot "training-tab-dog-level-3"
+
+  @looks @master-save
   Scenario: Look - the Training tab of a dog that has learned Sniffing
     Given "Rex" has been taught Sniffing completely
     When I select the pawn "Rex"

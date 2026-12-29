@@ -17,7 +17,7 @@ What the tests written before the code need from the developer: the master test 
 
 ## Entry points the tests call
 
-- **One scan of a map**, with the roll given per dog instead of drawn. A hit is `roll < chance`. It also ends alerts whose condition is gone, as every scan does. It keeps to the dogs' cooldowns and the 2 hours between rolls, as in the game.
+- **One scan of a map**, with the roll given per dog instead of drawn. A hit is `SniffRules.Notices(roll, level)` with the dog's present level. It also ends alerts whose condition is gone, as every scan does. It keeps to the dogs' cooldowns and the 2 hours between rolls, as in the game.
 - **Rested dogs**: clears every dog's cooldown and all last rolls, as if nothing had happened yet. The "dogs sniff" steps call it before every scan; the "without resting the dogs" steps never do.
 - **The tracker's own dice**: the roll the game's own scans use can be replaced while the game runs.
 - **Finishing an examination**, with the roll given. Success is `roll < chance`.
@@ -97,8 +97,8 @@ Pawns
 
 ### Phase 6 (US5)
 - `{string} can be trained in Sniffing`, `{string} cannot be trained in Sniffing`: offered and shown on the Training tab, or not
-- `{string} has been taught Sniffing completely`, `{string} knows Sniffing completely`, `{string} has learned {int} steps of Sniffing`
-- `the dogs sniff once with rolls only a trained dog can win`: rests the dogs, then a roll between the two chances of `SniffRules`
+- `{string} has been taught Sniffing completely`, `{string} knows Sniffing completely`, `{string} has learned {int} steps of Sniffing`: see "The 7 levels"
+- `the dogs sniff once with a roll only Sniffing level {int} or higher can win`, `the dogs sniff once and every roll is the worst there is`: see "The 7 levels"
 - `the handler {string} is set to teach {string} Sniffing`: Sniffing wanted, tameness full, kibble at hand
 - `the game runs until {string} has learned a step of Sniffing, for at most {int} ticks`
 - `{string} has {string} at level {int} with {int} flames`: CNP
@@ -160,7 +160,7 @@ With the optional mods
 Changed. Each rests the dogs (entry point "Rested dogs") before **every** scan it runs, so that scenarios about who, where and what don't depend on cooldowns or the 2 hours:
 - `the dogs sniff once and every roll succeeds`
 - `the dogs sniff once and only the roll of {string} succeeds`
-- `the dogs sniff once with rolls only a trained dog can win`
+- `the dogs sniff once with a roll only Sniffing level {int} or higher can win` and `the dogs sniff once and every roll is the worst there is` ("The 7 levels")
 - `the dogs sniff {int} times and every roll succeeds`
 
 New, for the cooldown and the 2 hours. Neither rests the dogs:
@@ -179,6 +179,24 @@ Changed, SC-010. `scans with every roll due and with none due each cost at most 
 - none due (the usual case): one untimed scan after clearing, then the timed scans at the same tick. Require that they roll nothing
 
 Both figures are attached and logged.
+
+### The 7 levels
+
+A dog's level is the number of training steps of Sniffing it has, 0 to 7.
+
+Changed:
+- `{string} has learned {int} steps of Sniffing`: sets the dog to **exactly** that level, 0 to 7, upwards or downwards (a lost level, as when training decays). The skill counts as learned at 7 only. Requires that the table of steps reads the wanted number afterwards. It was limited to a part of the steps before
+- `{string} has been taught Sniffing completely`, `{string} knows Sniffing completely`: level 7. Require or check that the steps read 7, not only the learned flag
+
+Replaced: `the dogs sniff once with rolls only a trained dog can win` is gone.
+- `the dogs sniff once with a roll only Sniffing level {int} or higher can win`: rests the dogs, then one scan in which every roll is halfway between `NoticeChance(level - 1)` and `NoticeChance(level)`. The level is 1 to 7; requires that the two chances differ
+
+New:
+- `the dogs sniff once and every roll is the worst there is`: rests the dogs, then one scan in which every roll is exactly 1
+
+**Losing rolls.** At level 7 every roll is a hit, also 0.999 and 1. No scenario relies on a level 7 dog losing. The steps that give a losing roll (`... only the roll of {string} succeeds`, `... a scan runs where every roll fails`, `the game's own rolls succeed for {string} only`, the SC-010 step) require that no dog meant to lose is at level 7, so that a mistake shows as such.
+
+`loads-cleanly` checks the 7 steps of `TNK_Sniffing` with Pickle's own step for a Def's field.
 
 ### Lists (after phase 7) and the window (phase 9)
 - `the dogs react to no conditions`, `the conditions the dogs react to include {string}`, `the conditions the dogs react to do not include {string}`

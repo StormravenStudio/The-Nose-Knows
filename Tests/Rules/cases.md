@@ -2,18 +2,18 @@
 
 The rules that can be checked by calling the built mod, without opening RimWorld. Written from the spec, before the code. Each row has one test in `RuleTests.cs`, with the same ID; the runner fails when a row has no test.
 
-The methods are those of data-model.md, "Rules on plain values". The numbers of FR-006, FR-013, FR-014 and FR-031 may be tuned in the playtest: the rows marked "today's value" hold them, and the other rows are worded against the rule. The 20 tiles of FR-005 are the customer's own.
+The methods are those of data-model.md, "Rules on plain values". The 20 tiles of FR-005 and the 7 Sniffing levels with their chances and cooldowns (FR-006, FR-031) are approved by the customer; they can still change in the playtest, as can the numbers of FR-013 and FR-014. The rows marked "today's value" hold them, and the other rows are worded against the rule.
 
-A "roll" is one chance of one dog with one patient. "In hours" means game hours of 2,500 ticks. `Retry` is `SniffRules.RetryTicks`, `U` is `CooldownTicks(trained: false)` and `T` is `CooldownTicks(trained: true)`. The "time to alert" of a dog close to a patient all the time is (rolls needed − 1) × `Retry`: the first roll comes at once.
+A "roll" is one chance of one dog with one patient. "In hours" means game hours of 2,500 ticks. A "level" is the number of training steps of Sniffing, 0 to 7. `Retry` is `SniffRules.RetryTicks`, `p(n)` is `NoticeChance(n)` and `C(n)` is `CooldownTicks(n)`. The "time to alert" of a dog close to a patient all the time is (rolls needed − 1) × `Retry`: the first roll comes at once.
 
 | ID | Rule | Given | Expected | Spec |
 |---|---|---|---|---|
-| R1 | Chance per roll, untrained, today's value | `NoticeChance(trained: false)` | 0.25 | FR-006 |
-| R2 | Chance per roll, trained, today's value | `NoticeChance(trained: true)` | 0.75 | FR-006 |
-| R3 | A trained dog needs on average at most a third of the time | the average time to alert worked out from each chance p: (1 / p − 1) × `Retry` | both chances are above 0 and at most 1, and 3 × (1 / `NoticeChance(true)` − 1) <= (1 / `NoticeChance(false)` − 1) | FR-006, US5-2, SC-004 |
-| R4 | The same over many trials | a fixed `Verse.Rand` seed; 20,000 simulated alerts each way, rolling until `Rand.Value < NoticeChance`; each alert's time is (rolls − 1) × `Retry` | the average trained time is at most a third of the average untrained time. Compare times, never numbers of rolls: today's average rolls are 4/3 and 4, exactly a third, which would fail by chance | US5-2, SC-004 |
-| R5 | Three visits to an untrained dog, more than 2 hours apart, warn more often than not | 1 − (1 − `NoticeChance(false)`)³ | above 0.5 | SC-011 |
-| R6 | One visit to a trained dog is enough more often than not | `NoticeChance(true)` | above 0.5 | SC-011 |
+| R1 | Chance per roll at every level, today's values | `NoticeChance(n)` for n 0 to 7 | 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 1.00 (within 0.0001) | FR-006 |
+| R2 | The chance at level 7 is exactly 1, not just close to it | `NoticeChance(7)` | `== 1f` | FR-006 |
+| R3 | A fully trained dog needs on average at most a third of the time | the average time to alert worked out from p(0) and p(7): (1 / p − 1) × `Retry` | 3 × (1 / p(7) − 1) <= (1 / p(0) − 1) | FR-006, US5-2, SC-004 |
+| R4 | Over many trials every level is faster than the one below | a fixed `Verse.Rand` seed; for each level 0 to 7, 20,000 simulated alerts, rolling until `Notices(Rand.Value, level)`; each alert's time is (rolls − 1) × `Retry` | each level's average time is below the one before, and level 7's is at most a third of level 0's. Compare times, not numbers of rolls | US5-2, US5-3, SC-004 |
+| R5 | Three visits to an untrained dog, more than 2 hours apart, warn more often than not | 1 − (1 − p(0))³ | above 0.5 | SC-011 |
+| R6 | One visit to a fully trained dog without a cooldown is always enough | `Notices(roll, 7)` for rolls 0, 0.5 and 1 | yes every time | SC-011 |
 | R7 | In reach, well inside | `InReach(1, sameRoom: true, bothOutdoors: false)` | yes | FR-005 |
 | R8 | In reach, just inside 20 tiles | `InReach(399, true, false)` | yes | FR-005 |
 | R9 | In reach, exactly 20 tiles | `InReach(400, true, false)` and `InReach(400, false, true)` | yes both times ("within 20 tiles") | FR-005 |
@@ -88,22 +88,29 @@ A "roll" is one chance of one dog with one patient. "In hours" means game hours 
 | R78 | No alert, exactly 5 days since the examination | `KeepRecord(0, 100000, 400000)` | no ("less than 5 days old") | data-model: PatientRecord |
 | R79 | No alert, long past 5 days | `KeepRecord(0, 100000, 900000)` | no | data-model: PatientRecord |
 | R80 | An alert keeps the record however old the examination is | `KeepRecord(1, 100000, 900000)` | yes | data-model: PatientRecord |
-| R81 | Dog's cooldown, untrained, today's value | `CooldownTicks(trained: false)` | 30000 (12 hours) | FR-031 |
-| R82 | Dog's cooldown, trained, today's value | `CooldownTicks(trained: true)` | 10000 (4 hours) | FR-031 |
-| R83 | The trained cooldown is the shorter one | `T`, `U` | 0 < `T` < `U` | FR-031, US5-2 |
-| R84 | A dog that never found anything has no cooldown | `CooldownLeft(lastFound: -1, now, trained)` for now 0 and 100000, trained and not | 0 every time | FR-031 |
-| R85 | Just found | `CooldownLeft(100000, 100000, false)` and `(100000, 100000, true)` | `U` and `T` | FR-031, US1-14 |
-| R86 | Cooldown running | `CooldownLeft(100000, 104000, false)` and `(100000, 104000, true)` | `U` − 4000 and `T` − 4000 | FR-031 |
-| R87 | One tick before the end | `CooldownLeft(100000, 100000 + U − 1, false)` and `(100000, 100000 + T − 1, true)` | 1 both times | FR-031 |
-| R88 | Exactly over | `CooldownLeft(100000, 100000 + U, false)` and `(100000, 100000 + T, true)` | 0 both times | FR-031, US1-14 |
-| R89 | Long over | `CooldownLeft(100000, 900000, trained)`, trained and not | 0, never negative | FR-031 |
-| R90 | Found at the very first tick counts as found | `CooldownLeft(0, 0, false)` and `(0, 0, true)` | `U` and `T` | FR-031 |
-| R91 | Learned the skill mid-cooldown, trained length already passed | now = 100000 + `T` + 2000, `CooldownLeft(100000, now, false)` and `(100000, now, true)` | `U` − `T` − 2000 (above 0) untrained, 0 trained: it counts at once, from the last find | Edge: learns Sniffing during its cooldown |
+| R81 | Dog's cooldown at every level, today's values | `CooldownTicks(n)` for n 0 to 7 | 40000, 35000, 30000, 25000, 20000, 15000, 10000, 5000 (16 hours down to 2) | FR-031 |
+| R82 | A fully trained dog still has a cooldown | C(7) | above 0 | FR-031 |
+| R83 | Every level shortens the cooldown | C(n + 1) and C(n) for n 0 to 6 | C(n + 1) < C(n) | FR-011, US5-3 |
+| R84 | A dog that never found anything has no cooldown | `CooldownLeft(lastFound: -1, now, level)` for now 0 and 100000, levels 0 to 7 | 0 every time | FR-031 |
+| R85 | Just found | `CooldownLeft(100000, 100000, n)` for n 0 to 7 | C(n) | FR-031, US1-14 |
+| R86 | Cooldown running | `CooldownLeft(100000, 104000, n)` for n 0 to 7 | C(n) − 4000 | FR-031 |
+| R87 | One tick before the end | `CooldownLeft(100000, 100000 + C(n) − 1, n)` for n 0 to 7 | 1 | FR-031 |
+| R88 | Exactly over | `CooldownLeft(100000, 100000 + C(n), n)` for n 0 to 7 | 0 | FR-031, US1-14 |
+| R89 | Long over | `CooldownLeft(100000, 900000, n)` for n 0 to 7 | 0, never negative | FR-031 |
+| R90 | Found at the very first tick counts as found | `CooldownLeft(0, 0, n)` for n 0 to 7 | C(n) | FR-031 |
+| R91 | A level gained or lost mid-cooldown counts at once, from the last find | for n 0 to 6, now = 100000 + C(n + 1): `CooldownLeft(100000, now, n)` and `(100000, now, n + 1)` | C(n) − C(n + 1) (above 0) at the lower level, 0 at the higher | Edge: gains or loses a level |
 | R92 | A dog that may roll: never rolled for this patient | `MayRoll(lastRoll: -1, now: 0)` and `MayRoll(-1, 100000)` | yes both times | FR-006 |
 | R93 | No second roll at once or just under 2 hours later | `MayRoll(100000, 100000)` and `MayRoll(100000, 100000 + Retry − 1)` | no both times | FR-006, US1-15 |
 | R94 | A new roll exactly 2 hours later, and after | `MayRoll(100000, 100000 + Retry)` and `MayRoll(100000, 900000)` | yes both times | FR-006, US1-15 |
 | R95 | A roll at the very first tick counts as a roll | `MayRoll(0, 0)`, `MayRoll(0, Retry − 1)`, `MayRoll(0, Retry)` | no, no, yes | FR-006 |
 | R96 | Time between rolls of the same dog and patient, today's value | `RetryTicks` | 5000 (2 hours) | FR-006 |
 | R97 | The scans are close enough for a short visit to a room | `ScanIntervalTicks` | above 0 and at most 100 | FR-006, US1-13 |
-| R98 | Average time to alert, today's values | the two averages of R4 | untrained between 5.5 and 6.5 hours, trained between 0.6 and 0.75 hours | FR-006, Clarifications |
-| R99 | Nearly all sick colonists by the second visit to a trained dog, today's value | 1 − (1 − `NoticeChance(true)`)² | at least 0.9 | Clarifications |
+| R98 | Average time to alert, today's values | the averages of R4 for levels 0 and 7 | untrained between 4.3 and 5.0 hours ("under 5"), level 7 exactly 0 ("at once") | FR-006, Clarifications |
+| R99 | About two in three within three visits to an untrained dog, today's value | 1 − (1 − p(0))³ | between 0.6 and 0.7 | Clarifications |
+| R100 | Every level raises the chance | p(n + 1) and p(n) for n 0 to 6; p(n) for n 0 to 7 | p(n + 1) > p(n); each above 0 and at most 1 | FR-011, US5-3 |
+| R101 | A level outside 0 to 7 counts as the nearest one, for the chance | `NoticeChance(n)` for n −100, −1, 8, 100 | p(0), p(0), p(7), p(7) | data-model: Rules |
+| R102 | The same for the cooldown, which never reaches 0 or less | `CooldownTicks(n)` for n −100, −1, 8, 100; `CooldownLeft(100000, 100000, n)` for n −1 and 8 | C(0), C(0), C(7), C(7); C(0) and C(7) | data-model: Rules |
+| R103 | A roll below the chance is a hit | `Notices(0, n)` and `Notices(p(n) − 0.01, n)` for n 0 to 7 | yes every time | FR-006, data-model: Rules |
+| R104 | A roll at the chance or above is a miss below level 7 | `Notices(p(n), n)`, `Notices(p(n) + 0.01, n)` and `Notices(1, n)` for n 0 to 6 | no every time | data-model: Rules |
+| R105 | Level 7 always hits, also above 7 | `Notices(roll, n)` for rolls 0.999 and 1, n 7, 8, 100 | yes every time | FR-006 |
+| R106 | Each level wins a roll that the level below loses | for n 1 to 7, roll = (p(n − 1) + p(n)) / 2: `Notices(roll, n)` and `Notices(roll, n − 1)` | yes and no | US5-3 |
