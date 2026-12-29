@@ -224,11 +224,16 @@ Feature: The Nose Knows - training makes a dog better at it
 
   # The game saves training by position in the list of skills. The save file is edited as another mod's
   # skill, coming or going, would leave it.
+  # The skill just before Sniffing is whatever the loaded mods and DLCs make it, and may be one Rex has
+  # (Tameness). "added": it now sits where Sniffing was, so it must be cleared of Sniffing's values.
+  # "removed": nothing moves into it, so it must keep what it had.
+  # "added" checks the neighbour only right after the edited load: on the next load the game gives a tamed
+  # animal its Tameness back, and without DLCs Tameness is the neighbour.
   @us5 @edge @master-save
-  Scenario Outline: Edge - a mod with a training skill is <change>, and the dogs keep their Sniffing
+  Scenario: Edge - a mod with a training skill is added, and the dogs keep their Sniffing
     Given "Rex" has learned 3 steps of Sniffing
     And "Rex" is marked to learn Sniffing
-    When the game is reloaded as if a mod with a training skill had been <change>
+    When the game is reloaded as if a mod with a training skill had been added
     Then "Rex" knows exactly 3 steps of Sniffing
     And "Rex" is still marked to learn Sniffing
     And "Rex" holds nothing for the training skill before Sniffing
@@ -237,7 +242,17 @@ Feature: The Nose Knows - training makes a dog better at it
     Then "Rex" knows exactly 3 steps of Sniffing
     And the master test save "noses-base" was not changed
 
-    Examples:
-      | change  |
-      | added   |
-      | removed |
+  @us5 @edge @master-save
+  Scenario: Edge - a mod with a training skill is removed, and the dogs keep their Sniffing
+    Given "Rex" has learned 3 steps of Sniffing
+    And "Rex" is marked to learn Sniffing
+    And what "Rex" holds for the training skill before Sniffing is noted
+    When the game is reloaded as if a mod with a training skill had been removed
+    Then "Rex" knows exactly 3 steps of Sniffing
+    And "Rex" is still marked to learn Sniffing
+    And "Rex" holds what was noted for the training skill before Sniffing
+    And "Bella" knows exactly 0 steps of Sniffing
+    When I save and reload the game
+    Then "Rex" knows exactly 3 steps of Sniffing
+    And "Rex" holds what was noted for the training skill before Sniffing
+    And the master test save "noses-base" was not changed

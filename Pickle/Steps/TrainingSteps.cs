@@ -106,17 +106,51 @@ namespace TheNoseKnows.Steps
             });
         }
 
+        /// <summary>What a dog held for the skill before Sniffing when it was last noted.</summary>
+        private static (string name, int steps, bool wanted, bool learned)? notedBefore;
+
+        [Given("what {string} holds for the training skill before Sniffing is noted")]
+        public Task NoteBefore(PickleContext ctx, string name)
+        {
+            return OnMain(() =>
+            {
+                (int steps, bool wanted, bool learned, string _) = BeforeSniffing(ctx, name);
+                notedBefore = (name, steps, wanted, learned);
+            });
+        }
+
         [Then("{string} holds nothing for the training skill before Sniffing")]
         public Task NothingBefore(PickleContext ctx, string name)
         {
             return OnMain(() =>
             {
-                Pawn_TrainingTracker training = Training(ctx, name);
-                TrainableDef before = DefDatabase<TrainableDef>.AllDefsListForReading[Sniffing(ctx).index - 1];
-                int steps = Steps(ctx, training, before);
-                ctx.Assert(steps == 0 && !training.GetWanted(before),
-                    $"{name} has {steps} steps of {before.defName}, wanted {training.GetWanted(before)}");
+                (int steps, bool wanted, bool learned, string skill) = BeforeSniffing(ctx, name);
+                ctx.Assert(steps == 0 && !wanted && !learned,
+                    $"{name} has {steps} steps of {skill}, wanted {wanted}, learned {learned}");
             });
+        }
+
+        [Then("{string} holds what was noted for the training skill before Sniffing")]
+        public Task NotedStillBefore(PickleContext ctx, string name)
+        {
+            return OnMain(() =>
+            {
+                ctx.Require(notedBefore?.name == name, $"nothing was noted for {name}");
+                (int steps, bool wanted, bool learned, string skill) = BeforeSniffing(ctx, name);
+                var noted = notedBefore.Value;
+                ctx.Assert(steps == noted.steps && wanted == noted.wanted && learned == noted.learned,
+                    $"{name} has {steps} steps of {skill}, wanted {wanted}, learned {learned}; before the reload "
+                    + $"{noted.steps} steps, wanted {noted.wanted}, learned {noted.learned}");
+            });
+        }
+
+        private static (int steps, bool wanted, bool learned, string skill) BeforeSniffing(PickleContext ctx,
+            string name)
+        {
+            Pawn_TrainingTracker training = Training(ctx, name);
+            TrainableDef before = DefDatabase<TrainableDef>.AllDefsListForReading[Sniffing(ctx).index - 1];
+            return (Steps(ctx, training, before), training.GetWanted(before), training.HasLearned(before),
+                before.defName);
         }
 
         [When("the dogs sniff once with a roll only Sniffing level {int} or higher can win")]
