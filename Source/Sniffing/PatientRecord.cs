@@ -1,18 +1,25 @@
 using System.Collections.Generic;
+using Verse;
 
 namespace TheNoseKnows
 {
     /// <summary>One condition a dog has reported on one patient. Held by def name, a plain value.</summary>
-    internal sealed class AlertRecord
+    internal sealed class AlertRecord : IExposable
     {
         public string conditionDefName;
 
         /// <summary>True after a successful examination.</summary>
         public bool identified;
+
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref conditionDefName, "conditionDefName");
+            Scribe_Values.Look(ref identified, "identified");
+        }
     }
 
-    /// <summary>What the mod remembers about one patient. In memory only until saving is built.</summary>
-    internal sealed class PatientRecord
+    /// <summary>What the mod remembers about one patient, saved with the game as plain values.</summary>
+    internal sealed class PatientRecord : IExposable
     {
         /// <summary>The patient's <c>thingIDNumber</c>.</summary>
         public int pawnId;
@@ -41,6 +48,18 @@ namespace TheNoseKnows
             if (!HasAlert(conditionDefName))
             {
                 alerts.Add(new AlertRecord { conditionDefName = conditionDefName });
+            }
+        }
+
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref pawnId, "pawnId");
+            Scribe_Values.Look(ref lastExaminedTick, "lastExaminedTick", -1);
+            Scribe_Collections.Look(ref alerts, "alerts", LookMode.Deep);
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
+            {
+                alerts = alerts ?? new List<AlertRecord>();
+                alerts.RemoveAll(alert => alert?.conditionDefName == null);
             }
         }
     }

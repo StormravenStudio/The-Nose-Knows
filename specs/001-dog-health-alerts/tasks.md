@@ -75,9 +75,9 @@
 
 **Independent test**: Several dogs next to a patient already alerted on give no second letter; cure it and give it again, and a new letter arrives.
 
-- [ ] T020 [US2] End alerts when the condition is gone, in `Source/Sniffing/SniffTracker.cs`: at each scan for patients on a map, once a day for those elsewhere, and drop records as data-model.md, "PatientRecord", says
-- [ ] T021 [US2] Save and load the records in `Source/Sniffing/PatientRecord.cs` and `Source/Sniffing/SniffTracker.cs` as plain values: `PatientRecord.pawnId`, `PatientRecord.lastExaminedTick`, `AlertRecord.conditionDefName` and `AlertRecord.identified` as in data-model.md
-- [ ] T022 [US2] Write this story's steps in `Pickle/Steps/SniffSteps.cs`
+- [x] T020 [US2] End alerts when the condition is gone, in `Source/Sniffing/SniffTracker.cs`: at each scan for patients on a map, once a day for those elsewhere, and drop records as data-model.md, "PatientRecord", says
+- [x] T021 [US2] Save and load the records in `Source/Sniffing/PatientRecord.cs` and `Source/Sniffing/SniffTracker.cs` as plain values: `PatientRecord.pawnId`, `PatientRecord.lastExaminedTick`, `AlertRecord.conditionDefName` and `AlertRecord.identified` as in data-model.md
+- [x] T022 [US2] Write this story's steps in `Pickle/Steps/SniffSteps.cs`
 
 **Checkpoint**: User Stories 1 and 2 pass. The mod is usable from here.
 

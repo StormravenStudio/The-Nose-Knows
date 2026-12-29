@@ -115,6 +115,50 @@ namespace TheNoseKnows.Steps
         }
 
         // ====================================================================================
+        // Save and reload
+        // ====================================================================================
+
+        /// <summary>Saves the game under a scenario name and loads it back; the master is not touched.</summary>
+        [When("I save and reload the game", TimeoutSeconds = 300)]
+        public async Task SaveAndReload(PickleContext ctx)
+        {
+            MasterSave.Env env = await OnMain(() => MasterSave.Locate(ctx));
+            string saveName = "TheNoseKnowsTests-reload-" + Guid.NewGuid().ToString("N");
+            string path = await OnMain(() =>
+            {
+                RequireMap(ctx);
+                return GenFilePaths.FilePathForSavedGame(saveName);
+            });
+            ctx.Require(!MasterMap.IsUnder(path, env.FixturesDir), $"refusing to save a scenario into the fixtures folder: {path}");
+
+            try
+            {
+                await OnMain(LogCapture.Start);
+                string problem = null;
+                List<LogLine> logged;
+                try
+                {
+                    await OnMain(() => GameDataSaveLoader.SaveGame(saveName));
+                    bool saved = await PollUntil(ctx, () => File.Exists(path) && !LongEventHandler.AnyEventNowOrWaiting, MasterSave.SaveTimeoutSeconds);
+                    ctx.Require(saved, $"the game did not write the scenario's save {path}");
+                    problem = await MasterSave.LoadSave(ctx, saveName);
+                }
+                finally
+                {
+                    logged = await OnMain(LogCapture.Stop);
+                }
+
+                ctx.Require(problem == null, $"loading the scenario's save back failed: {problem}");
+                List<string> failing = await OnMain(() => LogRule.Check(ctx, "save-and-reload", logged));
+                ctx.Assert(failing.Count == 0, "saving and reloading logged errors or warnings:\n" + string.Join("\n", failing.Take(20)));
+            }
+            finally
+            {
+                MasterSave.DeleteIfExists(path);
+            }
+        }
+
+        // ====================================================================================
         // Time
         // ====================================================================================
 

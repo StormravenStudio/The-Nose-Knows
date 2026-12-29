@@ -28,9 +28,40 @@ namespace TheNoseKnows
 
         internal static SniffTracker Instance => Verse.Current.Game.GetComponent<SniffTracker>();
 
+        public override void ExposeData()
+        {
+            List<PatientRecord> saved = Scribe.mode == LoadSaveMode.Saving
+                ? new List<PatientRecord>(records.Values)
+                : null;
+            Scribe_Collections.Look(ref saved, "patients", LookMode.Deep);
+            if (Scribe.mode != LoadSaveMode.LoadingVars)
+            {
+                return;
+            }
+
+            records.Clear();
+            if (saved == null)
+            {
+                return;
+            }
+
+            foreach (PatientRecord record in saved)
+            {
+                if (record != null)
+                {
+                    records[record.pawnId] = record;
+                }
+            }
+        }
+
         public override void GameComponentTick()
         {
             int tick = Find.TickManager.TicksGame;
+            if (tick % GenDate.TicksPerDay == 0)
+            {
+                CheckAllPatients();
+            }
+
             List<Map> maps = Find.Maps;
             for (int i = 0; i < maps.Count; i++)
             {
@@ -45,6 +76,9 @@ namespace TheNoseKnows
         /// <param name="roll">The dice roll of a dog, 0 to 1; below the chance is a hit.</param>
         internal void Scan(Map map, Func<Pawn, float> roll)
         {
+            // Before anything else: an alert ends with its condition, whatever the lists say.
+            EndAlerts(map);
+
             if (ActiveLists.Conditions.Count == 0 || ActiveLists.Dogs.Count == 0)
             {
                 return;
@@ -95,6 +129,117 @@ namespace TheNoseKnows
                     }
                 }
             }
+        }
+
+        /// <summary>Brings the records of the patients on a map up to date, carried and held ones too.</summary>
+        private void EndAlerts(Map map)
+        {
+            if (records.Count == 0)
+            {
+                return;
+            }
+
+            int now = Find.TickManager.TicksGame;
+            foreach (Pawn pawn in map.mapPawns.AllPawns)
+            {
+                if (records.TryGetValue(pawn.thingIDNumber, out PatientRecord record))
+                {
+                    Update(record, pawn, now);
+                }
+            }
+        }
+
+        /// <summary>The daily look at every record, wherever its patient is. Drops those whose pawn no
+        /// longer exists.</summary>
+        private void CheckAllPatients()
+        {
+            if (records.Count == 0)
+            {
+                return;
+            }
+
+            var existing = new Dictionary<int, Pawn>();
+            void Note(Pawn pawn)
+            {
+                if (records.ContainsKey(pawn.thingIDNumber))
+                {
+                    existing[pawn.thingIDNumber] = pawn;
+                }
+            }
+
+            foreach (Pawn pawn in PawnsFinder.AllMapsWorldAndTemporary_AliveOrDead)
+            {
+                Note(pawn);
+            }
+
+            foreach (Pawn pawn in PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive)
+            {
+                Note(pawn);
+            }
+
+            // The dead on a map, in the open or in a grave.
+            var corpses = new List<Corpse>();
+            foreach (Map map in Find.Maps)
+            {
+                ThingOwnerUtility.GetAllThingsRecursively(map, ThingRequest.ForGroup(ThingRequestGroup.Corpse), corpses);
+                foreach (Corpse corpse in corpses)
+                {
+                    if (corpse.InnerPawn != null)
+                    {
+                        Note(corpse.InnerPawn);
+                    }
+                }
+            }
+
+            int now = Find.TickManager.TicksGame;
+            foreach (PatientRecord record in new List<PatientRecord>(records.Values))
+            {
+                if (existing.TryGetValue(record.pawnId, out Pawn pawn))
+                {
+                    Update(record, pawn, now);
+                }
+                else
+                {
+                    records.Remove(record.pawnId);
+                }
+            }
+        }
+
+        /// <summary>Ends the alerts whose condition is gone and drops a record with nothing left to
+        /// remember.</summary>
+        private void Update(PatientRecord record, Pawn pawn, int now)
+        {
+            for (int i = record.alerts.Count - 1; i >= 0; i--)
+            {
+                if (!HasCondition(pawn, record.alerts[i].conditionDefName))
+                {
+                    record.alerts.RemoveAt(i);
+                }
+            }
+
+            if (!PatientRules.KeepRecord(record.alerts.Count, record.lastExaminedTick, now))
+            {
+                records.Remove(record.pawnId);
+            }
+        }
+
+        private static bool HasCondition(Pawn pawn, string conditionDefName)
+        {
+            List<Hediff> hediffs = pawn.health?.hediffSet?.hediffs;
+            if (hediffs == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < hediffs.Count; i++)
+            {
+                if (hediffs[i].def.defName == conditionDefName)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private PatientRecord Record(Pawn patient)

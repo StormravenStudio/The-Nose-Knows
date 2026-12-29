@@ -158,6 +158,68 @@ namespace TheNoseKnows.Steps
                 $"after {ran} ticks there are {AlertLetters().Count()} dog alert letters, not {count}"));
         }
 
+        [When("the dogs sniff {int} times and every roll succeeds", TimeoutSeconds = 600)]
+        public async Task SniffTimes(PickleContext ctx, int times)
+        {
+            const int ScansPerChunk = 200;
+            int left = times;
+            while (!await OnMain(() =>
+            {
+                Map map = RequireMap(ctx);
+                for (int i = 0; i < ScansPerChunk && left > 0; i++, left--)
+                {
+                    SniffTracker.Instance.Scan(map, dog => 0f);
+                }
+
+                return left <= 0;
+            }))
+            {
+                await ctx.WaitFrames(1);
+            }
+        }
+
+        // ====================================================================================
+        // Conditions over time
+        // ====================================================================================
+
+        [When("{string} is cured of {string}")]
+        public Task Cured(PickleContext ctx, string name, string defName)
+        {
+            return OnMain(() =>
+            {
+                Pawn pawn = Get(ctx, name);
+                HediffDef def = Condition(ctx, defName);
+                List<Hediff> found = pawn.health.hediffSet.hediffs.Where(h => h.def == def).ToList();
+                ctx.Require(found.Count > 0, $"{name} does not have {defName}");
+                foreach (Hediff hediff in found)
+                {
+                    pawn.health.RemoveHediff(hediff);
+                }
+
+                ctx.Require(pawn.health.hediffSet.GetFirstHediffOfDef(def) == null, $"{name} still has {defName}");
+            });
+        }
+
+        [Given("{string} has the condition {string} on the {string}")]
+        public Task HasConditionOn(PickleContext ctx, string name, string defName, string partLabel)
+        {
+            return OnMain(() =>
+            {
+                Pawn pawn = Get(ctx, name);
+                HediffDef def = Condition(ctx, defName);
+                BodyPartRecord part = pawn.health.hediffSet.GetNotMissingParts()
+                    .FirstOrDefault(p => p.Label == partLabel);
+                ctx.Require(part != null, $"{name} has no \"{partLabel}\"");
+                if (!pawn.health.hediffSet.hediffs.Any(h => h.def == def && h.Part == part))
+                {
+                    pawn.health.AddHediff(HediffMaker.MakeHediff(def, pawn, part), part);
+                }
+
+                ctx.Require(pawn.health.hediffSet.hediffs.Any(h => h.def == def && h.Part == part),
+                    $"{name} did not get {defName} on the {partLabel}");
+            });
+        }
+
         // ====================================================================================
         // Letters and the game
         // ====================================================================================
@@ -392,6 +454,27 @@ namespace TheNoseKnows.Steps
         public Task OutsidersAnimal(PickleContext ctx, string kind, string name, int x, int z)
         {
             return OnMain(() => { Spawn(ctx, Grown(Kind(ctx, kind), Outsiders(ctx, false)), name, x, z); });
+        }
+
+        /// <summary>Grown, untrained colony huskies on free cells close to the pawn, in its room.</summary>
+        [Given("{int} more dogs stand around {string}")]
+        public Task MoreDogs(PickleContext ctx, int count, string name)
+        {
+            return OnMain(() =>
+            {
+                Pawn middle = Get(ctx, name);
+                Map map = RequireMap(ctx);
+                Room room = middle.GetRoom();
+                List<IntVec3> cells = GenRadial.RadialCellsAround(middle.Position, 3f, false)
+                    .Where(c => c.InBounds(map) && c.Standable(map) && c.GetRoom(map) == room && c.GetFirstPawn(map) == null)
+                    .Take(count)
+                    .ToList();
+                ctx.Require(cells.Count == count, $"there is no room for {count} dogs around {name}");
+                for (int i = 0; i < count; i++)
+                {
+                    Spawn(ctx, Grown(Kind(ctx, "Husky"), Faction.OfPlayer), $"Extra{i + 1}", cells[i].x, cells[i].z);
+                }
+            });
         }
 
         // ====================================================================================
