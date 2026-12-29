@@ -111,6 +111,8 @@
 
 **Checkpoint**: User Story 3's scenarios and the edge cases about examinations pass, and so do the `@lists` scenarios of `us4-options` and `us6-other-dogs`, with their steps in `Pickle/Steps/OptionsSteps.cs`.
 
+**Result 2026-12-29**: passed with DLCs (71 passed, 15 `@window` skipped) and without (69 passed, 17 skipped), together with us5-training and loads-cleanly. The "Looks" steps of test-steps.md (select a pawn, open the newest letter, open the right-click menu) are in no task yet: write them with T038.
+
 ---
 
 ## Phase 8: User Story 7, other mods and saves (P1)
@@ -147,7 +149,7 @@
 
 ## Phase 10: Finish
 
-- [ ] T039 [P] Put the customer's icon in `Textures/TheNoseKnows/Sniffing.png`
+- [x] T039 [P] Put the customer's icon in `Textures/TheNoseKnows/Sniffing.png` (check in the look check that the black scent lines show on the Training tab)
 - [ ] T040 [P] Write what players will notice under `## Unreleased` in `CHANGELOG.md`, and bring `README.md` up to date
 - [ ] T041 Go through `specs/001-dog-health-alerts/quickstart.md` and correct what no longer fits
 
