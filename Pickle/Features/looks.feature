@@ -125,6 +125,7 @@ Feature: The Nose Knows - look states
     And I open the "Training" inspect tab
     And the game runs for 5 ticks
     Then "Rex" can be trained in Sniffing
+    And the Sniffing icon is drawn on the Training tab
     And I take a screenshot "training-tab-dog"
 
   @looks @master-save
@@ -134,6 +135,7 @@ Feature: The Nose Knows - look states
     And I open the "Training" inspect tab
     And the game runs for 5 ticks
     Then "Rex" can be trained in Sniffing
+    And the Sniffing icon is drawn on the Training tab
     And I take a screenshot "training-tab-dog-level-3"
 
   @looks @master-save
@@ -142,7 +144,8 @@ Feature: The Nose Knows - look states
     When I select the pawn "Rex"
     And I open the "Training" inspect tab
     And the game runs for 5 ticks
-    Then I take a screenshot "training-tab-dog-learned"
+    Then the Sniffing icon is drawn on the Training tab
+    And I take a screenshot "training-tab-dog-learned"
 
   @looks @master-save
   Scenario: Look - the Training tab of another animal, without Sniffing

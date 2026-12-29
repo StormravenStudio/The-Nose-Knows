@@ -13,6 +13,7 @@ namespace TheNoseKnows
             var harmony = new Harmony(TheNoseKnowsMod.Instance.Content.PackageId);
             Try(harmony, Patch_CanAssignToTrain_Sniffing.Apply);
             Try(harmony, Patch_TrainingPostLoad_KeepSniffing.Apply);
+            Try(harmony, Patch_TrainingCard_SniffingIcon.Apply);
             XenomorphEmbryos.Find();
             SniffingLevel.Prepare();
             TrainingTables.Prepare();
