@@ -121,8 +121,8 @@
 
 **Independent test**: With Realistic Diseases & Exposure active, our examination and then that mod's both work on the same patient during our cooldown.
 
-- [ ] T031 [US7] Write the steps for saves made without the mod, names whose mod is missing, and the speed measurement of SC-010 in `Pickle/Steps/CompatibilitySteps.cs`
-- [ ] T032 [US7] Write the steps for the setup with the optional mods (their examinations after ours, the starting list with each of them) in `Pickle/Steps/OptionalModSteps.cs`, using Def names only, so they build and load without those mods
+- [x] T031 [US7] Write the steps for saves made without the mod, names whose mod is missing, and the speed measurement of SC-010 in `Pickle/Steps/CompatibilitySteps.cs`
+- [x] T032 [US7] Write the steps for the setup with the optional mods (their examinations after ours, the starting list with each of them) in `Pickle/Steps/OptionalModSteps.cs`, using Def names only, so they build and load without those mods
 - [ ] T033 [US7] Fix what these runs show, in the files concerned under `Source/`
 - [ ] T034 [US7] Fill in "Version checked" and "What was tested" in `docs/connected-mods.md`
 
