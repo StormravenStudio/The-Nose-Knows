@@ -182,8 +182,8 @@
 ## Phase 10: Finish
 
 - [x] T039 [P] Put the customer's icon in `Textures/TheNoseKnows/Sniffing.png` (check in the look check that the black scent lines show on the Training tab)
-- [ ] T040 [P] Write what players will notice under `## Unreleased` in `CHANGELOG.md`, and bring `README.md` up to date
-- [ ] T041 Go through `specs/001-dog-health-alerts/quickstart.md` and correct what no longer fits
+- [x] T040 [P] Write what players will notice under `## Unreleased` in `CHANGELOG.md`, and bring `README.md` up to date
+- [x] T041 Go through `specs/001-dog-health-alerts/quickstart.md` and correct what no longer fits
 
 After this: both reviews, the full test run, the look check and the playtest, as in the studio's workflow.
 
