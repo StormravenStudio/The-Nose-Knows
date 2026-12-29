@@ -8,6 +8,18 @@
 
 **Input**: User description: "The Nose Knows, the whole v1 mod. Source of truth: docs/PRD.md (Status: Approved by the customer on 2026-12-28). The colony's grown dogs notice listed health conditions on colonists, slaves, prisoners and colony animals close to them. A letter names the dog and the patient, never the condition. Sniffing is a skill on the Training tab that makes dogs faster but isn't required. After an alert, the player can order a doctor to examine the patient; the chance to identify the condition rises with Medical skill, with a cooldown per patient (half a day by default). The options hold the list of conditions (search, filter by mod), the list of animals that count as dogs, and the cooldown. The list starts with the harmful conditions of four optional mods. Our examination never gets in the way of another mod's."
 
+## Clarifications
+
+### Session 2026-12-29
+
+Settled by the dev side, as the PRD's open questions leave these to us. The customer sees them in the scenario review, and the numbers are tuned in the playtest.
+
+- Q: How close does a dog have to be, and how long does it take? → A: Within 5 tiles, in the same room or both outdoors. An untrained dog needs 24 in-game hours close to the patient on average, a trained one 6. The time doesn't have to be in one stretch, and every dog has its own chance, so more dogs notice sooner.
+- Q: How long does an examination take, and how likely is it to work? → A: One in-game hour, with no medicine and no bed needed. The chance is 20% at Medical 0 and rises evenly to 95% at Medical 20. Nothing but the doctor's Medical skill changes it.
+- Q: What does one examination cover when a patient has several unidentified alerts? → A: All of them, with one roll.
+- Q: Who counts as a patient in the unusual cases? → A: Children and babies of the colony do, and so do quest lodgers and other temporary colonists while the player controls them. Mechanoids and ghouls don't.
+- Q: What if a condition turns into a different one, as some infections do when they progress? → A: The new one is a condition of its own. If it is on the list, dogs can alert to it with its own letter.
+
 ## User Scenarios & Testing *(mandatory)*
 
 In every scenario, "listed" means the condition is on the player's conditions list, "dog" means a grown colony animal of a kind on the player's dogs list, and "patient" means a colonist, slave, prisoner or colony animal.
@@ -172,6 +184,9 @@ The player runs a very large mod list, including one where a doctor has to exami
 - **The cooldown is changed while one is running:** the new length counts from the last examination.
 - **The game is saved during a cooldown:** the time left is the same after loading.
 - **The doctor examining themselves:** not possible; another doctor has to do it.
+- **A condition turns into a different one:** the new one is treated as a new condition, with its own letter if it is on the list. An unidentified alert on the old one ends with it.
+- **A quest lodger leaves the colony:** they stop being a patient.
+- **Mechanoids and ghouls:** never patients, even when the player controls them.
 
 ## Requirements *(mandatory)*
 
@@ -181,10 +196,10 @@ The player runs a very large mod list, including one where a doctor has to exami
 
 - **FR-001**: Any grown animal that belongs to the colony and whose kind is on the dogs list MUST be able to notice listed conditions, without training or orders.
 - **FR-002**: Animals that aren't grown, are wild, or belong to someone else MUST NOT notice conditions.
-- **FR-003**: Dogs MUST be able to notice conditions on colonists, slaves, prisoners and colony animals, other dogs included, and MUST NOT notice them on themselves, visitors, raiders or wild animals.
+- **FR-003**: Dogs MUST be able to notice conditions on colonists, slaves, prisoners and colony animals, other dogs included, and MUST NOT notice them on themselves, visitors, raiders or wild animals. Colonists include children, babies, and quest lodgers while the player controls them; mechanoids and ghouls are never patients.
 - **FR-004**: Dogs MUST react only to conditions on the player's list, whether or not the condition is visible on the health tab.
-- **FR-005**: A dog MUST be close to the patient, awake and up, and in the same room or both outdoors, to notice anything.
-- **FR-006**: Noticing MUST take a varying amount of time spent close to the patient. A dog trained in Sniffing MUST on average need at most a third of the time an untrained one needs.
+- **FR-005**: A dog MUST be close to the patient (within 5 tiles), awake and up, and in the same room or both outdoors, to notice anything.
+- **FR-006**: Noticing MUST take a varying amount of time spent close to the patient, in one stretch or several: on average 24 in-game hours for an untrained dog and 6 for a trained one. Each dog MUST have its own chance. Whatever the playtest changes, a dog trained in Sniffing MUST on average need at most a third of the time an untrained one needs.
 
 **The alert**
 
@@ -200,8 +215,8 @@ The player runs a very large mod list, including one where a doctor has to exami
 **The examination**
 
 - **FR-012**: The player MUST be able to order a colonist who can do doctor work to examine a patient who has an alert that hasn't been identified. It MUST NOT be offered otherwise, and doctors MUST NOT start it on their own.
-- **FR-013**: The examination MUST take a little time at the patient. An interrupted one MUST have no result and no cooldown.
-- **FR-014**: The chance of success MUST rise with the doctor's Medical skill.
+- **FR-013**: The examination MUST take a little time at the patient (one in-game hour), and MUST NOT need medicine or a bed. An interrupted one MUST have no result and no cooldown.
+- **FR-014**: The chance of success MUST rise evenly with the doctor's Medical skill, from 20% at skill 0 to 95% at skill 20, and depend on nothing else. One examination MUST make one roll for all of the patient's unidentified alerts.
 - **FR-015**: On success, the player MUST be told the name of every alerted condition on the patient, and each one that can be shown MUST show on the health tab from then on.
 - **FR-016**: On failure, the player MUST be told that it wasn't identified, with nothing given away.
 - **FR-017**: After a finished examination, successful or not, the patient MUST NOT be examined our way again by any doctor until the cooldown is over. The player MUST be able to see the time left.
@@ -212,7 +227,7 @@ The player runs a very large mod list, including one where a doctor has to exami
 
 - **FR-020**: The options MUST show every condition in the game with the mod it comes from, and let the player add and remove them, search by name and filter by mod.
 - **FR-021**: The options MUST show the animals that count as dogs, and let the player add, remove and search animals from the base game and other mods.
-- **FR-022**: The options MUST let the player set the examination cooldown, which starts at half a day.
+- **FR-022**: The options MUST let the player set the examination cooldown, from none to 5 days. It starts at half a day (12 in-game hours).
 - **FR-023**: Changed options MUST apply without a restart and MUST be kept after a restart and after an update of the mod.
 - **FR-024**: The conditions list MUST start with the chosen harmful conditions of Aliens: Xenomorph, Necroa Archovirus, The Army Of Fetid Corpses (Continued) and Gloria A Las Plagas, each only when that mod is active. Every other condition MUST start off.
 - **FR-025**: The dogs list MUST start with the husky, the labrador retriever and the Yorkshire terrier.
@@ -252,13 +267,11 @@ The player runs a very large mod list, including one where a doctor has to exami
 
 Approved by the customer on 2026-12-28: only grown dogs sniff; a dog can alert on another dog but not on itself; an examination needs an alert first; the player orders it; the cooldown is per patient; the mod is for everyone on the Workshop.
 
-Ours, for the clarify step to settle:
+Ours, shown to the customer in the scenario review (see also Clarifications):
 
-- **Starting numbers, tuned in the playtest:** "close" is within about 5 tiles. An untrained dog needs about a day close to the patient on average, a trained one about a quarter of that. An examination takes about an hour of game time. The chance of success goes from about 20% with no skill to 95% at skill 20.
-- **Quest lodgers and other temporary colonists** count as colonists while the player controls them.
+- **The numbers** in FR-005, FR-006, FR-013 and FR-014 are starting values, tuned in the playtest.
 - **Removing a kind from the dogs list** stops its alerts at once. Training already learned isn't erased, so it counts again if the kind is added back.
-- **One roll per examination** covers all of the patient's unidentified alerts (see Edge Cases).
-- **The starting conditions** are picked by reading the four mods during planning. The customer sees the picks in the scenario review.
-- **How each mod hides its conditions** is checked in planning. Where one can't be shown on the health tab, the examination still names it (User Story 3, scenario 13).
+- **The starting conditions** are picked by reading the four mods before the scenario review, where the customer sees the picks.
+- **How each mod hides its conditions** is checked at the same time. Where one can't be shown on the health tab, the examination still names it (User Story 3, scenario 13).
 
 Out of scope: treating or slowing conditions, new conditions, new animals, changes to other mods, and dogs checking visitors, raiders or wild animals.

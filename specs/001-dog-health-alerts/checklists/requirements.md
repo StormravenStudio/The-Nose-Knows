@@ -32,4 +32,4 @@
 ## Notes
 
 - "Meets measurable outcomes" means the scenarios cover them; nothing is built yet.
-- "Close", "a while" and "a little time" have starting numbers under Assumptions. `/speckit-clarify` settles them, together with the other points listed there.
+- "Close", "a while" and "a little time" have starting numbers since the clarify session of 2026-12-29 (FR-005, FR-006, FR-013, FR-014). Re-checked then: 16 of 16 still pass.
