@@ -1,0 +1,173 @@
+# Tasks: Dog Health Alerts
+
+**Input**: Design documents from `/specs/001-dog-health-alerts/`
+
+**Prerequisites**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/player-facing.md](./contracts/player-facing.md)
+
+**Tests**: Written before the code by the QA Analyst: `Tests/Rules/cases.md` and `Pickle/Features/*.feature`. The tasks below add what those tests need (rule test methods, custom steps). Nobody but the QA Analyst changes a feature file or `cases.md`.
+
+**Format**: `[ID] [P?] [Story?] Description`. [P] = can be done alongside its neighbours. The story order differs from the priority numbers where one story needs another; see Dependencies.
+
+**In every phase**: build, then `dotnet run --project Tests/Rules -c Release`, then only the Pickle scenarios of that phase plus `loads-cleanly`. All game access in Pickle steps happens on the main thread.
+
+---
+
+## Phase 1: Setup
+
+**Goal**: A mod that builds, loads without errors and has a test save.
+
+- [ ] T001 Create `Source/TheNoseKnows.csproj` from the 1.7 half of TattooMagic's project: `net10.0` only, output to `Assemblies/`, publish to `Mods/TheNoseKnows` without version folders or `LoadFolders.xml`, internals visible to `RuleTests` and the steps assembly
+- [ ] T002 Create `Source/TheNoseKnowsMod.cs`, `Source/Startup.cs` and `Source/NoseDefOf.cs` (no patches, no options window yet)
+- [ ] T003 [P] Create the Defs of data-model.md, "Defs", in `Defs/TrainableDefs/Sniffing.xml`, `Defs/JobDefs/ExamineAfterAlert.xml`, `Defs/ReservationLayerDefs/Examination.xml` and `Defs/LetterDefs/Letters.xml`, with a placeholder icon in `Textures/TheNoseKnows/Sniffing.png`
+- [ ] T004 [P] Create `Languages/English/Keyed/TheNoseKnows.xml` with the texts of contracts/player-facing.md
+- [ ] T005 Create `Pickle/Steps/TheNoseKnows.Steps.csproj` with the main-thread helper, log capture and self-building master test save, following ColonistNamePlates (`Pickle/Steps/Harness.cs`, `LogCapture.cs`, `MasterMap.cs`, `MasterBuild.cs`, `MasterSave.cs`): a small colony with a walled room, an outdoor area, colonists, a prisoner, a slave where the DLC allows it, a husky, a puppy and a cow
+
+**Checkpoint**: `loads-cleanly.feature` passes. Draft pull request opened.
+
+---
+
+## Phase 2: Probes
+
+**Goal**: Answers to P1 to P6 (research.md, Probes) before anything depends on them. Probe code lives in `Pickle/Steps/ProbeSteps.cs` and `Pickle/Features/probes.feature`, tagged `@probe`; the developer writes both, and they are not acceptance tests.
+
+- [ ] T006 Probe P3 in `Pickle/Steps/ProbeSteps.cs`: put Sniffing in the husky's `specialTrainables`; is it offered on the husky's Training tab and not on the cow's, with all DLCs and with none
+- [ ] T007 Probe P4 in `Pickle/Steps/ProbeSteps.cs`: save a dog with some learned skills without our skill, load it with ours in the order the game gives it, also with a skill from a mod that loads after ours, and compare
+- [ ] T008 Probes P5 and P6 in `Pickle/Steps/ProbeSteps.cs`: our letter at each pause setting; `ForceWait` on a walking colonist, prisoner and cow
+- [ ] T009 Probes P1 and P2 in `Pickle/Steps/ProbeSteps.cs`, run in the separate setup with the optional mods: `SetVisible()` on both hidden conditions of Aliens: Xenomorph, then ask its removal operations whether they are available, and list the public members of its condition class; `SetVisible()` on an illness Realistic Diseases & Exposure hides, then check that its examination is offered and works
+- [ ] T010 Record the answers and the chosen fallbacks in `specs/001-dog-health-alerts/research.md`, then remove `Pickle/Steps/ProbeSteps.cs` and `Pickle/Features/probes.feature`
+
+**Checkpoint**: Every probe has an answer in research.md, and tasks marked "after P…" are adjusted to it.
+
+---
+
+## Phase 3: Foundation (lists, settings, rules)
+
+**Goal**: What every story needs. No window yet: tests change the options through the settings.
+
+- [ ] T011 [P] Create `Source/Rules/SniffRules.cs`, `Source/Rules/PatientRules.cs`, `Source/Rules/ExamRules.cs` and `Source/Rules/ListRules.cs` with the methods of data-model.md, "Rules on plain values". They hold all distances, times and odds
+- [ ] T012 [P] Create `Source/Lists/StarterLists.cs` with the starting lists of data-model.md
+- [ ] T013 Create `Source/Lists/NoseSettings.cs`, saving only the player's changes. Its cooldown follows data-model.md `NoseSettings.cooldownHours`; its lists follow `NoseSettings.conditionsOn`, `NoseSettings.conditionsOff`, `NoseSettings.dogsOn` and `NoseSettings.dogsOff` in data-model.md
+- [ ] T014 Create `Source/Lists/ActiveLists.cs`: the listed conditions and dogs as sets of Defs, worked out in `Source/Startup.cs` and after every change, skipping unknown names without a log line, and keeping `race.specialTrainables` in step with the dogs list (after P3, P4)
+- [ ] T015 Write `Tests/Rules/RuleTests.cs`: one test for each row of `Tests/Rules/cases.md`
+
+**Checkpoint**: All rule tests pass.
+
+---
+
+## Phase 4: User Story 1, a dog warns you (P1) 🎯 MVP
+
+**Goal**: A dog near a patient with a listed condition leads to a letter that doesn't name it.
+
+**Independent test**: An untrained grown husky close to a colonist with a listed hidden condition gives one letter naming the dog and the colonist, not the condition.
+
+- [ ] T016 [US1] Create `Source/Sniffing/SniffTracker.cs`: a GameComponent that scans each map every 250 ticks, maps on different ticks, carriers first and dogs only when there are carriers (research.md, R1 to R3), with an internal scan that takes the dice roll as a parameter
+- [ ] T017 [US1] Create `Source/Sniffing/PatientRecord.cs` with the patient and alert records in memory, at most one alert per condition as in data-model.md `PatientRecord.alerts`
+- [ ] T018 [US1] Create `Source/Sniffing/AlertLetter.cs`: takes only the dog and the patient, never the condition (after P5)
+- [ ] T019 [US1] Write the steps the QA Analyst listed for this story in `Pickle/Steps/SniffSteps.cs`
+
+**Checkpoint**: User Story 1's scenarios pass.
+
+---
+
+## Phase 5: User Story 2, one letter, not a stream (P1)
+
+**Goal**: One letter per condition and patient until it is gone, also after loading.
+
+**Independent test**: Several dogs next to a patient already alerted on give no second letter; cure it and give it again, and a new letter arrives.
+
+- [ ] T020 [US2] End alerts when the condition is gone, in `Source/Sniffing/SniffTracker.cs`: at each scan for patients on a map, once a day for those elsewhere, and drop records as data-model.md, "PatientRecord", says
+- [ ] T021 [US2] Save and load the records in `Source/Sniffing/PatientRecord.cs` and `Source/Sniffing/SniffTracker.cs` as plain values: `PatientRecord.pawnId`, `PatientRecord.lastExaminedTick`, `AlertRecord.conditionDefName` and `AlertRecord.identified` as in data-model.md
+- [ ] T022 [US2] Write this story's steps in `Pickle/Steps/SniffSteps.cs`
+
+**Checkpoint**: User Stories 1 and 2 pass. The mod is usable from here.
+
+---
+
+## Phase 6: User Story 5, training makes a dog faster (P2)
+
+**Goal**: Sniffing can be taught and makes a dog notice four times as fast.
+
+**Independent test**: Over many trials, a trained dog's average time to alert is at most a third of an untrained one's.
+
+- [ ] T023 [US5] Use the trained chance only for dogs that have fully learned Sniffing, in `Source/Sniffing/SniffTracker.cs`
+- [ ] T024 [US5] Only if P3 calls for it: `Source/Patches/Patch_CanAssignToTrain_Sniffing.cs`, a postfix that answers for our skill only, checks its target and logs once if it is missing
+- [ ] T025 [US5] Write this story's steps in `Pickle/Steps/TrainingSteps.cs`
+
+**Checkpoint**: User Story 5's scenarios pass.
+
+---
+
+## Phase 7: User Story 3, a doctor finds out what it is (P2)
+
+**Goal**: The order, the examination, the result and the cooldown.
+
+**Independent test**: With an unidentified alert, a guaranteed success names and shows the condition; a guaranteed failure reveals nothing and starts the cooldown.
+
+- [ ] T026 [US3] Create `Source/Examination/Examination.cs`: one roll for all unidentified alerts, success or failure told as in contracts/player-facing.md, `SetVisible()` on every instance, the examination time stored in data-model.md `PatientRecord.lastExaminedTick`, with an internal entry that takes the roll as a parameter (after P1, P2)
+- [ ] T027 [US3] Create `Source/Examination/JobDriver_ExamineAfterAlert.cs`: walk over, let the patient wait, 2,500 ticks with a progress bar, result only in the last step; stops without result or cooldown when interrupted, or when the patient has no unidentified alert left (research.md, R8; after P6)
+- [ ] T028 [US3] Create `Source/Examination/FloatMenuOptionProvider_ExamineAfterAlert.cs` with every state in contracts/player-facing.md, "The order"
+- [ ] T029 [US3] Only if P1 finds a clean way that `SetVisible()` doesn't already cover: `Source/Examination/XenomorphEmbryos.cs`, calling one public member of that mod by name, only when it is active, with one log line if it is missing; name the member in `docs/connected-mods.md`
+- [ ] T030 [US3] Write this story's steps in `Pickle/Steps/ExaminationSteps.cs`
+
+**Checkpoint**: User Story 3's scenarios and the edge cases about examinations pass.
+
+---
+
+## Phase 8: User Story 7, other mods and saves (P1)
+
+**Goal**: Nothing breaks when mods come and go, and the game stays fast.
+
+**Independent test**: With Realistic Diseases & Exposure active, our examination and then that mod's both work on the same patient during our cooldown.
+
+- [ ] T031 [US7] Write the steps for saves made without the mod, names whose mod is missing, and the speed measurement of SC-010 in `Pickle/Steps/CompatibilitySteps.cs`
+- [ ] T032 [US7] Write the steps for the setup with the optional mods (their examinations after ours, the starting list with each of them) in `Pickle/Steps/OptionalModSteps.cs`, using Def names only, so they build and load without those mods
+- [ ] T033 [US7] Fix what these runs show, in the files concerned under `Source/`
+- [ ] T034 [US7] Fill in "Version checked" and "What was tested" in `docs/connected-mods.md`
+
+**Checkpoint**: User Story 7's scenarios pass with none, each and all of the starter mods.
+
+---
+
+## Phase 9: User Stories 4 and 6, the options window (P2, P3)
+
+**Waits for the customer's verdict on the mockup.** Everything before this phase can be finished without it.
+
+**Goal**: The player changes the conditions, the dogs and the cooldown.
+
+**Independent test**: Find a base game disease by name, switch it on, restart: it is still on, and dogs alert to it. Add an animal to the dogs list: it alerts and can be trained; remove it and it does neither.
+
+- [ ] T035 [US4] Create `Source/Options/OptionRows.cs`: the rows of all conditions and all animals with name, mod and lower-case search text, made once, filtered only on change (research.md, R10)
+- [ ] T036 [US4] Create `Source/Options/NoseSettingsWindow.cs` with the Conditions and Examination pages as in the approved mockup, open it from `Source/TheNoseKnowsMod.cs`, and apply changes at once; the slider keeps to data-model.md `NoseSettings.cooldownHours`
+- [ ] T037 [US6] Add the Dogs page to `Source/Options/NoseSettingsWindow.cs`
+- [ ] T038 [US4] Write the steps for both stories, including the search time of SC-009 with 5,000 rows, in `Pickle/Steps/OptionsSteps.cs`
+
+**Checkpoint**: User Stories 4 and 6 pass.
+
+---
+
+## Phase 10: Finish
+
+- [ ] T039 [P] Put the customer's icon in `Textures/TheNoseKnows/Sniffing.png`
+- [ ] T040 [P] Write what players will notice under `## Unreleased` in `CHANGELOG.md`, and bring `README.md` up to date
+- [ ] T041 Go through `specs/001-dog-health-alerts/quickstart.md` and correct what no longer fits
+
+After this: both reviews, the full test run, the look check and the playtest, as in the studio's workflow.
+
+---
+
+## Dependencies
+
+- Phases 1 → 2 → 3 → 4 → 5 in this order.
+- Phase 6 (US5) needs phase 4. Phase 7 (US3) needs phase 5. The two don't need each other.
+- Phase 8 (US7) needs phases 6 and 7.
+- Phase 9 (US4, US6) needs phase 3 and the mockup verdict. When the verdict comes earlier, it can move up to any point after phase 5.
+- The behaviour behind US4 and US6 (lists, saving, the skill on added animals) is built in phase 3; phase 9 adds the window.
+
+## Parallel work
+
+- Phase 1: T003 and T004. Phase 3: T011 and T012. Phase 10: T039 and T040.
+- In phases 4 to 9 the steps can be written alongside the code once its internal entry points exist.
+
+## Strategy
+
+Phases 1 to 5 give the smallest useful mod: dogs that warn, once. Each later phase adds one thing and leaves the mod working.
