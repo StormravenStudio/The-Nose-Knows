@@ -60,10 +60,10 @@
 
 **Independent test**: An untrained grown husky close to a colonist with a listed hidden condition gives one letter naming the dog and the colonist, not the condition.
 
-- [ ] T016 [US1] Create `Source/Sniffing/SniffTracker.cs`: a GameComponent that scans each map every 250 ticks, maps on different ticks, carriers first and dogs only when there are carriers (research.md, R1 to R3), with an internal scan that takes the dice roll of each dog as a parameter
-- [ ] T017 [US1] Create `Source/Sniffing/PatientRecord.cs` with the patient and alert records in memory, at most one alert per condition as in data-model.md `PatientRecord.alerts`
-- [ ] T018 [US1] Create `Source/Sniffing/AlertLetter.cs`: takes only the dog and the patient, never the condition (P5: the letter Def stays as it is)
-- [ ] T019 [US1] Write the steps the QA Analyst listed for this story in `Pickle/Steps/SniffSteps.cs`
+- [x] T016 [US1] Create `Source/Sniffing/SniffTracker.cs`: a GameComponent that scans each map every 250 ticks, maps on different ticks, carriers first and dogs only when there are carriers (research.md, R1 to R3), with an internal scan that takes the dice roll of each dog as a parameter
+- [x] T017 [US1] Create `Source/Sniffing/PatientRecord.cs` with the patient and alert records in memory, at most one alert per condition as in data-model.md `PatientRecord.alerts`
+- [x] T018 [US1] Create `Source/Sniffing/AlertLetter.cs`: takes only the dog and the patient, never the condition (P5: the letter Def stays as it is)
+- [x] T019 [US1] Write the steps the QA Analyst listed for this story in `Pickle/Steps/SniffSteps.cs`
 
 **Checkpoint**: User Story 1's scenarios pass.
 
