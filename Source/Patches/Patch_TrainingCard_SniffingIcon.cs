@@ -12,7 +12,13 @@ namespace TheNoseKnows
     /// </summary>
     internal static class Patch_TrainingCard_SniffingIcon
     {
-        private const float Size = 16f;
+        // 24 and a margin of 1 around it: the most the 28 high row holds.
+        private const float Size = 24f;
+
+        private const float Margin = 1f;
+
+        // Pale, so that the drawing's black lines show on the dark panel.
+        private static readonly Color Backing = new Color(0.82f, 0.8f, 0.76f);
 
         /// <summary>The last frame the icon was drawn in, for the tests.</summary>
         public static int DrawnInFrame { get; private set; } = -1;
@@ -47,11 +53,18 @@ namespace TheNoseKnows
 
             try
             {
-                // The game's row ends in a 50 wide column: 17 free beside the checkbox, then "n / 7". Drawing in
-                // that gap moves nothing and is clear of the label however long it is.
-                var icon = new Rect(__0.ColumnWidth - 50f + 0.5f, __state + (__0.CurHeight - __state - Size) / 2f,
-                    Size, Size);
-                GUI.DrawTexture(icon, __2.Icon);
+                // Just after the label, which the game starts at the row's indent. The checkbox is the last 24
+                // before the 50 wide count column: a label too long to leave room keeps the row to itself.
+                const float box = Size + Margin * 2f;
+                float left = __2.indent * 10f + Text.CalcSize(__2.LabelCap).x + 4f;
+                if (left + box > __0.ColumnWidth - 74f - 2f)
+                {
+                    return;
+                }
+
+                var backing = new Rect(left, __state + (__0.CurHeight - __state - box) / 2f, box, box);
+                Widgets.DrawBoxSolid(backing, Backing);
+                GUI.DrawTexture(backing.ContractedBy(Margin), __2.Icon);
                 if (Event.current.type == EventType.Repaint)
                 {
                     DrawnInFrame = Time.frameCount;
