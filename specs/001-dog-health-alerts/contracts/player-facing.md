@@ -30,7 +30,7 @@ While working, the doctor's activity reads "examining {patient} after a dog's al
 
 ## The Training tab
 
-**Sniffing**: "The animal notices health conditions on people and animals close to it much sooner. Dogs can do this without training, only slower." Shown only for animals on the dogs list.
+**Sniffing**: "The animal is much more likely to notice health conditions on people and animals that come near it, and is ready to notice the next one sooner. Dogs can do this without training, only not as well." Shown only for animals on the dogs list.
 
 ## Options
 

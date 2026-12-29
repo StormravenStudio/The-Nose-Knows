@@ -17,7 +17,9 @@ What the tests written before the code need from the developer: the master test 
 
 ## Entry points the tests call
 
-- **One scan of a map**, with the roll given per dog instead of drawn. A hit is `roll < chance`. It also ends alerts whose condition is gone, as every scan does.
+- **One scan of a map**, with the roll given per dog instead of drawn. A hit is `roll < chance`. It also ends alerts whose condition is gone, as every scan does. It keeps to the dogs' cooldowns and the 2 hours between rolls, as in the game.
+- **Rested dogs**: clears every dog's cooldown and all last rolls, as if nothing had happened yet.
+- **The tracker's own dice**: the roll the game's own scans use can be replaced while the game runs.
 - **Finishing an examination**, with the roll given. Success is `roll < chance`.
 - **Rules**: the cooldown repair on loading (R53 to R55) and the examination length in `ExamRules` (R38) must be callable without a running game.
 

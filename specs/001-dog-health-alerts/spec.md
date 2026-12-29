@@ -65,32 +65,48 @@ Ours, small points the scenarios left open.
 - Q: Which dog does the letter name when several are close? → A: The first one that notices. Animals are named as the game shows them in short, in the title too.
 - Q: Which conditions does the success letter list? → A: Those this examination identified, by name, without body part or stage. Ones identified earlier aren't repeated.
 
+### Session 2026-12-29: The customer's scenario review
+
+She approved the scenario list, the embryo question included, and changed how dogs notice. This replaces the first answer under "Session 2026-12-29" and "Is the first pace fast enough?". The first three answers are hers; the rest she left to us, and the numbers are tuned in the playtest.
+
+- Q: How does a dog notice something? → A: A patient coming near a dog gives that dog a chance to discover something, even if they only walk past. No time spent together is needed.
+- Q: How near? → A: Within 20 tiles, in the same room or both outdoors.
+- Q: What limits it, and what does training do? → A: When a dog discovers something, that dog has a cooldown, during which it discovers nothing else. The cooldown is the dog's own, not one per patient, and other dogs aren't affected. Training makes the cooldown shorter and the chance higher.
+- Q: How big is the chance, and how long the cooldown? → A: 25% untrained and 75% trained; 12 hours untrained and 4 hours trained.
+- Q: What if the dog finds nothing, or the patient stays? → A: The same dog gets another chance with the same patient after 2 hours, whether the patient stayed, left and came back, or walks past again. A failed chance starts no cooldown and doesn't affect the dog's chances with other patients. Near a patient all the time, an untrained dog needs about 6 hours on average and a trained one well under an hour.
+- Q: Does that work for a dog posted in the kitchen? → A: Yes. A trained dog catches 3 in 4 sick colonists the first time they come in to eat, and nearly all by the second. An untrained one catches more than half within three visits, about a day. With several sick colonists at once, the cooldown spreads one dog's finds out; more dogs, or a trained one, find them sooner.
+- Q: What does a dog discover on a patient with several listed conditions? → A: One of them. The next one takes another dog, or the same dog after its cooldown.
+- Q: Does it stay light with many dogs and patients? → A: Only patients with a listed condition nobody has reported are compared with dogs, dogs on cooldown are skipped, and each dog and patient roll at most once in 2 hours. SC-010 measures it.
+
 ## User Scenarios & Testing *(mandatory)*
 
-In every scenario, "listed" means the condition is on the player's conditions list, "dog" means a grown colony animal of a kind on the player's dogs list, and "patient" means a colonist, slave, prisoner or colony animal.
+In every scenario, "listed" means the condition is on the player's conditions list, "dog" means a grown colony animal of a kind on the player's dogs list, and "patient" means a colonist, slave, prisoner or colony animal. "Near" means as FR-005 says, and a dog's "chance" is the one of FR-006.
 
 ### User Story 1 - A dog warns you (Priority: P1)
 
-A colonist is carrying a parasite that nothing on the screen shows yet. The colony's husky spends time near them, and after a while a letter arrives: "Rex is alerting to an unknown health condition on Ted." The player clicks it and the camera goes to Ted. The letter doesn't say what is wrong, only that something is.
+A colonist is carrying a parasite that nothing on the screen shows yet. They walk past the colony's husky on the way to the kitchen, and a letter arrives: "Rex is alerting to an unknown health condition on Ted." The player clicks it and the camera goes to Ted. The letter doesn't say what is wrong, only that something is.
 
 **Why this priority**: This is the heart of the mod. A hidden condition no longer catches the player completely by surprise, even without training, examinations or changed options.
 
-**Independent Test**: Put an untrained grown husky close to a colonist with a listed hidden condition, let time pass, and confirm that one letter arrives naming the dog and the colonist but not the condition.
+**Independent Test**: Let a colonist with a listed hidden condition walk past an untrained grown husky until its chance succeeds, and confirm that one letter arrives naming the dog and the colonist but not the condition.
 
 **Acceptance Scenarios**:
 
-1. **Given** an untrained dog close to a colonist with a listed condition the player can't see yet, **When** enough time passes, **Then** a letter says which dog is alerting to an unknown health condition, and on whom.
-2. **Given** a listed condition that already shows on the patient's health tab, **When** a dog spends enough time close to the patient, **Then** the dog alerts in the same way.
+1. **Given** a colonist with a listed condition the player can't see yet, **When** they come near an untrained dog and its chance succeeds, **Then** a letter says which dog is alerting to an unknown health condition, and on whom.
+2. **Given** a listed condition that already shows on the patient's health tab, **When** a dog's chance succeeds, **Then** the dog alerts in the same way.
 3. **Given** any alert, **When** the player reads the letter's title and text, **Then** neither contains the condition's name, its description or the mod it comes from.
 4. **Given** the game is running, **When** an alert letter arrives, **Then** the game doesn't pause.
 5. **Given** an alert letter, **When** the player follows it, **Then** the camera goes to the patient.
-6. **Given** a slave, a prisoner or a colony animal with a listed condition, **When** a dog spends enough time close to them, **Then** the dog alerts; an animal without a name of its own is given as the game shows it, for example "Cow #2".
+6. **Given** a slave, a prisoner or a colony animal with a listed condition, **When** a dog near them has its chance succeed, **Then** the dog alerts; an animal without a name of its own is given as the game shows it, for example "Cow #2".
 7. **Given** a visitor, a raider or a wild animal with a listed condition, **When** a dog spends any amount of time close to them, **Then** there is no alert.
 8. **Given** a patient whose conditions are all unlisted, **When** a dog spends any amount of time close to them, **Then** there is no alert.
-9. **Given** a patient with a listed condition and no dog close to them, **When** time passes, **Then** there is no alert.
+9. **Given** a patient with a listed condition and no dog near them, **When** time passes, **Then** there is no alert.
 10. **Given** a puppy of a kind on the dogs list, **When** it spends any amount of time close to a patient with a listed condition, **Then** it doesn't alert; once grown, it can.
-11. **Given** a dog that has a listed condition itself, **When** it is alone, **Then** it doesn't alert on itself; **and when** another dog spends enough time close to it, **Then** that dog can alert on it.
+11. **Given** a dog that has a listed condition itself, **When** it is alone, **Then** it doesn't alert on itself; **and when** another dog is near it, **Then** that dog can alert on it.
 12. **Given** a wild dog, or a dog belonging to someone else, **When** it is close to a patient with a listed condition, **Then** it doesn't alert.
+13. **Given** a dog in a room such as a kitchen, **When** a patient with a listed condition comes in, fetches something and leaves again, **Then** the dog has had its chance to notice.
+14. **Given** a dog that has just discovered something, **When** its chance with another patient, or for another condition, would succeed during its cooldown, **Then** it doesn't alert; other dogs still can, and so can this one when its cooldown is over.
+15. **Given** a dog whose chance with a patient has failed, **When** the patient stays near or comes back within 2 hours, **Then** that dog gets no new chance with them until the 2 hours are over; it still gets its chances with other patients, and other dogs get theirs with this one.
 
 ---
 
@@ -105,7 +121,7 @@ Three dogs live with the same sick colonist. The player gets one letter about it
 **Acceptance Scenarios**:
 
 1. **Given** a dog has alerted to a condition on a patient, **When** that dog or any other stays close to the patient, **Then** no further letter arrives for that condition.
-2. **Given** a patient with two different listed conditions, **When** dogs notice both, **Then** the player gets two letters, one for each.
+2. **Given** a patient with two different listed conditions, **When** dogs notice both, **Then** the player gets two letters, one for each; one dog's chance gives at most one of them.
 3. **Given** a patient with the same listed condition on several body parts, **When** dogs notice it, **Then** the player gets one letter.
 4. **Given** an alerted condition that is gone and later returns on the same patient, **When** a dog notices it, **Then** a new letter arrives.
 5. **Given** an alert has been given, **When** the game is saved and loaded, **Then** no second letter arrives for the same condition on that patient.
@@ -161,9 +177,9 @@ The player opens the options and sees the conditions their dogs react to. With h
 
 ---
 
-### User Story 5 - Training makes a dog faster (Priority: P2)
+### User Story 5 - Training makes a dog better at it (Priority: P2)
 
-A handler teaches Rex to sniff, through the Training tab like any other skill. From then on Rex notices things much sooner than the untrained dogs.
+A handler teaches Rex to sniff, through the Training tab like any other skill. From then on Rex notices things much more often than the untrained dogs, and is ready again sooner after each find.
 
 **Why this priority**: It makes investing in a dog worthwhile, but the mod works without it.
 
@@ -172,8 +188,8 @@ A handler teaches Rex to sniff, through the Training tab like any other skill. F
 **Acceptance Scenarios**:
 
 1. **Given** a colony dog, **When** the player opens its Training tab, **Then** Sniffing is there as a skill, and a handler teaches it the way other skills are taught.
-2. **Given** a trained and an untrained dog in the same situation, **When** many trials are compared, **Then** the trained dog's average time to alert is at most a third of the untrained dog's.
-3. **Given** a dog that is partly trained, **When** it is close to a patient with a listed condition, **Then** it notices at the untrained speed until the skill is learned.
+2. **Given** a trained and an untrained dog in the same situation, **When** many trials are compared, **Then** the trained dog's average time to alert is at most a third of the untrained dog's, and its cooldown after a find is shorter.
+3. **Given** a dog that is partly trained, **When** it is near a patient with a listed condition, **Then** it has the untrained chance and cooldown until the skill is learned.
 4. **Given** an animal whose kind isn't on the dogs list, **When** the player opens its Training tab, **Then** Sniffing can't be trained.
 5. **Given** a trained dog, **When** the game is saved and loaded, **Then** it is still trained.
 
@@ -225,7 +241,9 @@ The player runs a very large mod list, including one where a doctor has to exami
 - **A condition is removed from the list after an alert:** the alert already given stands and can still be examined.
 - **The patient stops being one** (a prisoner is released, an animal is sold): no new alerts. The examination is offered only while they are a patient.
 - **The patient dies:** no alerts and no examination on corpses.
-- **The dog is asleep, downed or being carried:** it doesn't notice anything until it is up and awake.
+- **The dog is asleep, downed or being carried:** it doesn't notice anything until it is up and awake. It gets its chance then, if the patient is still near.
+- **A dog learns Sniffing during its cooldown:** the shorter, trained length counts at once, from the last find.
+- **The game is saved during a dog's cooldown:** the time left is the same after loading.
 - **A wall between the dog and the patient:** the dog has to be in the same room, or both outdoors.
 - **Travelling caravans:** dogs only sniff on a map, not while a caravan is on the road.
 - **The cooldown is changed while one is running:** the new length counts from the last examination.
@@ -245,8 +263,9 @@ The player runs a very large mod list, including one where a doctor has to exami
 - **FR-002**: Animals that aren't grown, are wild, or belong to someone else MUST NOT notice conditions.
 - **FR-003**: Dogs MUST be able to notice conditions on colonists, slaves, prisoners and colony animals, other dogs included, and MUST NOT notice them on themselves, visitors, raiders or wild animals. Colonists include children, babies, and quest lodgers while the player controls them; mechanoids and ghouls are never patients.
 - **FR-004**: Dogs MUST react only to conditions on the player's list, whether or not the condition is visible on the health tab.
-- **FR-005**: A dog MUST be close to the patient (within 5 tiles), awake and up, and in the same room or both outdoors, to notice anything.
-- **FR-006**: Noticing MUST take a varying amount of time spent close to the patient, in one stretch or several: on average 8 in-game hours for an untrained dog and 2 for a trained one. Each dog MUST have its own chance. Whatever the playtest changes, a dog trained in Sniffing MUST on average need at most a third of the time an untrained one needs.
+- **FR-005**: A dog MUST be near the patient (within 20 tiles), awake and up, and in the same room or both outdoors, to notice anything.
+- **FR-006**: When a patient with a listed condition nobody has alerted to comes near a dog, that dog MUST get one chance to notice one such condition: 25% for an untrained dog and 75% for a trained one. Walking past, or a short visit to a room, MUST be enough. The same dog MUST get no further chance with the same patient for 2 in-game hours, and then another one if they are near. Each dog MUST have its own chances. Whatever the playtest changes, a dog trained in Sniffing MUST on average need at most a third of the time an untrained one needs.
+- **FR-031**: A dog that has noticed something MUST notice nothing more, on any patient, until its own cooldown is over: 12 in-game hours for an untrained dog and 4 for a trained one, whatever the playtest changes shorter for a trained one. A chance that fails MUST NOT start the cooldown. Other dogs MUST NOT be affected.
 
 **The alert**
 
@@ -257,7 +276,7 @@ The player runs a very large mod list, including one where a doctor has to exami
 **Training**
 
 - **FR-010**: Sniffing MUST be a skill on the Training tab of animals on the dogs list, taught by a handler like the other skills, and not offered for other animals.
-- **FR-011**: A dog that hasn't fully learned Sniffing MUST notice at the untrained speed.
+- **FR-011**: A dog that hasn't fully learned Sniffing MUST have the untrained chance and cooldown.
 
 **The examination**
 
@@ -284,7 +303,7 @@ The player runs a very large mod list, including one where a doctor has to exami
 - **FR-026**: The mod MUST load without errors or warnings of its own, with all, some or none of the four starter mods and with no DLC.
 - **FR-027**: The mod MUST be safe to add to a running colony.
 - **FR-028**: Listed conditions and animals whose mod is missing MUST be skipped without errors and kept on the list for when it returns.
-- **FR-029**: Alerts already given, identified conditions, cooldowns and training MUST be kept when saving and loading.
+- **FR-029**: Alerts already given, identified conditions, the cooldowns of patients and dogs, and training MUST be kept when saving and loading.
 - **FR-030**: The dogs MUST NOT slow the game down noticeably, and the options MUST stay quick to search, with a very large mod list.
 
 ### Key Entities
@@ -293,6 +312,7 @@ The player runs a very large mod list, including one where a doctor has to exami
 - **Dogs list**: the kinds of animals that count as dogs. The same for all saves.
 - **Alert**: one kind of condition on one patient that a dog has reported. It is unidentified until an examination succeeds, and ends when the condition is gone.
 - **Examination record**: when a patient was last examined our way, which the cooldown counts from.
+- **Dog's cooldown**: when a dog last noticed something, which its own cooldown counts from.
 - **Sniffing**: the trained skill, held by each dog.
 
 ## Success Criteria *(mandatory)*
@@ -309,6 +329,7 @@ The player runs a very large mod list, including one where a doctor has to exami
 - **SC-008**: All options are unchanged after a restart, including entries whose mod was missing for one session.
 - **SC-009**: With 5,000 conditions to choose from, search results update with no visible delay as the player types, and a known condition can be found and added in under 30 seconds.
 - **SC-010**: With 20 dogs and 100 patients on a map, game speed is within 2% of the same colony without the mod.
+- **SC-011**: A sick colonist who comes into a room with one waiting dog three times, more than 2 hours apart, is alerted on more often than not with an untrained dog. With a trained dog, one visit is enough more often than not.
 
 ## Assumptions
 
@@ -316,7 +337,7 @@ Approved by the customer on 2026-12-28: only grown dogs sniff; a dog can alert o
 
 Ours, shown to the customer in the scenario review (see also Clarifications):
 
-- **The numbers** in FR-005, FR-006, FR-013 and FR-014 are starting values, tuned in the playtest.
+- **The numbers** in FR-006, FR-013, FR-014 and FR-031 are starting values, tuned in the playtest. The 20 tiles of FR-005 are the customer's own.
 - **Removing a kind from the dogs list** stops its alerts at once. Training already learned isn't erased, so it counts again if the kind is added back.
 - **The starting conditions** are the nine in Clarifications. The customer checks them in the scenario review.
 - **Showing a condition on the health tab** is tried in the running game early in the build, for the two hidden ones of Aliens: Xenomorph first. Where one can't be shown, the examination still names it (User Story 3, scenario 13).

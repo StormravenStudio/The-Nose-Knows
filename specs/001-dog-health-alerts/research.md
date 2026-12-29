@@ -6,32 +6,42 @@ Sources: the game's own Def files (RimWorld 1.7), the signatures in the public `
 
 ## R1. Where the dogs' noticing runs
 
-**Decision**: One `GameComponent` (`SniffTracker`). Every 250 ticks it scans each map: first the patients with a listed condition nobody has alerted to yet, then, only if there are any, the dogs. Each dog in range rolls once per such condition. Maps are scanned on different ticks.
+**Decision**: One `GameComponent` (`SniffTracker`). Every 60 ticks it scans each map: first the patients with a listed condition nobody has alerted to yet, then, only if there are any, the dogs that have no cooldown. A dog with such a patient near it rolls once, unless it already rolled for that patient in the last 2 hours. Maps are scanned on different ticks.
+
+**Why 60 ticks**: A short visit has to count (FR-006). A pawn walks a tile in about 13 ticks, so fetching a meal from a small kitchen takes 100 ticks or more, and a scan every 60 always sees it. The first version scanned every 250 and would have missed many of those visits.
 
 **Rationale**: The game adds a missing GameComponent to an existing save by itself, so the mod can join a running colony. Starting from the few patients who carry something means that a healthy colony costs almost nothing. No patch and no change to any animal's Def.
 
-**Cost**: With 100 patients of 15 conditions each, about 1,500 set lookups every 250 ticks (about 4 seconds at normal speed). With 20 dogs and 10 carriers, at most 200 distance checks more, and a room check only for pairs within 5 tiles. Measured against SC-010 in the build.
+**Cost**: With 100 patients of 15 conditions each, about 1,500 set lookups every 60 ticks (once a second at normal speed). With 20 dogs and 10 carriers, at most 200 distance checks more. A room is looked up only for a pair within 20 tiles that is due a roll, which is at most once in 2 hours for each pair that is in reach of each other. Dogs on cooldown cost nothing. Measured against SC-010 in the build. If it is too slow, the list of carriers can be renewed less often than the distances are checked.
 
 **Alternatives**: A comp on every animal (runs for each dog even when nobody is ill, and has to be added to animals from other mods); a think-tree job where the dog walks over to sniff (changes animal behaviour, and the PRD says "now and then, when close").
 
-## R2. How long noticing takes
+## R2. The chance and the dog's cooldown
 
-**Decision**: Chance per roll = scan interval / average time: 250 / 20,000 ticks = 1.25% untrained (8 hours), 250 / 5,000 = 5% trained (2 hours). Every dog and every condition has its own roll.
+_Rewritten after the customer's scenario review; the first version had an average time near the patient (8 and 2 hours)._
 
-**Rationale**: The average is exactly the wanted time, nothing needs to be saved, and split stretches add up by themselves. After 8 hours near one untrained dog the chance of a warning is 63%, as the spec says. Trained is a quarter of untrained, inside the "at most a third" of FR-006.
+**Decision**:
+- One roll per dog and patient when they are near each other: 25% untrained, 75% trained. The same pair rolls again 5,000 ticks (2 hours) later at the earliest.
+- A hit reports the patient's first listed condition without an alert and puts the dog on cooldown: 30,000 ticks (12 hours) untrained, 10,000 (4 hours) trained. A dog that hits doesn't look at further patients in that scan.
+- Time left = the tick of the dog's last find + its present length − now, so learning the skill counts at once.
+- The tick of the last find is saved per dog, as plain values. The tick of a pair's last roll is kept in memory only.
 
-**Alternatives**: A progress bar per dog and patient (much more saved data, and predictable to the tick).
+**Rationale**: "Once per pair in 2 hours" covers walking past, staying and coming back with one rule, so nobody rolls again by stepping in and out of reach. With p per roll, the average wait near a patient is (1/p − 1) × 2 hours: 6 hours untrained, 0.67 trained, inside "at most a third" of FR-006. Three visits to an untrained dog: 1 − 0.75³ = 58%; one to a trained dog: 75% (SC-011). A lone sick colonist with a xenomorph embryo (32 hours) near an untrained dog a few times a day is found in time more often than not.
+
+**Not saving the rolls**: After loading, each pair may roll again at once. That can only make a warning come a little sooner, and saves up to dogs × carriers values.
+
+**Alternatives**: A roll in every scan (the chance would again depend on the time spent near, which she turned down); a roll only on entering the range (a patient lying in bed beside the dog would get one chance in all); a cooldown per dog and patient (she chose the dog's own).
 
 ## R3. Close, same room, grown, awake
 
 **Decision**:
-- Close: 5 tiles, straight-line distance.
+- Near: 20 tiles, straight-line distance.
 - Same room: the same `Room`, or both rooms `PsychologicallyOutdoors`. No room for either means no.
 - Grown: the last life stage of the race, or one marked `reproductive`, so animals from other mods with extra stages count too.
 - Able: spawned on the map, not downed, `RestUtility.Awake`. A carried pawn isn't spawned, so it drops out by itself.
 - Patient: spawned, alive, not a mechanoid, not a mutant (ghouls), and one of `IsColonist`, `IsSlaveOfColony`, `IsPrisonerOfColony`, `IsColonyAnimal`.
 
-A doorway is a room of its own, so a pawn standing in one isn't noticed for that moment. Accepted: the time adds up elsewhere.
+A doorway is a room of its own, so a pawn standing in one isn't noticed for that moment. Accepted: the next scan sees them once they are through.
 
 ## R4. One letter per condition
 

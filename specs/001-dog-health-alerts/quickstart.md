@@ -28,7 +28,7 @@ The scenarios with the optional mods run in the separate test setup described in
 ## By hand, with dev mode on
 
 1. Start a colony with a husky. In the options, switch on "flu" on the Conditions page.
-2. Give a colonist the flu and keep the husky within 5 tiles. Within a day or so one letter names the husky and the colonist, not the flu.
+2. Give a colonist the flu and keep the husky within 20 tiles, in the same room or both outdoors. Usually within a day one letter names the husky and the colonist, not the flu.
 3. Right-click the colonist with a doctor and give the order from [contracts/player-facing.md](./contracts/player-facing.md). After an hour there is a result, and the order is greyed out with the time left.
 4. Save and load: no second letter, and the same time left.
 5. Open the husky's Training tab: Sniffing is there. On a cow's it isn't.

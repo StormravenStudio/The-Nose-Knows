@@ -132,9 +132,25 @@
 
 ---
 
+## Phase 8b: Noticing, as the customer changed it in the scenario review (US1, US2, US5, US7)
+
+**Goal**: A patient coming near gives a dog one chance; a find puts that dog on its own cooldown; training improves both (spec, "The customer's scenario review"; research.md, R1 and R2). Replaces what T011, T016 and T023 built for this.
+
+**Independent test**: A sick colonist walks into a room with a dog and out again; with the roll forced, one letter arrives, and the dog stays silent about the next sick colonist until its cooldown is over.
+
+- [ ] T042 [US1] Bring `Source/Rules/SniffRules.cs` in line with data-model.md, "Rules on plain values" (chance, cooldown, retry, reach, 60 ticks), and `Tests/Rules/RuleTests.cs` with the changed rows of `Tests/Rules/cases.md`
+- [ ] T043 [US1] In `Source/Sniffing/SniffTracker.cs`: one roll per dog and patient, one condition per hit, the dog's cooldown, and the last rolls in memory; the dice roll replaceable by tests while the game runs
+- [ ] T044 [US1] Save the dogs' cooldowns: `Source/Sniffing/DogRecord.cs` with `DogRecord.pawnId` and `DogRecord.lastFoundTick` as in data-model.md, dropped once a day when over
+- [ ] T045 [P] [US5] Bring the player's texts in line: the skill's description in `Languages/English/Keyed/TheNoseKnows.xml` as in contracts/player-facing.md, and the wording about time and distance in `About/About.xml` and `README.md`
+- [ ] T046 [US1] Bring the steps in `Pickle/Steps/` in line with test-steps.md, "Phase 8b", and measure SC-010 again
+
+**Checkpoint**: All rule tests, and us1, us2, us3, us5, us7, the `@lists` scenarios and loads-cleanly pass; optional-mods passes in its own setup.
+
+---
+
 ## Phase 9: User Stories 4 and 6, the options window (P2, P3)
 
-**Waits for the customer's verdict on the mockup.** Everything before this phase can be finished without it.
+**The mockup is approved (2026-12-29).** Everything before this phase can be finished without it.
 
 **Goal**: The player changes the conditions, the dogs and the cooldown.
 

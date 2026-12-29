@@ -27,6 +27,17 @@ A record exists while it holds an alert or an examination less than 5 days old (
 
 The cooldown isn't saved: time left = `lastExaminedTick` + the option's length − now. A changed option therefore counts from the last examination.
 
+### DogRecord
+| Field | Type | Meaning |
+|---|---|---|
+| `pawnId` | int | The dog's `thingIDNumber` |
+| `lastFoundTick` | int | When this dog last noticed something |
+
+A record exists while the longest (untrained) cooldown could still run; older ones are dropped once a day. Time left = `lastFoundTick` + the dog's present cooldown − now. A save without these records loads as dogs without a cooldown.
+
+### In memory only
+- **Last rolls**: for each dog and patient, the tick of the dog's last chance with them. Entries older than 2 hours are dropped once a day. Starts empty after loading.
+
 ## Saved with the options (`NoseSettings`, the same for all saves)
 
 | Field | Type | Start |
@@ -53,8 +64,11 @@ A name is never in both "on" and "off". Switching a starting entry back on only 
 
 | Rule | In | Out |
 |---|---|---|
-| `SniffRules.NoticeChance` | trained | chance per scan |
-| `SniffRules.InReach` | squared distance, same room, both outdoors | yes / no |
+| `SniffRules.NoticeChance` | trained | chance per roll: 0.25 or 0.75 |
+| `SniffRules.CooldownTicks` | trained | 30,000 or 10,000 |
+| `SniffRules.CooldownLeft` | last found (−1 = never), now, trained | ticks, 0 = may notice again, never negative |
+| `SniffRules.MayRoll` | last roll of this dog for this patient (−1 = never), now | yes when never, or at least `RetryTicks` (5,000) ago |
+| `SniffRules.InReach` | squared distance, same room, both outdoors | yes / no, up to `ReachTiles` (20) |
 | `SniffRules.CanSniff` | on the list, grown, of the colony, spawned, awake, downed | yes / no |
 | `PatientRules.IsPatient` | dead, mechanoid, mutant, colonist, slave, prisoner, colony animal | yes / no |
 | `ExamRules.Chance` | Medical 0 to 20 | 0.20 + 0.0375 per level, kept between 0.20 and 0.95 |
