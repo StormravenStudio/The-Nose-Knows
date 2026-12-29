@@ -80,7 +80,7 @@ namespace TheNoseKnows.Steps
     {
         public const string Name = "noses-base";
         public const string PackageId = "stormravenstudio.thenoseknows";
-        public const int DefinitionVersion = 1;
+        public const int DefinitionVersion = 2;
         public const int WorldSeed = 20261229;
 
         public static string WorldSeedString => WorldSeed.ToString(CultureInfo.InvariantCulture);

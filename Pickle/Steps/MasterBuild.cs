@@ -169,8 +169,9 @@ namespace TheNoseKnows.Steps
             float age = wanted.IsAnimal
                 ? (wanted.Role == TestRole.YoungAnimal ? MasterMap.YoungAnimalAge : MasterMap.GrownAnimalAge)
                 : MasterMap.ColonistAge;
+            // Never Newborn with another stage: the generator logs that as an error.
             DevelopmentalStage stages = wanted.Role == TestRole.YoungAnimal
-                ? DevelopmentalStage.Newborn | DevelopmentalStage.Baby | DevelopmentalStage.Child
+                ? DevelopmentalStage.Baby | DevelopmentalStage.Child
                 : DevelopmentalStage.Adult;
 
             for (int i = 0; i < PawnTries; i++)
