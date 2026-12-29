@@ -2,23 +2,23 @@
 
 The rules that can be checked by calling the built mod, without opening RimWorld. Written from the spec, before the code. Each row has one test in `RuleTests.cs`, with the same ID; the runner fails when a row has no test.
 
-The methods are those of data-model.md, "Rules on plain values". The numbers of FR-005, FR-006, FR-013 and FR-014 may be tuned in the playtest: the rows marked "today's value" hold them, and the other rows are worded against the rule.
+The methods are those of data-model.md, "Rules on plain values". The numbers of FR-006, FR-013, FR-014 and FR-031 may be tuned in the playtest: the rows marked "today's value" hold them, and the other rows are worded against the rule. The 20 tiles of FR-005 are the customer's own.
 
-"Scan" is one look of one dog at one condition. "In hours" means game hours of 2,500 ticks.
+A "roll" is one chance of one dog with one patient. "In hours" means game hours of 2,500 ticks. `Retry` is `SniffRules.RetryTicks`, `U` is `CooldownTicks(trained: false)` and `T` is `CooldownTicks(trained: true)`. The "time to alert" of a dog close to a patient all the time is (rolls needed − 1) × `Retry`: the first roll comes at once.
 
 | ID | Rule | Given | Expected | Spec |
 |---|---|---|---|---|
-| R1 | Notice chance, untrained, today's value | `NoticeChance(trained: false)`, one scan every 250 ticks | 0.0125 (8 hours on average) | FR-006 |
-| R2 | Notice chance, trained, today's value | `NoticeChance(trained: true)`, one scan every 250 ticks | 0.05 (2 hours on average) | FR-006 |
-| R3 | A trained dog needs at most a third of the time | the two chances | `NoticeChance(true) >= 3 * NoticeChance(false)`, and both are above 0 and at most 1 | FR-006, US5-2, SC-004 |
-| R4 | Over many trials the trained dog is at least three times as fast | 20,000 simulated alerts each way with `Verse.Rand`, counting scans until `Rand.Value < NoticeChance` | average trained count is at most a third of the average untrained count | US5-2, SC-004 |
-| R5 | A patient close to one untrained dog for the untrained average time is usually warned | chance of at least one hit in (8 hours / scan interval) untrained scans | between 0.55 and 0.70 ("about 6 times out of 10") | Clarifications, FR-006 |
-| R6 | With a trained dog, nearly always | the same stretch, trained scans | above 0.95 | Clarifications |
+| R1 | Chance per roll, untrained, today's value | `NoticeChance(trained: false)` | 0.25 | FR-006 |
+| R2 | Chance per roll, trained, today's value | `NoticeChance(trained: true)` | 0.75 | FR-006 |
+| R3 | A trained dog needs on average at most a third of the time | the average time to alert worked out from each chance p: (1 / p − 1) × `Retry` | both chances are above 0 and at most 1, and 3 × (1 / `NoticeChance(true)` − 1) <= (1 / `NoticeChance(false)` − 1) | FR-006, US5-2, SC-004 |
+| R4 | The same over many trials | a fixed `Verse.Rand` seed; 20,000 simulated alerts each way, rolling until `Rand.Value < NoticeChance`; each alert's time is (rolls − 1) × `Retry` | the average trained time is at most a third of the average untrained time. Compare times, never numbers of rolls: today's average rolls are 4/3 and 4, exactly a third, which would fail by chance | US5-2, SC-004 |
+| R5 | Three visits to an untrained dog, more than 2 hours apart, warn more often than not | 1 − (1 − `NoticeChance(false)`)³ | above 0.5 | SC-011 |
+| R6 | One visit to a trained dog is enough more often than not | `NoticeChance(true)` | above 0.5 | SC-011 |
 | R7 | In reach, well inside | `InReach(1, sameRoom: true, bothOutdoors: false)` | yes | FR-005 |
-| R8 | In reach, just inside 5 tiles | `InReach(24, true, false)` | yes | FR-005 |
-| R9 | In reach, exactly 5 tiles, today's distance | `InReach(25, true, false)` | yes ("within 5 tiles") | FR-005 |
-| R10 | Just outside 5 tiles | `InReach(26, true, false)` | no | FR-005 |
-| R11 | Outside the distance, outdoors | `InReach(26, false, true)` | no | FR-005 |
+| R8 | In reach, just inside 20 tiles | `InReach(399, true, false)` | yes | FR-005 |
+| R9 | In reach, exactly 20 tiles | `InReach(400, true, false)` and `InReach(400, false, true)` | yes both times ("within 20 tiles") | FR-005 |
+| R10 | Just outside 20 tiles | `InReach(401, true, false)` | no | FR-005 |
+| R11 | Outside the distance, outdoors | `InReach(401, false, true)` | no | FR-005 |
 | R12 | Close, both outdoors | `InReach(4, false, true)` | yes | FR-005 |
 | R13 | Close, but a wall between: not the same room, not both outdoors | `InReach(4, false, false)` | no | FR-005, Edge: wall |
 | R14 | Close, same room and both outdoors at once (the open map) | `InReach(4, true, true)` | yes | FR-005 |
@@ -88,3 +88,22 @@ The methods are those of data-model.md, "Rules on plain values". The numbers of 
 | R78 | No alert, exactly 5 days since the examination | `KeepRecord(0, 100000, 400000)` | no ("less than 5 days old") | data-model: PatientRecord |
 | R79 | No alert, long past 5 days | `KeepRecord(0, 100000, 900000)` | no | data-model: PatientRecord |
 | R80 | An alert keeps the record however old the examination is | `KeepRecord(1, 100000, 900000)` | yes | data-model: PatientRecord |
+| R81 | Dog's cooldown, untrained, today's value | `CooldownTicks(trained: false)` | 30000 (12 hours) | FR-031 |
+| R82 | Dog's cooldown, trained, today's value | `CooldownTicks(trained: true)` | 10000 (4 hours) | FR-031 |
+| R83 | The trained cooldown is the shorter one | `T`, `U` | 0 < `T` < `U` | FR-031, US5-2 |
+| R84 | A dog that never found anything has no cooldown | `CooldownLeft(lastFound: -1, now, trained)` for now 0 and 100000, trained and not | 0 every time | FR-031 |
+| R85 | Just found | `CooldownLeft(100000, 100000, false)` and `(100000, 100000, true)` | `U` and `T` | FR-031, US1-14 |
+| R86 | Cooldown running | `CooldownLeft(100000, 104000, false)` and `(100000, 104000, true)` | `U` − 4000 and `T` − 4000 | FR-031 |
+| R87 | One tick before the end | `CooldownLeft(100000, 100000 + U − 1, false)` and `(100000, 100000 + T − 1, true)` | 1 both times | FR-031 |
+| R88 | Exactly over | `CooldownLeft(100000, 100000 + U, false)` and `(100000, 100000 + T, true)` | 0 both times | FR-031, US1-14 |
+| R89 | Long over | `CooldownLeft(100000, 900000, trained)`, trained and not | 0, never negative | FR-031 |
+| R90 | Found at the very first tick counts as found | `CooldownLeft(0, 0, false)` and `(0, 0, true)` | `U` and `T` | FR-031 |
+| R91 | Learned the skill mid-cooldown, trained length already passed | now = 100000 + `T` + 2000, `CooldownLeft(100000, now, false)` and `(100000, now, true)` | `U` − `T` − 2000 (above 0) untrained, 0 trained: it counts at once, from the last find | Edge: learns Sniffing during its cooldown |
+| R92 | A dog that may roll: never rolled for this patient | `MayRoll(lastRoll: -1, now: 0)` and `MayRoll(-1, 100000)` | yes both times | FR-006 |
+| R93 | No second roll at once or just under 2 hours later | `MayRoll(100000, 100000)` and `MayRoll(100000, 100000 + Retry − 1)` | no both times | FR-006, US1-15 |
+| R94 | A new roll exactly 2 hours later, and after | `MayRoll(100000, 100000 + Retry)` and `MayRoll(100000, 900000)` | yes both times | FR-006, US1-15 |
+| R95 | A roll at the very first tick counts as a roll | `MayRoll(0, 0)`, `MayRoll(0, Retry − 1)`, `MayRoll(0, Retry)` | no, no, yes | FR-006 |
+| R96 | Time between rolls of the same dog and patient, today's value | `RetryTicks` | 5000 (2 hours) | FR-006 |
+| R97 | The scans are close enough for a short visit to a room | `ScanIntervalTicks` | above 0 and at most 100 | FR-006, US1-13 |
+| R98 | Average time to alert, today's values | the two averages of R4 | untrained between 5.5 and 6.5 hours, trained between 0.6 and 0.75 hours | FR-006, Clarifications |
+| R99 | Nearly all sick colonists by the second visit to a trained dog, today's value | 1 − (1 − `NoticeChance(true)`)² | at least 0.9 | Clarifications |

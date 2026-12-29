@@ -280,7 +280,9 @@ Feature: The Nose Knows - a doctor finds out what it is
     Given "Ted" has the condition "GutWorms"
     And "Ted" has the condition "LungRotExposure" at severity 0.1
     When the dogs sniff once and every roll succeeds
-    And "Ada" finishes examining "Ted" with a roll of 0.0
+    And the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 2
+    When "Ada" finishes examining "Ted" with a roll of 0.0
     Then there is a success letter for "Ted" by "Ada" naming "GutWorms"
     And there is a success letter for "Ted" by "Ada" naming "LungRotExposure"
     And the health tab of "Ted" shows "LungRotExposure"
@@ -291,7 +293,9 @@ Feature: The Nose Knows - a doctor finds out what it is
     Given "Ted" has the condition "GutWorms"
     And "Ted" has the condition "LungRotExposure" at severity 0.1
     When the dogs sniff once and every roll succeeds
-    And "Ada" finishes examining "Ted" with a roll of 0.999
+    And the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 2
+    When "Ada" finishes examining "Ted" with a roll of 0.999
     Then there is a failure message for "Ted" by "Ada"
     And the health tab of "Ted" does not show "LungRotExposure"
     When the game clock moves on 12 hours without running

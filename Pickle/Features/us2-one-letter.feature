@@ -1,6 +1,7 @@
 Feature: The Nose Knows - one letter, not a stream
   Spec 001, User Story 2, SC-005 and the edge cases about a condition changing. Phase 5.
-  Nothing here trains or examines. See us1-dog-warns.feature for the test map.
+  Nothing here trains or examines. See us1-dog-warns.feature for the test map and for what the
+  "dogs sniff" steps rest.
 
   Background:
     Given the master test save "noses-base" is up to date
@@ -44,11 +45,21 @@ Feature: The Nose Knows - one letter, not a stream
     Then the number of dog alert letters is 1
 
   @us2 @master-save
-  Scenario: US2-2 - two different conditions give one letter each
+  Scenario: US2-2 - two different conditions give one letter each, one for each of a dog's chances
     Given "Ted" has the condition "GutWorms"
     And "Ted" has the condition "Plague"
     When the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 1
+    When the dogs sniff once and every roll succeeds
     Then the number of dog alert letters is 2
+    When the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 2
+
+  @us2 @master-save
+  Scenario: US2-2 - two dogs report one condition each at the same moment
+    Given the pawn "Bella" stands at (101, 102)
+    And "Ted" has the condition "GutWorms"
+    And "Ted" has the condition "Plague"
     When the dogs sniff once and every roll succeeds
     Then the number of dog alert letters is 2
 
@@ -57,6 +68,7 @@ Feature: The Nose Knows - one letter, not a stream
     Given "Ted" has the condition "Carcinoma" on the "left lung"
     And "Ted" has the condition "Carcinoma" on the "right lung"
     When the dogs sniff once and every roll succeeds
+    And the dogs sniff once and every roll succeeds
     Then the number of dog alert letters is 1
 
   @us2 @master-save
@@ -113,6 +125,8 @@ Feature: The Nose Knows - one letter, not a stream
     And "Ted" has the condition "GutWorms"
     And "Bram" has the condition "GutWorms"
     When the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 1
+    When the dogs sniff once and every roll succeeds
     Then the number of dog alert letters is 2
     And the dog alert letter for "Ted" names the dog "Rex"
     And the dog alert letter for "Bram" names the dog "Rex"
@@ -139,7 +153,8 @@ Feature: The Nose Knows - one letter, not a stream
     And the dogs sniff once and every roll succeeds
     Then the number of dog alert letters is 1
 
-  # 10 days is 2,400 scans of 250 ticks. Every roll succeeds, the worst case for repeats.
+  # 10 days is 10,000 scans of 60 ticks. Every roll succeeds and the dogs are rested before every
+  # scan, the worst case for repeats.
   @us2 @sc-005 @master-save @slow @timeout:600
   Scenario: SC-005 - 5 dogs beside one patient for 10 days give one letter per condition
     Given the pawn "Bella" stands at (101, 102)
@@ -147,5 +162,5 @@ Feature: The Nose Knows - one letter, not a stream
     And 2 more dogs stand around "Ted"
     And "Ted" has the condition "GutWorms"
     And "Ted" has the condition "Plague"
-    When the dogs sniff 2400 times and every roll succeeds
+    When the dogs sniff 10000 times and every roll succeeds
     Then the number of dog alert letters is 2

@@ -18,7 +18,7 @@ What the tests written before the code need from the developer: the master test 
 ## Entry points the tests call
 
 - **One scan of a map**, with the roll given per dog instead of drawn. A hit is `roll < chance`. It also ends alerts whose condition is gone, as every scan does. It keeps to the dogs' cooldowns and the 2 hours between rolls, as in the game.
-- **Rested dogs**: clears every dog's cooldown and all last rolls, as if nothing had happened yet.
+- **Rested dogs**: clears every dog's cooldown and all last rolls, as if nothing had happened yet. The "dogs sniff" steps call it before every scan; the "without resting the dogs" steps never do.
 - **The tracker's own dice**: the roll the game's own scans use can be replaced while the game runs.
 - **Finishing an examination**, with the roll given. Success is `roll < chance`.
 - **Rules**: the cooldown repair on loading (R53 to R55) and the examination length in `ExamRules` (R38) must be callable without a running game.
@@ -48,6 +48,8 @@ Slaves, children, ghouls and mechanoids are spawned by the scenarios that need t
 
 Stand-ins for listed conditions: `GutWorms` shows on the health tab; `LungRotExposure` is hidden below severity 0.15.
 
+**Reach is 20 tiles.** At their starting places the dogs are within reach of each other and of the cow, which does no harm while nobody has a condition. The yard (120, 101) is 21 tiles from Rex's starting place, and Bella's and Pepper's are further; scenarios that expect no alert there rely on this, so the dogs' places and the yard must not move closer. A scenario that gives a pawn a condition outdoors has to check the distance to every dog.
+
 ## Custom steps
 
 ### Phase 1
@@ -63,8 +65,8 @@ Setup and scanning
 - `the pawn {string} stands at \({int}, {int}\)`: moves the pawn there and stops its job
 - `{string} has the condition {string}`, `{string} has the condition {string} at severity {float}`: adds it, or sets the severity of the one already there
 - `the health tab of {string} shows {string}`, `the health tab of {string} does not show {string}`: the condition is present, and visible or not
-- `the dogs sniff once and every roll succeeds`: every roll is 0
-- `the dogs sniff once and only the roll of {string} succeeds`: 0 for that dog, 0.999 for every other
+- `the dogs sniff once and every roll succeeds`: rests the dogs, then one scan in which every roll is 0
+- `the dogs sniff once and only the roll of {string} succeeds`: rests the dogs, then 0 for that dog, 0.999 for every other
 
 Letters and the game
 - `the number of dog alert letters is {int}`: all `TNK_DogAlert` letters in the archive
@@ -90,13 +92,13 @@ Pawns
 - `I save and reload the game`: CNP
 - `{string} is cured of {string}`: removes every instance
 - `{string} has the condition {string} on the {string}`: body part by its label
-- `the dogs sniff {int} times and every roll succeeds`
-- `{int} more dogs stand around {string}`: grown, untrained colony huskies within reach
+- `the dogs sniff {int} times and every roll succeeds`: rests the dogs before every one of the scans
+- `{int} more dogs stand around {string}`: grown, untrained colony huskies within 3 tiles, in the same room
 
 ### Phase 6 (US5)
 - `{string} can be trained in Sniffing`, `{string} cannot be trained in Sniffing`: offered and shown on the Training tab, or not
 - `{string} has been taught Sniffing completely`, `{string} knows Sniffing completely`, `{string} has learned {int} steps of Sniffing`
-- `the dogs sniff once with rolls only a trained dog can win`: a roll between the two chances of `SniffRules`
+- `the dogs sniff once with rolls only a trained dog can win`: rests the dogs, then a roll between the two chances of `SniffRules`
 - `the handler {string} is set to teach {string} Sniffing`: Sniffing wanted, tameness full, kibble at hand
 - `the game runs until {string} has learned a step of Sniffing, for at most {int} ticks`
 - `{string} has {string} at level {int} with {int} flames`: CNP
@@ -142,7 +144,7 @@ Cooldown and conditions
 - `the animal {string} is switched {word} for the dogs`
 - `the game is reloaded with the saved alert condition {string} renamed to {string}`
 - `the colony has {int} dogs and {int} patients with conditions of the base game`: and switches those conditions on
-- `one scan's time, shared over the ticks between scans, is at most {int} percent of the colony's tick time`: tick time measured with the lists empty; every roll of the scans fails
+- `scans with every roll due and with none due each cost at most {int} percent of the colony's tick time`: see "Phase 8b"
 
 With the optional mods
 - `the conditions list holds exactly the starting conditions of the active starter mods`: the step holds the spec's table, not the mod's list
@@ -152,6 +154,31 @@ With the optional mods
 - `the disease mod has found the hidden illness of {string} through its own examination`
 - `{string} of {string} can be cut out without the probe`
 - `the health tab of {string} does not show the hidden illness`: the illness picked above is still on the pawn, and not visible
+
+### Phase 8b (noticing, as the customer changed it)
+
+Changed. Each rests the dogs (entry point "Rested dogs") before **every** scan it runs, so that scenarios about who, where and what don't depend on cooldowns or the 2 hours:
+- `the dogs sniff once and every roll succeeds`
+- `the dogs sniff once and only the roll of {string} succeeds`
+- `the dogs sniff once with rolls only a trained dog can win`
+- `the dogs sniff {int} times and every roll succeeds`
+
+New, for the cooldown and the 2 hours. Neither rests the dogs:
+- `without resting the dogs, a scan runs where every roll succeeds`: one scan of the map, every roll 0
+- `without resting the dogs, a scan runs where every roll fails`: one scan of the map, every roll 0.999. The failed rolls count for the 2 hours, as in the game
+
+New, for US1-13 (the ordinary game loop):
+- `a door stands in the wall at \({int}, {int}\)`: replaces that wall of a test room with a wooden door of the colony, neither forbidden nor held open, and rebuilds the rooms. Requires that the room behind it is still a room of its own, roofed and not outdoors
+- `{string} is told to stay put`: a wait job long enough for the scenario, for a colonist or a dog; the pawn stays where it is and awake
+- `the game's own rolls succeed for {string} only`: replaces the tracker's own dice (0 for that dog, 0.999 for every other) until the scenario ends, then puts them back, also when it fails. It calls no scan and rests nobody
+- `{string} goes on foot to \({int}, {int}\) and straight back to \({int}, {int}\), within {int} ticks`: a real walk, no teleporting. Runs the game tick by tick, orders the way back as soon as the pawn reaches the first cell, stops when it is at the second. Fails when it doesn't get there in time. Requires that the pawn was in the room of the first cell for at least `SniffRules.ScanIntervalTicks` ticks, so that the visit is long enough to count
+- `{string} goes on foot to \({int}, {int}\), within {int} ticks`: the same, one way
+
+Changed, SC-010. `scans with every roll due and with none due each cost at most {int} percent of the colony's tick time` replaces `one scan's time, shared over the ticks between scans, ...`. Every roll of every scan fails, so no dog is ever on cooldown and no patient alerted: each scan compares all carriers with all dogs. Two measurements of one scan's time, each shared over `ScanIntervalTicks` and each held to the limit against the tick time (measured as before, lists empty):
+- every roll due (the upper bound): all last rolls are cleared before each scan, outside the timing. Require that the scans roll
+- none due (the usual case): one untimed scan after clearing, then the timed scans at the same tick. Require that they roll nothing
+
+Both figures are attached and logged.
 
 ### Lists (after phase 7) and the window (phase 9)
 - `the dogs react to no conditions`, `the conditions the dogs react to include {string}`, `the conditions the dogs react to do not include {string}`
@@ -194,3 +221,4 @@ P3 to P5 change how it is built, not what the tests expect.
 6. Before adding the mod, train other skills on a dog, one of them from another mod. They are unchanged afterwards.
 7. Add a dog breed from another mod. It warns and can be trained.
 8. With Realistic Diseases & Exposure, do its examination after ours and treat the patient. Treatment goes as before.
+9. Keep a dog in the dining room (an allowed area) and let the colony live for a few days with one sick colonist, at normal and at the fastest speed. The warning comes while they pass or eat there.

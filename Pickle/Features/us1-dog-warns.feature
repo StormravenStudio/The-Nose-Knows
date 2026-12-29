@@ -13,11 +13,15 @@ Feature: The Nose Knows - a dog warns you
   - grown, untrained colony dogs "Rex" husky (120, 80), "Bella" labrador (126, 80), "Pepper"
     Yorkshire terrier (132, 80); "Pup", a husky puppy (138, 80);
   - one colony cow with no given name, at (108, 80), called "Cow" in the steps.
-  Nobody has any health condition. Everyone starts far further apart than a dog can sniff.
+  Nobody has any health condition. A dog reaches 20 tiles (FR-005): the dogs' starting places are
+  21 tiles or more from the yard, and from there they can't reach into the rooms.
 
-  "The dogs sniff once and every roll succeeds" is the mod's one-scan entry with a roll of 0. The
-  game stays paused, so nobody moves. Conditions of the base game stand in for listed ones:
-  "GutWorms" shows on the health tab; "LungRotExposure" at severity 0.1 does not.
+  "The dogs sniff ..." steps are the mod's one-scan entry with rested dogs: every dog's cooldown and
+  all last rolls are cleared first, so they check who, where and what. "Without resting the dogs, a
+  scan runs ..." keeps both, as the game does. In one scan a dog reports at most one condition of one
+  patient. The game stays paused, so nobody moves, unless a scenario lets it run. Conditions of the
+  base game stand in for listed ones: "GutWorms" shows on the health tab; "LungRotExposure" at
+  severity 0.1 does not.
 
   Background:
     Given the master test save "noses-base" is up to date
@@ -43,8 +47,8 @@ Feature: The Nose Knows - a dog warns you
     And no letter or message gives away the condition "LungRotExposure"
     And the health tab of "Ted" does not show "LungRotExposure"
 
-  # The ordinary game loop, no forced roll: three untrained dogs shut in with Ted. Expected within
-  # about 7,000 ticks; the limit is a full day.
+  # The ordinary game loop, no forced roll: three untrained dogs shut in with Ted. More often than
+  # not one notices at once, otherwise at a later try 2 hours on; the limit is a full day.
   @us1 @master-save @slow @timeout:900
   Scenario: US1-1 - the dogs notice by themselves while the game runs
     Given the pawn "Ted" stands at (101, 101)
@@ -90,6 +94,7 @@ Feature: The Nose Knows - a dog warns you
     And "Ted" has the condition "GutWorms"
     And "Ted" has the condition "LungRotExposure" at severity 0.1
     When the dogs sniff once and every roll succeeds
+    And the dogs sniff once and every roll succeeds
     Then the number of dog alert letters is 2
     And no letter or message gives away the condition "GutWorms"
     And no letter or message gives away the condition "LungRotExposure"
@@ -298,9 +303,10 @@ Feature: The Nose Knows - a dog warns you
     Then the number of dog alert letters is 1
 
   # ---------------------------------------------------------------------------------------------
-  # Close: 5 tiles, same room or both outdoors (FR-005, today's distance)
+  # Close: 20 tiles, same room or both outdoors (FR-005)
   # ---------------------------------------------------------------------------------------------
 
+  # From (120, 101): 20 straight, 12 and 16 (20 exactly), 21 straight, 1 and 20 (just over 20).
   @us1 @edge @master-save
   Scenario Outline: FR-005 - a dog at the edge of the distance (<x>, <z>) alerts <letters> times
     Given the pawn "Ted" stands at (120, 101)
@@ -311,10 +317,10 @@ Feature: The Nose Knows - a dog warns you
 
     Examples:
       | x   | z   | letters |
-      | 125 | 101 | 1       |
-      | 123 | 105 | 1       |
-      | 126 | 101 | 0       |
-      | 124 | 105 | 0       |
+      | 140 | 101 | 1       |
+      | 132 | 117 | 1       |
+      | 120 | 122 | 0       |
+      | 121 | 121 | 0       |
 
   @us1 @edge @master-save
   Scenario: Edge - a wall between the dog and the patient stops the alert
@@ -407,6 +413,7 @@ Feature: The Nose Knows - a dog warns you
     And "Bram" has the condition "GutWorms"
     And "Ted" dies
     When the dogs sniff once and every roll succeeds
+    And the dogs sniff once and every roll succeeds
     Then the number of dog alert letters is 1
     And the dog alert letter for "Bram" names the dog "Rex"
 
@@ -418,6 +425,7 @@ Feature: The Nose Knows - a dog warns you
     And "Bolt" has the condition "GutWorms"
     And "Bram" has the condition "GutWorms"
     When the dogs sniff once and every roll succeeds
+    And the dogs sniff once and every roll succeeds
     Then the number of dog alert letters is 1
     And the dog alert letter for "Bram" names the dog "Rex"
 
@@ -429,6 +437,7 @@ Feature: The Nose Knows - a dog warns you
     And "Grim" has the condition "GutWorms"
     And "Bram" has the condition "GutWorms"
     When the dogs sniff once and every roll succeeds
+    And the dogs sniff once and every roll succeeds
     Then the number of dog alert letters is 1
     And the dog alert letter for "Bram" names the dog "Rex"
 
@@ -454,3 +463,189 @@ Feature: The Nose Knows - a dog warns you
     When "Cow" joins the colony
     And the dogs sniff once and every roll succeeds
     Then the number of dog alert letters is 1
+
+  # ---------------------------------------------------------------------------------------------
+  # Walking past and short visits (US1-13), with the ordinary game loop and the game's own scans
+  # ---------------------------------------------------------------------------------------------
+
+  # The customer's own case: a dog posted in the kitchen. The sickbay plays the kitchen and gets a
+  # door in its west wall for this scenario. Only the dice are fixed.
+  @us1 @master-save @slow @timeout:600
+  Scenario: US1-13 - a dog in the kitchen notices a sick colonist who comes in and leaves again
+    Given a door stands in the wall at (99, 101)
+    And the pawn "Rex" stands at (102, 101)
+    And "Rex" is told to stay put
+    And the pawn "Ted" stands at (92, 101)
+    And "Ted" is told to stay put
+    And "Ted" has the condition "GutWorms"
+    And the game's own rolls succeed for "Rex" only
+    When the game runs for 130 ticks
+    Then the number of dog alert letters is 0
+    When "Ted" goes on foot to (103, 102) and straight back to (92, 101), within 1500 ticks
+    Then the number of dog alert letters is 1
+    And the dog alert letter for "Ted" names the dog "Rex"
+    When the game runs for 130 ticks
+    Then the number of dog alert letters is 1
+    And no errors were logged
+
+  # Both ends of the walk are out of reach; the middle passes 14 tiles from Rex.
+  @us1 @master-save @slow @timeout:600
+  Scenario: US1-13 - walking past a dog in the open is enough
+    Given the pawn "Rex" stands at (120, 101)
+    And "Rex" is told to stay put
+    And the pawn "Ted" stands at (95, 115)
+    And "Ted" is told to stay put
+    And "Ted" has the condition "GutWorms"
+    And the game's own rolls succeed for "Rex" only
+    When the game runs for 130 ticks
+    Then the number of dog alert letters is 0
+    When "Ted" goes on foot to (140, 115), within 1500 ticks
+    Then the number of dog alert letters is 1
+    And the dog alert letter for "Ted" names the dog "Rex"
+    And no errors were logged
+
+  # ---------------------------------------------------------------------------------------------
+  # The dog's cooldown (US1-14, FR-031; today's 12 hours)
+  # ---------------------------------------------------------------------------------------------
+
+  @us1 @master-save
+  Scenario: US1-14 - after a find the dog is silent about another patient until its cooldown is over
+    Given the pawn "Ted" stands at (101, 101)
+    And the pawn "Rex" stands at (102, 101)
+    And "Ted" has the condition "GutWorms"
+    When without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 1
+    Given the pawn "Bram" stands at (101, 102)
+    And "Bram" has the condition "GutWorms"
+    When without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 1
+    When the game clock moves on 11 hours without running
+    And without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 1
+    When the game clock moves on 1 hours without running
+    And without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 2
+    And the dog alert letter for "Bram" names the dog "Rex"
+
+  @us1 @master-save
+  Scenario: US1-14 - a second condition of the same patient waits for the cooldown too
+    Given the pawn "Ted" stands at (101, 101)
+    And the pawn "Rex" stands at (102, 101)
+    And "Ted" has the condition "GutWorms"
+    When without resting the dogs, a scan runs where every roll succeeds
+    And "Ted" has the condition "LungRotExposure" at severity 0.1
+    And without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 1
+    When the game clock moves on 11 hours without running
+    And without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 1
+    When the game clock moves on 1 hours without running
+    And without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 2
+
+  @us1 @master-save
+  Scenario: US1-14 - one dog's cooldown doesn't hold another dog back
+    Given the pawn "Ted" stands at (101, 101)
+    And the pawn "Rex" stands at (102, 101)
+    And "Ted" has the condition "GutWorms"
+    When without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 1
+    Given the pawn "Bram" stands at (101, 102)
+    And "Bram" has the condition "GutWorms"
+    And the pawn "Bella" stands at (102, 102)
+    When without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 2
+    And the dog alert letter for "Bram" names the dog "Bella"
+
+  @us1 @edge @master-save
+  Scenario: FR-029 - a dog's cooldown is the same after saving and loading
+    Given the pawn "Ted" stands at (101, 101)
+    And the pawn "Rex" stands at (102, 101)
+    And "Ted" has the condition "GutWorms"
+    When without resting the dogs, a scan runs where every roll succeeds
+    And the game clock moves on 5 hours without running
+    And I save and reload the game
+    Given the pawn "Bram" stands at (101, 102)
+    And "Bram" has the condition "GutWorms"
+    When without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 1
+    When the game clock moves on 6 hours without running
+    And without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 1
+    When the game clock moves on 1 hours without running
+    And without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 2
+    And the master test save "noses-base" was not changed
+
+  # ---------------------------------------------------------------------------------------------
+  # A failed chance, and the 2 hours (US1-15, FR-006)
+  # ---------------------------------------------------------------------------------------------
+
+  @us1 @master-save
+  Scenario: US1-15 - after a failed chance the same dog and patient wait 2 hours, staying or coming back
+    Given the pawn "Ted" stands at (101, 101)
+    And the pawn "Rex" stands at (102, 101)
+    And "Ted" has the condition "GutWorms"
+    When without resting the dogs, a scan runs where every roll fails
+    And without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 0
+    When the game clock moves on 1 hours without running
+    And without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 0
+    When the pawn "Ted" stands at (80, 112)
+    And without resting the dogs, a scan runs where every roll succeeds
+    And the pawn "Ted" stands at (101, 101)
+    And without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 0
+    When the game clock moves on 1 hours without running
+    And without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 1
+    And the dog alert letter for "Ted" names the dog "Rex"
+
+  # Also shows that a failed chance starts no cooldown.
+  @us1 @master-save
+  Scenario: US1-15 - a failed chance with one patient doesn't hold the dog back with another
+    Given the pawn "Ted" stands at (101, 101)
+    And the pawn "Rex" stands at (102, 101)
+    And "Ted" has the condition "GutWorms"
+    When without resting the dogs, a scan runs where every roll fails
+    Given the pawn "Bram" stands at (101, 102)
+    And "Bram" has the condition "GutWorms"
+    When without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 1
+    And the dog alert letter for "Bram" names the dog "Rex"
+
+  @us1 @master-save
+  Scenario: US1-15 - one dog's failed chance doesn't hold another dog back
+    Given the pawn "Ted" stands at (101, 101)
+    And the pawn "Rex" stands at (102, 101)
+    And "Ted" has the condition "GutWorms"
+    When without resting the dogs, a scan runs where every roll fails
+    Given the pawn "Bella" stands at (101, 102)
+    When without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 1
+    And the dog alert letter for "Ted" names the dog "Bella"
+
+  @us1 @edge @master-save
+  Scenario: Edge - a sleeping dog's chance isn't used up, it gets it on waking
+    Given the pawn "Ted" stands at (101, 101)
+    And the pawn "Rex" stands at (102, 101)
+    And "Ted" has the condition "GutWorms"
+    And "Rex" falls asleep
+    When without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 0
+    When "Rex" wakes up
+    And without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 1
+
+  # research.md R2: the last rolls aren't saved, unlike the cooldowns.
+  @us1 @edge @master-save
+  Scenario: Edge - after loading, a dog may try the same patient again at once
+    Given the pawn "Ted" stands at (101, 101)
+    And the pawn "Rex" stands at (102, 101)
+    And "Ted" has the condition "GutWorms"
+    When without resting the dogs, a scan runs where every roll fails
+    And I save and reload the game
+    And without resting the dogs, a scan runs where every roll succeeds
+    Then the number of dog alert letters is 1
+    And the master test save "noses-base" was not changed

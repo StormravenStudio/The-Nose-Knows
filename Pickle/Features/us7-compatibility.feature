@@ -68,9 +68,10 @@ Feature: The Nose Knows - getting along with other mods and saves
 
   # "Game speed within 2%": the time one scan costs, shared over the ticks between scans, against
   # the colony's own average tick time measured with the mod's lists empty. Every roll fails, so
-  # every carrier stays unalerted and is looked at again: the worst case.
+  # every carrier stays unalerted, no dog is on cooldown and every scan compares all of them. Measured
+  # twice: with every dog and patient due a roll (the upper bound) and with none due (the usual case).
   @us7 @sc-010 @perf @slow @timeout:1800 @master-save
   Scenario: US7-6 SC-010 - 20 dogs and 100 patients cost at most 2 percent of game speed
     Given the colony has 20 dogs and 100 patients with conditions of the base game
-    Then one scan's time, shared over the ticks between scans, is at most 2 percent of the colony's tick time
+    Then scans with every roll due and with none due each cost at most 2 percent of the colony's tick time
     And no errors were logged

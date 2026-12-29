@@ -242,8 +242,9 @@ The player runs a very large mod list, including one where a doctor has to exami
 - **The patient stops being one** (a prisoner is released, an animal is sold): no new alerts. The examination is offered only while they are a patient.
 - **The patient dies:** no alerts and no examination on corpses.
 - **The dog is asleep, downed or being carried:** it doesn't notice anything until it is up and awake. It gets its chance then, if the patient is still near.
-- **A dog learns Sniffing during its cooldown:** the shorter, trained length counts at once, from the last find.
-- **The game is saved during a dog's cooldown:** the time left is the same after loading.
+- **A dog learns Sniffing during its cooldown:** the shorter, trained length counts at once, from the last find. If it loses the skill, the untrained length counts in the same way.
+- **The game is saved during a dog's cooldown:** the time left is the same after loading. Chances that failed aren't remembered: after loading, a dog may get a new chance before the 2 hours are over.
+- **A patient is near for less than about a second at normal speed:** this may go unnoticed, for example when someone only clips the edge of the 20 tiles.
 - **A wall between the dog and the patient:** the dog has to be in the same room, or both outdoors.
 - **Travelling caravans:** dogs only sniff on a map, not while a caravan is on the road.
 - **The cooldown is changed while one is running:** the new length counts from the last examination.

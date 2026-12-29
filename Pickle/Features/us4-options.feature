@@ -84,7 +84,9 @@ Feature: The Nose Knows - choosing what dogs react to
     And "Ted" has the condition "GutWorms"
     And "Bram" has the condition "GutWorms"
     When the dogs sniff once and every roll succeeds
-    And "Ada" finishes examining "Ted" with a roll of 0.999
+    And the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 2
+    When "Ada" finishes examining "Ted" with a roll of 0.999
     And "Ada" finishes examining "Bram" with a roll of 0.999
     And the examination cooldown is set to 48 hours
     Then "Ted" has 48 hours of examination cooldown left

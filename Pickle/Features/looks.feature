@@ -90,7 +90,9 @@ Feature: The Nose Knows - look states
     Given "Ted" has the condition "GutWorms"
     And "Ted" has the condition "LungRotExposure" at severity 0.1
     When the dogs sniff once and every roll succeeds
-    And "Ada" finishes examining "Ted" with a roll of 0.0
+    And the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 2
+    When "Ada" finishes examining "Ted" with a roll of 0.0
     And I open the newest letter titled "Identified: Ted"
     And the game runs for 5 ticks
     Then I take a screenshot "identified-letter-open"

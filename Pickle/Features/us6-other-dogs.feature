@@ -43,7 +43,7 @@ Feature: The Nose Knows - dogs from other mods
     And the dog alert letter for "Ted" names the dog "Tom"
 
   @us6 @lists @master-save
-  Scenario: US6-2 - a trained added animal sniffs at the trained speed
+  Scenario: US6-2 - a trained added animal has the trained chance
     Given the animal "Cat" is switched on for the dogs
     And a colony animal of kind "Cat" called "Tom" stands at (122, 101)
     And "Tom" has been taught Sniffing completely
