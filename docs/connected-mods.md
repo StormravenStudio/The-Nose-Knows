@@ -21,7 +21,7 @@ Every other mod this one touches: needs, supports, adds content for, or was chec
 _For each "No" above: what a player would notice, and what we do about it (nothing happens, the feature switches itself off, an error in the log)._
 
 - **A starting condition is renamed or removed:** by design (FR-028), no error. It is skipped, so dogs stop reacting to it until the player adds the new one in the options or we update the list.
-- **Aliens: Xenomorph changes how it hides embryos:** our examination would still name the condition, but it might not show on the health tab. Its Def comments and settings text say embryos stay hidden until its own examination finds them. How its code does that hasn't been read; it is tried in the running game during the build.
+- **Aliens: Xenomorph changes how it hides embryos:** our examination would still name the condition, but it might not show on the health tab. Its Def comments and settings text say embryos stay hidden until its own examination finds them. How its code does that hasn't been read; it is tried in the running game during the build. If our examination can count as finding an embryo, we may rely on one public member of that mod for it (specs/001-dog-health-alerts/research.md, R7); this page then names it. If it went missing, that mod's own probe would be needed again, with one line in the log.
 
 ## Known clashes
 _Mods that don't work well with this one, what happens, and the workaround. "None known" if so._

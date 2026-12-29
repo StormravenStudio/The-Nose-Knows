@@ -1,0 +1,112 @@
+# Research: Dog Health Alerts
+
+**Date**: 2026-12-29 | **Plan**: [plan.md](./plan.md)
+
+Sources: the game's own Def files (RimWorld 1.7), the signatures in the public `Krafs.Rimworld.Ref` 1.7 package, the Def files of the optional mods, and our other mods. Signatures show what exists, not how it behaves. What rests on behaviour we haven't seen is marked **Probe** and is tried in the running game in the first build phase (list at the end).
+
+## R1. Where the dogs' noticing runs
+
+**Decision**: One `GameComponent` (`SniffTracker`). Every 250 ticks it scans each map: first the patients with a listed condition nobody has alerted to yet, then, only if there are any, the dogs. Each dog in range rolls once per such condition. Maps are scanned on different ticks.
+
+**Rationale**: The game adds a missing GameComponent to an existing save by itself, so the mod can join a running colony. Starting from the few patients who carry something means that a healthy colony costs almost nothing. No patch and no change to any animal's Def.
+
+**Cost**: With 100 patients of 15 conditions each, about 1,500 set lookups every 250 ticks (about 4 seconds at normal speed). With 20 dogs and 10 carriers, at most 200 distance checks more, and a room check only for pairs within 5 tiles. Measured against SC-010 in the build.
+
+**Alternatives**: A comp on every animal (runs for each dog even when nobody is ill, and has to be added to animals from other mods); a think-tree job where the dog walks over to sniff (changes animal behaviour, and the PRD says "now and then, when close").
+
+## R2. How long noticing takes
+
+**Decision**: Chance per roll = scan interval / average time: 250 / 20,000 ticks = 1.25% untrained (8 hours), 250 / 5,000 = 5% trained (2 hours). Every dog and every condition has its own roll.
+
+**Rationale**: The average is exactly the wanted time, nothing needs to be saved, and split stretches add up by themselves. After 8 hours near one untrained dog the chance of a warning is 63%, as the spec says. Trained is a quarter of untrained, inside the "at most a third" of FR-006.
+
+**Alternatives**: A progress bar per dog and patient (much more saved data, and predictable to the tick).
+
+## R3. Close, same room, grown, awake
+
+**Decision**:
+- Close: 5 tiles, straight-line distance.
+- Same room: the same `Room`, or both rooms `PsychologicallyOutdoors`. No room for either means no.
+- Grown: the last life stage of the race, or one marked `reproductive`, so animals from other mods with extra stages count too.
+- Able: spawned on the map, not downed, `RestUtility.Awake`. A carried pawn isn't spawned, so it drops out by itself.
+- Patient: spawned, alive, not a mechanoid, not a mutant (ghouls), and one of `IsColonist`, `IsSlaveOfColony`, `IsPrisonerOfColony`, `IsColonyAnimal`.
+
+A doorway is a room of its own, so a pawn standing in one isn't noticed for that moment. Accepted: the time adds up elsewhere.
+
+## R4. One letter per condition
+
+**Decision**: `SniffTracker` keeps a record per patient: the def names alerted to, whether each has been identified, and the tick of the last examination. Patients are keyed by the pawn's number (`thingIDNumber`), conditions by def name, both as plain values.
+
+**Rationale**: Saved references to a pawn that is gone, or to a Def whose mod was removed, make the game log errors on loading (FR-028). Plain values can't. An alert is dropped as soon as a scan finds the condition gone from that patient. Once a day the records of pawns that no longer exist are dropped, and those of pawns away from a map are checked.
+
+**Alternatives**: A comp on every pawn (must be added to all races); references with clean-up before saving (still breaks on removed mods).
+
+## R5. The letter
+
+**Decision**: Our own `LetterDef` in the look of the game's negative letter, with the game's default pause mode, sent with the patient as its target. Text from Keyed files, filled in with the dog's and the patient's `LabelShort` only. The condition never reaches the code that writes the letter.
+
+**Rationale**: The default pause mode pauses only when the player has set the game to pause on every letter. Setting it to `Never` is a trap: it is the lowest value of the pause setting, so depending on how the game compares the two it could pause for everybody. **Probe P5.**
+
+## R6. Sniffing on the Training tab
+
+**Decision**: A `TrainableDef` with `specialTrainable`, prerequisite tameness, 3 steps. The mod adds it to `race.specialTrainables` of every animal on the dogs list, at startup and whenever the options change, and takes it off the others.
+
+**Rationale**: This is how the game itself gives one skill to some animals: cats have trainability "None" and can still learn Comfort. No patch is needed, and the skill also works for animals from other mods that can't learn much. What a dog has learned is stored on the dog, so removing its kind from the list doesn't erase it.
+
+**Risk 1**: Every special skill in the game comes from the Odyssey DLC, so the game may offer them only with it. **Probe P3.** If so: a Harmony postfix on `Pawn_TrainingTracker.CanAssignToTrain(TrainableDef, ThingDef, out bool, Pawn)` that answers for our skill only.
+
+**Risk 2**: The game's own Def file warns that skills are saved by their order. A skill added in the middle of that order would shift the training of skills from mods that load after ours. **Probe P4.** If confirmed: create the Def in code at the end of startup, so that it comes last, and refresh the game's sorted list with `TrainableUtility.Reset()`.
+
+**Alternatives**: `trainableTags` (checked by the game's general rules too, so weakly trainable breeds would be left out); a patch from the start (principle VI).
+
+## R7. Showing a condition, and the xenomorph embryo
+
+**Decision**: On success, call the game's public `Hediff.SetVisible()` on every instance of each alerted condition. If `Visible` is still false afterwards, only name it (User Story 3, scenario 13).
+
+**Embryos**: Both hidden conditions of Aliens: Xenomorph use that mod's own class. Its texts say that only a found embryo can be cut out, and there is a setting that turns the hiding off. Whether "found" is the game's own visible flag isn't known. **Probe P1** shows an embryo with `SetVisible()` and asks that mod's removal operation whether it is available.
+- **It is:** nothing more to do, our examination counts.
+- **It isn't:** it still counts as clean if the mod's class has one public method or property that marks the embryo as found. We would call that by name, only when that mod is active, and skip it with one log line if it is missing.
+- **Neither:** the probe stays necessary. No patches to that mod, and no writing to its private fields.
+
+**Realistic Diseases & Exposure**: it hides illnesses until its own examination. **Probe P2** checks that after `SetVisible()` its examination is still offered and works as before. If `SetVisible()` upsets it, we don't call it on conditions that mod is hiding and only name them (User Story 7, scenario 8).
+
+## R8. The order and the examination
+
+**Decision**: A `FloatMenuOptionProvider` (the game finds these by itself) and our own `JobDef` and `JobDriver`.
+- Offered when the patient has an unidentified alert and the selected pawn isn't barred from doctor work. During the cooldown, or without a way there, the line is greyed out with the reason and the time left.
+- The doctor walks over, a patient who is up is asked to wait (`PawnUtility.ForceWait`), and 2,500 ticks with a progress bar follow. The result and the cooldown come only in the last step, so an interruption leaves nothing behind.
+- No work giver, so doctors never start it on their own.
+- Success is a letter naming the conditions; failure is a message.
+
+**Not in the way of other mods**: The patient is reserved in a `ReservationLayerDef` of our own. Two of our doctors can't examine the same patient at once, and another mod's examination, which reserves in the normal layer, is never refused because of ours.
+
+**Alternatives**: An operation on the Health tab (needs a bed, uses the same list as the other mods' examinations, and is offered for everybody).
+
+## R9. Options and starting lists
+
+**Decision**: The settings save only the player's changes: def names switched on and switched off, for conditions and for animals, plus the cooldown in hours. The list in use = (starting list + on) − off. It is worked out into sets of Defs at startup and after each change.
+
+**Rationale**: A removed starting condition stays removed (User Story 4, scenario 7), new starting entries in an update still arrive, and names whose mod is missing stay saved and do nothing. The starting list is looked up by def name, so a continued version of a starter mod that keeps its names works too.
+
+## R10. The window
+
+**Decision**: Built last, from the approved mockup. The list of rows is made once with lower-case names, filtered only when the search, the mod or the lists change, and only rows in sight are drawn, as in our Animal Gacha Machine.
+
+## R11. Tests
+
+**Decision**: Rules as static methods on plain values, checked in `Tests/Rules/`. Everything else in Pickle on a master test save that the test code builds itself, as in our other 1.7 mods, so nobody has to make a save by hand. Two internal entry points take the dice roll as a parameter (one scan of a map; finishing an examination), so tests don't have to wait for luck. Pickle's steps must do all game access on the main thread.
+
+Tests with the optional mods run in a separate setup with only those mods. Those mods' names never become a requirement of the normal run.
+
+## Probes (first build phase)
+
+| # | Question | If the answer is no |
+|---|---|---|
+| P1 | Does `SetVisible()` show a xenomorph embryo and neomorph spores, and can they then be cut out? | R7: one public member of that mod, else its probe stays necessary |
+| P2 | After `SetVisible()` on an illness Realistic Diseases & Exposure hides, does its examination still work as before? | R7: only name such conditions |
+| P3 | Is a special skill offered on the Training tab without any DLC, and only for dogs on the list? | R6: one narrow postfix |
+| P4 | Does adding our skill to a save leave the training of other skills as it was, also skills from a mod loaded after ours? | R6: create the Def in code, last |
+| P5 | Does our letter leave the game running at every pause setting except "any letter"? | R5: choose another pause mode |
+| P6 | Does a patient who is up (a colonist, a prisoner, an animal) stand still for the examination and go on afterwards? | R8: the doctor follows and starts again |
+
+P1 and P2 use the test setup with the optional mods; P3 to P6 need only ours. What they show is added here before the phases that depend on it.

@@ -42,6 +42,16 @@ Also ours, for the customer to check in the scenario review. Read from the four 
 - Q: Is the first pace fast enough? → A: No. A xenomorph embryo and neomorph spores grow from nothing to deadly in about 32 hours. At 24 hours close by on average, an untrained dog would usually be too late for the conditions the customer most wants to find. So it is now 8 hours untrained and 2 trained: a patient who spends 8 of those hours near one untrained dog gets a warning about 6 times out of 10, and with a trained dog nearly always.
 - Q: Two of these mods have examinations of their own. How does ours fit with them? → A: Aliens: Xenomorph has a painful probe that finds embryos, and only a found embryo can be cut out. Realistic Diseases & Exposure hides illnesses until its own examination and won't have them treated before that. Ours names the condition and shows it on the health tab where that mod lets us. It never marks anything as examined or diagnosed in another mod by itself, and never removes the need for, or the possibility of, that mod's examination. For the embryo we would like ours to count as finding it, so it can be cut out without the probe: the customer decides in the scenario review. If it can't be done cleanly, the probe stays necessary.
 
+### Session 2026-12-29: Building starts before the scenario review is answered
+
+The owner decided to start building with this spec as it stands. The customer has the scenario list and hasn't answered yet, so nothing below is her approval. If she wants something different, it is taken in when she answers.
+
+- Q: Which scenarios and choices do we build? → A: User stories 1 to 7, the edge cases and all our own choices in this spec, unchanged.
+- Q: Does our examination count as finding a xenomorph embryo or neomorph spores, so they can be cut out without that mod's probe? → A: Yes, if it can be done cleanly; otherwise the probe stays necessary. "Cleanly" is defined in research.md, R7. This is the one exception to "never marks anything as examined in another mod".
+- Q: What about the options window? → A: Its look waits for the customer's verdict on the mockup, so the window is built last. The options themselves (lists, cooldown, saving) are built earlier.
+- Q: What has to stay easy to change? → A: The distance, the times, the examination's odds and length, and the starting lists. Each is kept in one place in the code.
+- Q: What if the player has set the game itself to pause on every letter? → A: Then the game pauses for ours too, as that is the player's own choice. With any other setting our letters never pause (our reading of FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 In every scenario, "listed" means the condition is on the player's conditions list, "dog" means a grown colony animal of a kind on the player's dogs list, and "patient" means a colonist, slave, prisoner or colony animal.
