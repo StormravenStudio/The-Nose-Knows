@@ -140,14 +140,13 @@ namespace TheNoseKnows
                     continue;
                 }
 
-                bool trained = HasLearnedSniffing(dog);
+                int level = SniffingLevel.Of(dog);
                 if (dogRecords.TryGetValue(dog.thingIDNumber, out DogRecord found)
-                    && SniffRules.CooldownLeft(found.lastFoundTick, now, trained) > 0)
+                    && SniffRules.CooldownLeft(found.lastFoundTick, now, level) > 0)
                 {
                     continue;
                 }
 
-                float chance = SniffRules.NoticeChance(trained);
                 foreach ((Pawn patient, List<HediffDef> conditions) in carriers)
                 {
                     if (conditions.Count == 0 || dog == patient)
@@ -170,7 +169,7 @@ namespace TheNoseKnows
                     }
 
                     lastRolls[pair] = now;
-                    if (roll(dog) >= chance)
+                    if (!SniffRules.Notices(roll(dog), level))
                     {
                         continue;
                     }
@@ -204,8 +203,8 @@ namespace TheNoseKnows
 
             foreach (DogRecord record in new List<DogRecord>(dogRecords.Values))
             {
-                // The untrained cooldown is the longest.
-                if (SniffRules.CooldownLeft(record.lastFoundTick, now, false) == 0)
+                // Level 0 has the longest cooldown, and a dog may lose levels.
+                if (SniffRules.CooldownLeft(record.lastFoundTick, now, 0) == 0)
                 {
                     dogRecords.Remove(record.pawnId);
                 }
@@ -376,10 +375,6 @@ namespace TheNoseKnows
             pawn.Spawned,
             RestUtility.Awake(pawn),
             pawn.Downed);
-
-        /// <summary>All steps of the skill; a partly trained dog does no better than an untrained one.</summary>
-        private static bool HasLearnedSniffing(Pawn dog) =>
-            dog.training != null && dog.training.HasLearned(ActiveLists.Sniffing);
 
         /// <summary>The last life stage, or one that can breed, for animals with extra stages.</summary>
         private static bool IsGrown(Pawn pawn) =>

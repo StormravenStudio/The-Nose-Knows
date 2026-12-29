@@ -43,46 +43,64 @@ namespace TheNoseKnows.Steps
             {
                 Pawn_TrainingTracker training = Training(ctx, name);
                 training.Train(Sniffing(ctx), null, complete: true);
-                ctx.Require(training.HasLearned(Sniffing(ctx)), $"{name} did not learn Sniffing");
+                int learned = Steps(ctx, training, Sniffing(ctx));
+                ctx.Require(training.HasLearned(Sniffing(ctx)) && learned == SniffRules.Levels,
+                    $"{name} did not learn Sniffing completely: {learned} steps");
             });
         }
 
         [Then("{string} knows Sniffing completely")]
         public Task KnowsCompletely(PickleContext ctx, string name)
         {
-            return OnMain(() => ctx.Assert(Training(ctx, name).HasLearned(Sniffing(ctx)), $"{name} does not know Sniffing"));
+            return OnMain(() =>
+            {
+                Pawn_TrainingTracker training = Training(ctx, name);
+                int learned = Steps(ctx, training, Sniffing(ctx));
+                ctx.Assert(training.HasLearned(Sniffing(ctx)) && learned == SniffRules.Levels,
+                    $"{name} does not know Sniffing completely: {learned} steps");
+            });
         }
 
+        /// <summary>Sets the dog to exactly that level, upwards or downwards. The game only counts up, so the
+        /// tables are written to directly.</summary>
         [Given("{string} has learned {int} steps of Sniffing")]
         public Task LearnedSteps(PickleContext ctx, string name, int steps)
         {
             return OnMain(() =>
             {
                 TrainableDef skill = Sniffing(ctx);
-                ctx.Require(steps > 0 && steps < skill.steps, $"{steps} is not a part of {skill.steps} steps");
+                ctx.Require(steps >= 0 && steps <= skill.steps, $"{steps} is not a level of {skill.steps} steps");
                 Pawn_TrainingTracker training = Training(ctx, name);
-                for (int i = 0; i < steps; i++)
-                {
-                    training.Train(skill, null);
-                }
+                StepTable(ctx, training)[skill] = steps;
 
-                int learned = Steps(ctx, training, skill);
-                ctx.Require(learned == steps && !training.HasLearned(skill),
-                    $"{name} has {learned} steps of Sniffing, not {steps}");
+                FieldInfo learnedField = AccessTools.Field(typeof(Pawn_TrainingTracker), "learned");
+                ctx.Require(learnedField != null, "the game's table of learned skills was not found");
+                ((DefMap<TrainableDef, bool>)learnedField.GetValue(training))[skill] = steps == skill.steps;
+
+                int now = Steps(ctx, training, skill);
+                ctx.Require(now == steps && training.HasLearned(skill) == (steps == skill.steps),
+                    $"{name} has {now} steps of Sniffing, not {steps}");
             });
         }
 
-        [When("the dogs sniff once with rolls only a trained dog can win")]
-        public Task SniffTrainedOnly(PickleContext ctx)
+        [When("the dogs sniff once with a roll only Sniffing level {int} or higher can win")]
+        public Task SniffFromLevel(PickleContext ctx, int level)
         {
             return OnMain(() =>
             {
-                float untrained = SniffRules.NoticeChance(false);
-                float trained = SniffRules.NoticeChance(true);
-                ctx.Require(trained > untrained, "a trained dog's chance is not above an untrained one's");
-                float between = (untrained + trained) / 2f;
+                ctx.Require(level >= 1 && level <= SniffRules.Levels, $"there is no level {level} to win from");
+                float below = SniffRules.NoticeChance(level - 1);
+                float at = SniffRules.NoticeChance(level);
+                ctx.Require(at > below, $"level {level} has no better chance than the one below");
+                float between = (below + at) / 2f;
                 SniffSteps.ScanRested(RequireMap(ctx), dog => between);
             });
+        }
+
+        [When("the dogs sniff once and every roll is the worst there is")]
+        public Task SniffWorstRolls(PickleContext ctx)
+        {
+            return OnMain(() => SniffSteps.ScanRested(RequireMap(ctx), dog => 1f));
         }
 
         [Given("{string} has {string} at level {int} with {int} flames")]
@@ -173,14 +191,31 @@ namespace TheNoseKnows.Steps
                 $"after {ran} ticks {name} has learned no step of Sniffing"));
         }
 
-        /// <summary>The steps learned of one skill. The game keeps them to itself, in the one table of
-        /// numbers by skill.</summary>
-        private static int Steps(PickleContext ctx, Pawn_TrainingTracker training, TrainableDef skill)
+        /// <summary>For a step that gives losing rolls: at the last level every roll is a hit, so no dog
+        /// meant to lose may be there.</summary>
+        internal static void RequireCanLose(PickleContext ctx, Pawn winner = null)
+        {
+            foreach (Pawn dog in RequireMap(ctx).mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer))
+            {
+                if (dog != winner && dog.training != null && ActiveLists.Dogs.Contains(dog.def))
+                {
+                    ctx.Require(Steps(ctx, dog.training, Sniffing(ctx)) < SniffRules.Levels,
+                        $"{dog.LabelShort} is meant to lose, but every roll of a fully trained dog is a hit");
+                }
+            }
+        }
+
+        /// <summary>The steps learned of one skill, read by the tests' own way, not the mod's.</summary>
+        private static int Steps(PickleContext ctx, Pawn_TrainingTracker training, TrainableDef skill) =>
+            StepTable(ctx, training)[skill];
+
+        /// <summary>The game keeps the steps to itself, in the one table of numbers by skill.</summary>
+        private static DefMap<TrainableDef, int> StepTable(PickleContext ctx, Pawn_TrainingTracker training)
         {
             FieldInfo table = AccessTools.GetDeclaredFields(typeof(Pawn_TrainingTracker))
                 .SingleOrDefault(f => f.FieldType == typeof(DefMap<TrainableDef, int>));
             ctx.Require(table != null, "the game's table of learned steps was not found");
-            return ((DefMap<TrainableDef, int>)table.GetValue(training))[skill];
+            return (DefMap<TrainableDef, int>)table.GetValue(training);
         }
 
         private static TrainableDef Sniffing(PickleContext ctx)

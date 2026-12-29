@@ -14,39 +14,50 @@ namespace RuleTests
         // Notice chance
 
         [Case("R1")]
-        static void UntrainedChance() => Check.Near(0.25, SniffRules.NoticeChance(false), 1e-6, "untrained chance");
+        static void ChanceAtEveryLevel()
+        {
+            for (int n = 0; n <= 7; n++)
+            {
+                Check.Near((3 + n) * 0.1, SniffRules.NoticeChance(n), 0.0001, $"NoticeChance({n})");
+            }
+        }
 
         [Case("R2")]
-        static void TrainedChance() => Check.Near(0.75, SniffRules.NoticeChance(true), 1e-6, "trained chance");
+        static void CertainAtTheLastLevel() => Check.True(SniffRules.NoticeChance(7) == 1f,
+            $"NoticeChance(7) is {SniffRules.NoticeChance(7):R}");
 
         [Case("R3")]
         static void TrainedAtMostAThirdOfTheTime()
         {
-            float untrained = SniffRules.NoticeChance(false);
-            float trained = SniffRules.NoticeChance(true);
-            Check.True(untrained > 0 && untrained <= 1, $"untrained chance {untrained}");
-            Check.True(trained > 0 && trained <= 1, $"trained chance {trained}");
+            float untrained = SniffRules.NoticeChance(0);
+            float trained = SniffRules.NoticeChance(7);
             Check.True(3 * (1 / trained - 1) <= 1 / untrained - 1,
                 $"trained {trained} takes over a third of the time of untrained {untrained}");
         }
 
         [Case("R4")]
-        static void TrainedDogThreeTimesAsFastOverManyTrials()
+        static void EveryLevelFasterOverManyTrials()
         {
-            double untrained = AverageTicksToAlert(false);
-            double trained = AverageTicksToAlert(true);
-            Check.True(trained <= untrained / 3, $"trained {trained} ticks, untrained {untrained} ticks");
+            double untrained = AverageTicksToAlert(0);
+            double before = untrained;
+            for (int level = 1; level <= 7; level++)
+            {
+                double time = AverageTicksToAlert(level);
+                Check.True(time < before, $"level {level} takes {time} ticks, the one below {before}");
+                before = time;
+            }
+
+            Check.True(before <= untrained / 3, $"level 7 takes {before} ticks, level 0 {untrained}");
         }
 
         /// <summary>A dog close to a patient all the time, over 20,000 alerts. The first roll comes at once.</summary>
-        static double AverageTicksToAlert(bool trained)
+        static double AverageTicksToAlert(int level)
         {
             const int Trials = 20000;
-            float chance = SniffRules.NoticeChance(trained);
             long waits = 0;
             for (int i = 0; i < Trials; i++)
             {
-                while (Rand.Value >= chance)
+                while (!SniffRules.Notices(Rand.Value, level))
                 {
                     waits++;
                 }
@@ -58,19 +69,23 @@ namespace RuleTests
         [Case("R5")]
         static void ThreeVisitsToAnUntrainedDog()
         {
-            double chance = HitWithin(3, false);
+            double chance = HitWithinThree();
             Check.True(chance > 0.5, $"chance {chance}");
         }
 
         [Case("R6")]
-        static void OneVisitToATrainedDog()
+        static void OneVisitToAFullyTrainedDog()
         {
-            double chance = HitWithin(1, true);
-            Check.True(chance > 0.5, $"chance {chance}");
+            foreach (float roll in new[] { 0f, 0.5f, 1f })
+            {
+                Hit(true, roll, 7);
+            }
         }
 
-        static double HitWithin(int rolls, bool trained) =>
-            1 - Math.Pow(1 - SniffRules.NoticeChance(trained), rolls);
+        static double HitWithinThree() => 1 - Math.Pow(1 - SniffRules.NoticeChance(0), 3);
+
+        static void Hit(bool expected, float roll, int level) =>
+            Check.Equal(expected, SniffRules.Notices(roll, level), $"Notices({roll}, {level})");
 
         // Reach
 
@@ -460,83 +475,72 @@ namespace RuleTests
 
         // The dog's cooldown
 
-        static int Untrained => SniffRules.CooldownTicks(false);
+        static int Cooldown(int level) => SniffRules.CooldownTicks(level);
 
-        static int Trained => SniffRules.CooldownTicks(true);
+        static void Resting(int expected, int lastFound, int now, int level) =>
+            Check.Equal(expected, SniffRules.CooldownLeft(lastFound, now, level),
+                $"CooldownLeft({lastFound}, {now}, {level})");
 
-        static void Resting(int expected, int lastFound, int now, bool trained) =>
-            Check.Equal(expected, SniffRules.CooldownLeft(lastFound, now, trained),
-                $"CooldownLeft({lastFound}, {now}, {trained})");
-
-        [Case("R81")]
-        static void UntrainedCooldown() => Check.Equal(30000, Untrained, "untrained cooldown");
-
-        [Case("R82")]
-        static void TrainedCooldown() => Check.Equal(10000, Trained, "trained cooldown");
-
-        [Case("R83")]
-        static void TrainedCooldownIsShorter() =>
-            Check.True(Trained > 0 && Trained < Untrained, $"trained {Trained}, untrained {Untrained}");
-
-        [Case("R84")]
-        static void NeverFoundAnything()
+        static void AtEveryLevel(Action<int> check)
         {
-            foreach (int now in new[] { 0, 100000 })
+            for (int level = 0; level <= 7; level++)
             {
-                Resting(0, -1, now, false);
-                Resting(0, -1, now, true);
+                check(level);
             }
         }
 
-        [Case("R85")]
-        static void JustFound()
+        [Case("R81")]
+        static void CooldownAtEveryLevel() =>
+            AtEveryLevel(n => Check.Equal(40000 - 5000 * n, Cooldown(n), $"CooldownTicks({n})"));
+
+        [Case("R82")]
+        static void FullyTrainedDogStillRests() => Check.True(Cooldown(7) > 0, $"cooldown {Cooldown(7)}");
+
+        [Case("R83")]
+        static void EveryLevelShortensTheCooldown()
         {
-            Resting(Untrained, 100000, 100000, false);
-            Resting(Trained, 100000, 100000, true);
+            for (int n = 0; n < 7; n++)
+            {
+                Check.True(Cooldown(n + 1) < Cooldown(n), $"level {n + 1}: {Cooldown(n + 1)}, below: {Cooldown(n)}");
+            }
         }
+
+        [Case("R84")]
+        static void NeverFoundAnything() => AtEveryLevel(n =>
+        {
+            Resting(0, -1, 0, n);
+            Resting(0, -1, 100000, n);
+        });
+
+        [Case("R85")]
+        static void JustFound() => AtEveryLevel(n => Resting(Cooldown(n), 100000, 100000, n));
 
         [Case("R86")]
-        static void Resting4000TicksIn()
-        {
-            Resting(Untrained - 4000, 100000, 104000, false);
-            Resting(Trained - 4000, 100000, 104000, true);
-        }
+        static void Resting4000TicksIn() => AtEveryLevel(n => Resting(Cooldown(n) - 4000, 100000, 104000, n));
 
         [Case("R87")]
-        static void OneTickBeforeTheDogIsReady()
-        {
-            Resting(1, 100000, 100000 + Untrained - 1, false);
-            Resting(1, 100000, 100000 + Trained - 1, true);
-        }
+        static void OneTickBeforeTheDogIsReady() =>
+            AtEveryLevel(n => Resting(1, 100000, 100000 + Cooldown(n) - 1, n));
 
         [Case("R88")]
-        static void DogExactlyReady()
-        {
-            Resting(0, 100000, 100000 + Untrained, false);
-            Resting(0, 100000, 100000 + Trained, true);
-        }
+        static void DogExactlyReady() => AtEveryLevel(n => Resting(0, 100000, 100000 + Cooldown(n), n));
 
         [Case("R89")]
-        static void DogLongReady()
-        {
-            Resting(0, 100000, 900000, false);
-            Resting(0, 100000, 900000, true);
-        }
+        static void DogLongReady() => AtEveryLevel(n => Resting(0, 100000, 900000, n));
 
         [Case("R90")]
-        static void FoundAtTheFirstTick()
-        {
-            Resting(Untrained, 0, 0, false);
-            Resting(Trained, 0, 0, true);
-        }
+        static void FoundAtTheFirstTick() => AtEveryLevel(n => Resting(Cooldown(n), 0, 0, n));
 
         [Case("R91")]
-        static void LearnedDuringTheCooldown()
+        static void LevelChangedDuringTheCooldown()
         {
-            int now = 100000 + Trained + 2000;
-            Check.True(Untrained - Trained - 2000 > 0, "the untrained cooldown should still be running");
-            Resting(Untrained - Trained - 2000, 100000, now, false);
-            Resting(0, 100000, now, true);
+            for (int n = 0; n < 7; n++)
+            {
+                int now = 100000 + Cooldown(n + 1);
+                Check.True(Cooldown(n) - Cooldown(n + 1) > 0, $"level {n}'s cooldown should still be running");
+                Resting(Cooldown(n) - Cooldown(n + 1), 100000, now, n);
+                Resting(0, 100000, now, n + 1);
+            }
         }
 
         // The time between a dog's rolls for one patient
@@ -584,17 +588,90 @@ namespace RuleTests
         [Case("R98")]
         static void AverageHoursToAlert()
         {
-            double untrained = AverageTicksToAlert(false) / ExamRules.TicksPerHour;
-            double trained = AverageTicksToAlert(true) / ExamRules.TicksPerHour;
-            Check.True(untrained >= 5.5 && untrained <= 6.5, $"untrained {untrained} hours");
-            Check.True(trained >= 0.6 && trained <= 0.75, $"trained {trained} hours");
+            double untrained = AverageTicksToAlert(0) / ExamRules.TicksPerHour;
+            double trained = AverageTicksToAlert(7) / ExamRules.TicksPerHour;
+            Check.True(untrained >= 4.3 && untrained <= 5.0, $"untrained {untrained} hours");
+            Check.True(trained == 0, $"level 7 {trained} hours");
         }
 
         [Case("R99")]
-        static void TwoVisitsToATrainedDog()
+        static void ThreeVisitsToAnUntrainedDogTodaysValue()
         {
-            double chance = HitWithin(2, true);
-            Check.True(chance >= 0.9, $"chance {chance}");
+            double chance = HitWithinThree();
+            Check.True(chance >= 0.6 && chance <= 0.7, $"chance {chance}");
+        }
+
+        // The chance at every level, and the hit
+
+        [Case("R100")]
+        static void EveryLevelRaisesTheChance()
+        {
+            AtEveryLevel(n =>
+            {
+                float chance = SniffRules.NoticeChance(n);
+                Check.True(chance > 0 && chance <= 1, $"NoticeChance({n}) is {chance}");
+                Check.True(n == 0 || chance > SniffRules.NoticeChance(n - 1), $"level {n} is no better");
+            });
+        }
+
+        [Case("R101")]
+        static void ChanceOfALevelOutOfRange()
+        {
+            foreach ((int level, int nearest) in new[] { (-100, 0), (-1, 0), (8, 7), (100, 7) })
+            {
+                Check.Equal(SniffRules.NoticeChance(nearest), SniffRules.NoticeChance(level), $"NoticeChance({level})");
+            }
+        }
+
+        [Case("R102")]
+        static void CooldownOfALevelOutOfRange()
+        {
+            foreach ((int level, int nearest) in new[] { (-100, 0), (-1, 0), (8, 7), (100, 7) })
+            {
+                Check.Equal(Cooldown(nearest), Cooldown(level), $"CooldownTicks({level})");
+            }
+
+            Resting(Cooldown(0), 100000, 100000, -1);
+            Resting(Cooldown(7), 100000, 100000, 8);
+        }
+
+        [Case("R103")]
+        static void BelowTheChanceIsAHit() => AtEveryLevel(n =>
+        {
+            Hit(true, 0, n);
+            Hit(true, SniffRules.NoticeChance(n) - 0.01f, n);
+        });
+
+        [Case("R104")]
+        static void AtTheChanceOrAboveIsAMiss()
+        {
+            for (int n = 0; n < 7; n++)
+            {
+                Hit(false, SniffRules.NoticeChance(n), n);
+                Hit(false, SniffRules.NoticeChance(n) + 0.01f, n);
+                Hit(false, 1, n);
+            }
+        }
+
+        [Case("R105")]
+        static void TheLastLevelAlwaysHits()
+        {
+            foreach (int level in new[] { 7, 8, 100 })
+            {
+                Hit(true, 0.999f, level);
+                Hit(true, 1, level);
+            }
+        }
+
+        [Case("R106")]
+        static void EachLevelWinsARollTheOneBelowLoses()
+        {
+            for (int n = 1; n <= 7; n++)
+            {
+                float roll = (SniffRules.NoticeChance(n - 1) + SniffRules.NoticeChance(n)) / 2;
+                Hit(true, roll, n);
+                Hit(false, roll, n - 1);
+            }
         }
     }
 }

@@ -46,7 +46,11 @@ namespace TheNoseKnows.Steps
         [When("without resting the dogs, a scan runs where every roll fails")]
         public Task ScanAllFail(PickleContext ctx)
         {
-            return OnMain(() => SniffTracker.Instance.Scan(RequireMap(ctx), dog => SniffSteps.LosingRoll));
+            return OnMain(() =>
+            {
+                TrainingSteps.RequireCanLose(ctx);
+                SniffTracker.Instance.Scan(RequireMap(ctx), dog => SniffSteps.LosingRoll);
+            });
         }
 
         [Given("the game's own rolls succeed for {string} only")]
@@ -56,6 +60,7 @@ namespace TheNoseKnows.Steps
             {
                 RequireMap(ctx);
                 Pawn winner = Get(ctx, name);
+                TrainingSteps.RequireCanLose(ctx, winner);
                 SniffTracker tracker = SniffTracker.Instance;
                 if (rigged != tracker)
                 {

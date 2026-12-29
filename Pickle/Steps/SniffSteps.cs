@@ -141,6 +141,7 @@ namespace TheNoseKnows.Steps
             return OnMain(() =>
             {
                 Pawn winner = Get(ctx, name);
+                TrainingSteps.RequireCanLose(ctx, winner);
                 ScanRested(RequireMap(ctx), dog => dog == winner ? 0f : LosingRoll);
             });
         }

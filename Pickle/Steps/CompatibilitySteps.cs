@@ -145,6 +145,7 @@ namespace TheNoseKnows.Steps
             await OnMain(() =>
             {
                 Map map = RequireMap(ctx);
+                TrainingSteps.RequireCanLose(ctx);
                 SniffTracker tracker = SniffTracker.Instance;
                 tracker.RestDogs();
                 Func<Pawn, float> fail = dog =>

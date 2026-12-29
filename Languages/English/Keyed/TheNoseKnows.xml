@@ -3,7 +3,7 @@
 
   <!-- The skill. Keyed, not DefInjected, because the Def is made in code. -->
   <TNK_SniffingLabel>sniffing</TNK_SniffingLabel>
-  <TNK_SniffingDescription>The animal is much more likely to notice health conditions on people and animals that come near it, and is ready to notice the next one sooner. Dogs can do this without training, only not as well.</TNK_SniffingDescription>
+  <TNK_SniffingDescription>The animal is much more likely to notice health conditions on people and animals that come near it, and is ready to notice the next one sooner. Dogs can do this without training, only not as well, and every level of training helps.</TNK_SniffingDescription>
 
   <!-- Dog alert letter. It never names the condition. -->
   <TNK_DogAlertLabel>Dog alert: {PATIENT}</TNK_DogAlertLabel>

@@ -13,6 +13,7 @@ namespace TheNoseKnows
             Patch_CanAssignToTrain_Sniffing.Apply(harmony);
             Patch_TrainingPostLoad_KeepSniffing.Apply(harmony);
             XenomorphEmbryos.Find();
+            SniffingLevel.Prepare();
 
             // Queued, so that it runs after the other mods' startup code and the skill is the last one.
             LongEventHandler.ExecuteWhenFinished(() =>

@@ -65,7 +65,7 @@ namespace TheNoseKnows
                     icon = "TheNoseKnows/Sniffing",
                     listPriority = 0,
                     difficulty = 200,
-                    steps = 3,
+                    steps = SniffRules.Levels,
                     prerequisites = new List<TrainableDef> { TrainableDefOf.Tameness },
                     specialTrainable = true,
                     modContentPack = TheNoseKnowsMod.Instance.Content,
