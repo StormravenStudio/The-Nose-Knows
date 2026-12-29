@@ -1,0 +1,164 @@
+Feature: The Nose Knows - look states
+  One scenario per thing the feature puts on screen, each ending in a named screenshot, for the
+  Lead Developer's look check. Run with -Filter @looks. The pictures are the point; the steps
+  before them only reach the state. The mod has one picture of its own, the Sniffing icon (the
+  Training tab states). See us1-dog-warns.feature for the test map.
+
+  The options pages are @window and @wip: they wait for the approved mockup and the window.
+
+  Background:
+    Given the master test save "noses-base" is up to date
+    And the save "noses-base" is loaded
+    And the loaded map matches the master test map definition
+    And the mod's options are at their starting values
+    And the condition "GutWorms" is switched on for the dogs
+    And the condition "LungRotExposure" is switched on for the dogs
+    And the pawn "Ted" stands at (101, 101)
+    And the pawn "Rex" stands at (102, 101)
+    And the pawn "Ada" stands at (100, 102)
+    And the pawn "Bram" stands at (103, 102)
+    And I move the camera to (101, 101)
+    And I set the camera size to 11
+
+  @looks @master-save
+  Scenario: Look - the alert letter waiting at the side of the screen
+    Given "Ted" has the condition "LungRotExposure" at severity 0.1
+    When the dogs sniff once and every roll succeeds
+    And the game runs for 30 ticks
+    Then the number of dog alert letters is 1
+    And I take a screenshot "alert-letter-in-stack"
+
+  @looks @master-save
+  Scenario: Look - the alert letter opened
+    Given "Ted" has the condition "LungRotExposure" at severity 0.1
+    When the dogs sniff once and every roll succeeds
+    And I open the newest letter titled "Dog alert: Ted"
+    And the game runs for 5 ticks
+    Then I take a screenshot "alert-letter-open"
+    And I close all dialogs
+
+  @looks @master-save
+  Scenario: Look - the order, clickable
+    Given "Ted" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    Then "Ada" can order the examination of "Ted"
+    When I open the right-click menu of "Ada" on "Ted"
+    Then I take a screenshot "order-clickable"
+
+  @looks @master-save
+  Scenario: Look - the order during the cooldown, with the time left
+    Given "Ted" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And "Ada" finishes examining "Ted" with a roll of 0.999
+    And the game clock moves on 5 hours without running
+    Then the examination order of "Bram" for "Ted" is greyed out with "can be examined again in"
+    When I open the right-click menu of "Bram" on "Ted"
+    Then I take a screenshot "order-cooldown"
+
+  @looks @master-save
+  Scenario: Look - the order with no path
+    Given "Ted" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And the pawn "Ada" stands at (97, 101)
+    Then the examination order of "Ada" for "Ted" is greyed out with "no path"
+    When I open the right-click menu of "Ada" on "Ted"
+    Then I take a screenshot "order-no-path"
+
+  @looks @master-save
+  Scenario: Look - the order while another doctor is examining
+    Given "Ted" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And "Ada" is ordered to examine "Ted"
+    And the game runs for 60 ticks
+    Then the examination order of "Bram" for "Ted" is greyed out with "already being examined"
+    When I open the right-click menu of "Bram" on "Ted"
+    Then I take a screenshot "order-already-being-examined"
+
+  @looks @master-save
+  Scenario: Look - a doctor at work, progress bar and activity text
+    Given "Ted" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And "Ada" is ordered to examine "Ted"
+    And the game runs until "Ada" starts examining "Ted", for at most 2000 ticks
+    And the game runs for 1200 ticks
+    And I select the pawn "Ada"
+    Then the activity of "Ada" reads "examining Ted after a dog's alert"
+    And I take a screenshot "doctor-examining"
+
+  @looks @master-save
+  Scenario: Look - the success letter opened, two conditions
+    Given "Ted" has the condition "GutWorms"
+    And "Ted" has the condition "LungRotExposure" at severity 0.1
+    When the dogs sniff once and every roll succeeds
+    And "Ada" finishes examining "Ted" with a roll of 0.0
+    And I open the newest letter titled "Identified: Ted"
+    And the game runs for 5 ticks
+    Then I take a screenshot "identified-letter-open"
+    And I close all dialogs
+
+  @looks @master-save
+  Scenario: Look - the failure message
+    Given "Ted" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And "Ada" finishes examining "Ted" with a roll of 0.999
+    And the game runs for 10 ticks
+    Then there is a failure message for "Ted" by "Ada"
+    And I take a screenshot "failure-message"
+
+  @looks @master-save
+  Scenario: Look - the health tab after a success
+    Given "Ted" has the condition "LungRotExposure" at severity 0.1
+    When the dogs sniff once and every roll succeeds
+    And "Ada" finishes examining "Ted" with a roll of 0.0
+    And I close all dialogs
+    And I select the pawn "Ted"
+    And I open the "Health" inspect tab
+    And the game runs for 5 ticks
+    Then the health tab of "Ted" shows "LungRotExposure"
+    And I take a screenshot "health-tab-identified"
+
+  @looks @master-save
+  Scenario: Look - the Training tab of a dog, with Sniffing
+    When I select the pawn "Rex"
+    And I open the "Training" inspect tab
+    And the game runs for 5 ticks
+    Then "Rex" can be trained in Sniffing
+    And I take a screenshot "training-tab-dog"
+
+  @looks @master-save
+  Scenario: Look - the Training tab of a dog that has learned Sniffing
+    Given "Rex" has been taught Sniffing completely
+    When I select the pawn "Rex"
+    And I open the "Training" inspect tab
+    And the game runs for 5 ticks
+    Then I take a screenshot "training-tab-dog-learned"
+
+  @looks @master-save
+  Scenario: Look - the Training tab of another animal, without Sniffing
+    Given the pawn "Cow" stands at (101, 103)
+    When I select the pawn "Cow"
+    And I open the "Training" inspect tab
+    And the game runs for 5 ticks
+    Then "Cow" cannot be trained in Sniffing
+    And I take a screenshot "training-tab-cow"
+
+  @looks @window @wip @master-save
+  Scenario: Look - the Conditions options page
+    When I open the options of The Nose Knows on the "Conditions" page
+    And the game runs for 5 ticks
+    Then I take a screenshot "options-conditions"
+    And I close all dialogs
+
+  @looks @window @wip @master-save
+  Scenario: Look - the Dogs options page
+    When I open the options of The Nose Knows on the "Dogs" page
+    And the game runs for 5 ticks
+    Then I take a screenshot "options-dogs"
+    And I close all dialogs
+
+  @looks @window @wip @master-save
+  Scenario: Look - the Examination options page
+    When I open the options of The Nose Knows on the "Examination" page
+    And the game runs for 5 ticks
+    Then I take a screenshot "options-examination"
+    And I close all dialogs

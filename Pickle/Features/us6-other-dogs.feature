@@ -1,0 +1,96 @@
+Feature: The Nose Knows - dogs from other mods
+  Spec 001, User Story 6. @lists is the behaviour behind the dogs list (phase 3), changed through
+  the settings. @window needs the options window (phase 9) and is @wip until then. No optional mod
+  adds a dog, so the base game's cat stands in for "an animal from another mod"; one from a real
+  mod is a manual check. See us1-dog-warns.feature for the test map.
+
+  Background:
+    Given the master test save "noses-base" is up to date
+    And the save "noses-base" is loaded
+    And the loaded map matches the master test map definition
+    And the mod's options are at their starting values
+    And the condition "GutWorms" is switched on for the dogs
+    And the pawn "Ted" stands at (120, 101)
+    And "Ted" has the condition "GutWorms"
+
+  @us6 @lists @master-save
+  Scenario: US6-1 - the dogs list starts with the husky, labrador retriever and Yorkshire terrier
+    Then the animals that count as dogs are exactly "Husky, LabradorRetriever, YorkshireTerrier"
+
+  @us6 @lists @master-save
+  Scenario Outline: US6-1 - an untouched <dog> alerts
+    Given the pawn "<dog>" stands at (122, 101)
+    When the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 1
+    And the dog alert letter for "Ted" names the dog "<dog>"
+
+    Examples:
+      | dog    |
+      | Rex    |
+      | Bella  |
+      | Pepper |
+
+  @us6 @lists @master-save
+  Scenario: US6-2 - an added animal alerts and can be trained
+    Given a colony animal of kind "Cat" called "Tom" stands at (122, 101)
+    When the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 0
+    And "Tom" cannot be trained in Sniffing
+    When the animal "Cat" is switched on for the dogs
+    Then "Tom" can be trained in Sniffing
+    When the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 1
+    And the dog alert letter for "Ted" names the dog "Tom"
+
+  @us6 @lists @master-save
+  Scenario: US6-2 - a trained added animal sniffs at the trained speed
+    Given the animal "Cat" is switched on for the dogs
+    And a colony animal of kind "Cat" called "Tom" stands at (122, 101)
+    And "Tom" has been taught Sniffing completely
+    When the dogs sniff once with rolls only a trained dog can win
+    Then the number of dog alert letters is 1
+
+  @us6 @lists @master-save
+  Scenario: US6-3 - a removed base game dog no longer alerts
+    Given the pawn "Rex" stands at (122, 101)
+    And the animal "Husky" is switched off for the dogs
+    When the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 0
+    And "Rex" cannot be trained in Sniffing
+    When the pawn "Bella" stands at (118, 101)
+    And the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 1
+    And the dog alert letter for "Ted" names the dog "Bella"
+
+  # Assumptions: "Training already learned isn't erased, so it counts again if the kind is added back."
+  @us6 @lists @master-save
+  Scenario: US6-3 - training survives removing a kind and adding it back
+    Given the pawn "Rex" stands at (122, 101)
+    And "Rex" has been taught Sniffing completely
+    And the animal "Husky" is switched off for the dogs
+    When I save and reload the game
+    Then no errors were logged
+    When the animal "Husky" is switched on for the dogs
+    Then "Rex" knows Sniffing completely
+    When the dogs sniff once with rolls only a trained dog can win
+    Then the number of dog alert letters is 1
+
+  @us6 @window @wip @master-save
+  Scenario: US6-4 - the Dogs page search shows only matching animals
+    When I open the options of The Nose Knows on the "Dogs" page
+    And I type "HUSK" into the options search
+    Then every shown animal has "husk" in its name
+    And the shown animals include "Husky"
+    And the shown animals do not include "LabradorRetriever"
+
+  @us6 @window @wip @master-save
+  Scenario: FR-021 - adding and removing an animal in the window applies at once
+    Given a colony animal of kind "Cat" called "Tom" stands at (122, 101)
+    When I open the options of The Nose Knows on the "Dogs" page
+    And I switch "Cat" on in the options
+    And I close all dialogs
+    Then "Tom" can be trained in Sniffing
+    When I open the options of The Nose Knows on the "Dogs" page
+    And I switch "Cat" off in the options
+    And I close all dialogs
+    Then "Tom" cannot be trained in Sniffing

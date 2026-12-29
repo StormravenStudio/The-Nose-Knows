@@ -4,7 +4,7 @@
 
 **Prerequisites**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/player-facing.md](./contracts/player-facing.md)
 
-**Tests**: Written before the code by the QA Analyst: `Tests/Rules/cases.md` and `Pickle/Features/*.feature`. The tasks below add what those tests need (rule test methods, custom steps). Nobody but the QA Analyst changes a feature file or `cases.md`.
+**Tests**: Written before the code by the QA Analyst: `Tests/Rules/cases.md` and `Pickle/Features/*.feature`. The tasks below add what those tests need (rule test methods, custom steps). Nobody but the QA Analyst changes a feature file or `cases.md`. What each custom step must do, the master save and which file runs when are in [test-steps.md](./test-steps.md).
 
 **Format**: `[ID] [P?] [Story?] Description`. [P] = can be done alongside its neighbours. The story order differs from the priority numbers where one story needs another; see Dependencies.
 
@@ -20,7 +20,7 @@
 - [ ] T002 Create `Source/TheNoseKnowsMod.cs`, `Source/Startup.cs` and `Source/NoseDefOf.cs` (no patches, no options window yet)
 - [ ] T003 [P] Create the Defs of data-model.md, "Defs", in `Defs/TrainableDefs/Sniffing.xml`, `Defs/JobDefs/ExamineAfterAlert.xml`, `Defs/ReservationLayerDefs/Examination.xml` and `Defs/LetterDefs/Letters.xml`, with a placeholder icon in `Textures/TheNoseKnows/Sniffing.png`
 - [ ] T004 [P] Create `Languages/English/Keyed/TheNoseKnows.xml` with the texts of contracts/player-facing.md
-- [ ] T005 Create `Pickle/Steps/TheNoseKnows.Steps.csproj` with the main-thread helper, log capture and self-building master test save, following ColonistNamePlates (`Pickle/Steps/Harness.cs`, `LogCapture.cs`, `MasterMap.cs`, `MasterBuild.cs`, `MasterSave.cs`): a small colony with a walled room, an outdoor area, colonists, a prisoner, a slave where the DLC allows it, a husky, a puppy and a cow
+- [ ] T005 Create `Pickle/Steps/TheNoseKnows.Steps.csproj` with the main-thread helper, log capture and self-building master test save, following ColonistNamePlates (`Pickle/Steps/Harness.cs`, `LogCapture.cs`, `MasterMap.cs`, `MasterBuild.cs`, `MasterSave.cs`), with the content of test-steps.md, "Master save"; and the phase 1 steps listed there
 
 **Checkpoint**: `loads-cleanly.feature` passes. Draft pull request opened.
 
@@ -60,7 +60,7 @@
 
 **Independent test**: An untrained grown husky close to a colonist with a listed hidden condition gives one letter naming the dog and the colonist, not the condition.
 
-- [ ] T016 [US1] Create `Source/Sniffing/SniffTracker.cs`: a GameComponent that scans each map every 250 ticks, maps on different ticks, carriers first and dogs only when there are carriers (research.md, R1 to R3), with an internal scan that takes the dice roll as a parameter
+- [ ] T016 [US1] Create `Source/Sniffing/SniffTracker.cs`: a GameComponent that scans each map every 250 ticks, maps on different ticks, carriers first and dogs only when there are carriers (research.md, R1 to R3), with an internal scan that takes the dice roll of each dog as a parameter
 - [ ] T017 [US1] Create `Source/Sniffing/PatientRecord.cs` with the patient and alert records in memory, at most one alert per condition as in data-model.md `PatientRecord.alerts`
 - [ ] T018 [US1] Create `Source/Sniffing/AlertLetter.cs`: takes only the dog and the patient, never the condition (after P5)
 - [ ] T019 [US1] Write the steps the QA Analyst listed for this story in `Pickle/Steps/SniffSteps.cs`
@@ -109,7 +109,7 @@
 - [ ] T029 [US3] Only if P1 finds a clean way that `SetVisible()` doesn't already cover: `Source/Examination/XenomorphEmbryos.cs`, calling one public member of that mod by name, only when it is active, with one log line if it is missing; name the member in `docs/connected-mods.md`
 - [ ] T030 [US3] Write this story's steps in `Pickle/Steps/ExaminationSteps.cs`
 
-**Checkpoint**: User Story 3's scenarios and the edge cases about examinations pass.
+**Checkpoint**: User Story 3's scenarios and the edge cases about examinations pass, and so do the `@lists` scenarios of `us4-options` and `us6-other-dogs`, with their steps in `Pickle/Steps/OptionsSteps.cs`.
 
 ---
 
@@ -139,7 +139,7 @@
 - [ ] T035 [US4] Create `Source/Options/OptionRows.cs`: the rows of all conditions and all animals with name, mod and lower-case search text, made once, filtered only on change (research.md, R10)
 - [ ] T036 [US4] Create `Source/Options/NoseSettingsWindow.cs` with the Conditions and Examination pages as in the approved mockup, open it from `Source/TheNoseKnowsMod.cs`, and apply changes at once; the slider keeps to data-model.md `NoseSettings.cooldownHours`
 - [ ] T037 [US6] Add the Dogs page to `Source/Options/NoseSettingsWindow.cs`
-- [ ] T038 [US4] Write the steps for both stories, including the search time of SC-009 with 5,000 rows, in `Pickle/Steps/OptionsSteps.cs`
+- [ ] T038 [US4] Add the window's steps for both stories, including the search time of SC-009 with 5,000 rows, to `Pickle/Steps/OptionsSteps.cs`. The QA Analyst takes `@wip` off the `@window` scenarios
 
 **Checkpoint**: User Stories 4 and 6 pass.
 

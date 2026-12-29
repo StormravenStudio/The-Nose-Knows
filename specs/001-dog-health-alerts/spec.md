@@ -52,6 +52,15 @@ The owner decided to start building with this spec as it stands. The customer ha
 - Q: What has to stay easy to change? → A: The distance, the times, the examination's odds and length, and the starting lists. Each is kept in one place in the code.
 - Q: What if the player has set the game itself to pause on every letter? → A: Then the game pauses for ours too, as that is the player's own choice. With any other setting our letters never pause (our reading of FR-008).
 
+### Session 2026-12-29: Settled while writing the tests
+
+Ours, small points the scenarios left open.
+
+- Q: Who can be told to examine? → A: Everyone the player controls who isn't barred from doctor work, slaves included, whatever their work priorities.
+- Q: When is the time left shown? → A: Wherever the order would otherwise be offered. With nothing left to identify there is no order, so no time either. It is written the way the game writes periods. If several reasons grey the order out, one is shown, in this order: cooldown, no path, already being examined.
+- Q: Which dog does the letter name when several are close? → A: The first one that notices. Animals are named as the game shows them in short, in the title too.
+- Q: Which conditions does the success letter list? → A: Those this examination identified, by name, without body part or stage. Ones identified earlier aren't repeated.
+
 ## User Scenarios & Testing *(mandatory)*
 
 In every scenario, "listed" means the condition is on the player's conditions list, "dog" means a grown colony animal of a kind on the player's dogs list, and "patient" means a colonist, slave, prisoner or colony animal.
