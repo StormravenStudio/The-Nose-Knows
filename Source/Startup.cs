@@ -9,7 +9,9 @@ namespace TheNoseKnows
     {
         static Startup()
         {
-            Patch_CanAssignToTrain_Sniffing.Apply(new Harmony(TheNoseKnowsMod.Instance.Content.PackageId));
+            var harmony = new Harmony(TheNoseKnowsMod.Instance.Content.PackageId);
+            Patch_CanAssignToTrain_Sniffing.Apply(harmony);
+            Patch_TrainingPostLoad_KeepSniffing.Apply(harmony);
             XenomorphEmbryos.Find();
 
             // Queued, so that it runs after the other mods' startup code and the skill is the last one.

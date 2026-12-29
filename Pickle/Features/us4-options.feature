@@ -48,18 +48,19 @@ Feature: The Nose Knows - choosing what dogs react to
     Then the number of dog alert letters is 1
     And the conditions the dogs react to do not include "GutWorms"
 
-  # A removed STARTING condition needs a starter mod's name only, not the mod. An update of the mod
-  # is rule case R62.
+  # The normal run has no starter mod, so these two take a starting name off the list while its mod
+  # is missing (FR-028: the entry is kept). With the mod there: US4-7 in optional-mods.feature. An
+  # update of the mod is rule case R62.
   @us4 @lists @master-save
   Scenario: US4-7 - a removed starting condition stays removed after a restart
-    Given the condition "AvP_ParasiteFever" is switched off for the dogs
+    Given the missing mod's starting condition "AvP_ParasiteFever" is switched off for the dogs
     When the options are written to disk and read back as at a game start
     Then the options still list "AvP_ParasiteFever" switched off
 
   @us4 @lists @sc-008 @master-save
   Scenario: US4-8 SC-008 - every option is as left after a restart, missing mods' entries included
     Given the condition "GutWorms" is switched on for the dogs
-    And the condition "AvP_ParasiteFever" is switched off for the dogs
+    And the missing mod's starting condition "AvP_ParasiteFever" is switched off for the dogs
     And the animal "Cat" is switched on for the dogs
     And the animal "Husky" is switched off for the dogs
     And the options list the missing condition "TNK_Test_GoneCondition" and the missing animal "TNK_Test_GoneDog" switched on

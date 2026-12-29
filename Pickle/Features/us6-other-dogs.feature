@@ -70,6 +70,7 @@ Feature: The Nose Knows - dogs from other mods
     And the animal "Husky" is switched off for the dogs
     When I save and reload the game
     Then no errors were logged
+    And "Rex" knows Sniffing completely
     When the animal "Husky" is switched on for the dogs
     Then "Rex" knows Sniffing completely
     When the dogs sniff once with rolls only a trained dog can win

@@ -67,6 +67,18 @@ namespace TheNoseKnows.Steps
             });
         }
 
+        [Given("the missing mod's starting condition {string} is switched off for the dogs")]
+        public Task SwitchOffMissing(PickleContext ctx, string defName)
+        {
+            return OnMain(() =>
+            {
+                ctx.Require(StarterLists.Conditions.Contains(defName), $"\"{defName}\" is not a starting condition");
+                ctx.Require(DefDatabase<HediffDef>.GetNamedSilentFail(defName) == null, $"\"{defName}\" is not missing");
+                RequireSwapped(ctx);
+                ActiveLists.SetCondition(defName, false);
+            });
+        }
+
         /// <summary>
         /// Writes the settings file the way the game does and reads it back as at a start. The player's own
         /// file is put back after the scenario.

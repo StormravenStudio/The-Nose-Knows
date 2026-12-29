@@ -82,7 +82,7 @@ namespace TheNoseKnows.Steps
             });
         }
 
-        [Given("{string} is drafted")]
+        [Given("{string} has been drafted")]
         public Task Drafted(PickleContext ctx, string name)
         {
             return OnMain(() =>

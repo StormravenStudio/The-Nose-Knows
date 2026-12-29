@@ -46,6 +46,16 @@ Feature: The Nose Knows - with the optional mods
     And no errors were logged while the game started
     And no warnings involving The Nose Knows were logged while the game started
 
+  @us4 @optional @master-save @requires:Sinet.AlienXenomorphs
+  Scenario: US4-7 - a removed starting condition stays removed after a restart, with its mod active
+    Given the condition "AvP_ParasiteFever" is switched off for the dogs
+    When the options are written to disk and read back as at a game start
+    Then the options still list "AvP_ParasiteFever" switched off
+    And the conditions the dogs react to do not include "AvP_ParasiteFever"
+    Given "Ted" has the condition "AvP_ParasiteFever"
+    When the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 0
+
   # ---------------------------------------------------------------------------------------------
   # Every starting condition is alerted on, and never named
   # ---------------------------------------------------------------------------------------------

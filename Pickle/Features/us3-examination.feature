@@ -35,7 +35,7 @@ Feature: The Nose Knows - a doctor finds out what it is
     When the dogs sniff once and every roll succeeds
     Then "Ada" can order the examination of "Ted"
     And "Bram" can order the examination of "Ted"
-    Given "Ada" is drafted
+    Given "Ada" has been drafted
     Then "Ada" can order the examination of "Ted"
 
   @us3 @master-save
@@ -131,7 +131,7 @@ Feature: The Nose Knows - a doctor finds out what it is
     And "Ada" is ordered to examine "Ted"
     And the game runs until "Ada" starts examining "Ted", for at most 2000 ticks
     And the game runs for 1500 ticks
-    And "Ada" is drafted
+    And "Ada" has been drafted
     And the game runs for 2000 ticks
     Then there is no examination result for "Ted"
     And "Ted" has no examination cooldown

@@ -109,7 +109,7 @@ The order
 - `the examination order of {string} for {string} shows {int} hours left`: compared with the game's own period text for that many hours
 - `{string} is ordered to examine {string}`: runs the option's action
 - `the examination order of {string} for {string} does not mention {string}`: our line is there, without that text
-- `{string} is drafted`
+- `{string} has been drafted`: drafts the pawn (`{string} is drafted` is Pickle's own check, not an action)
 - `{string} has doctor work switched off in the Work tab`: priority 0, on a pawn who isn't barred from it
 
 The work and its result
@@ -128,6 +128,9 @@ Cooldown and conditions
 - `the game clock moves on {int} hours without running`
 - `the condition {string} on {string} is noted`, `the condition {string} on {string} is as noted`: severity, part, tending and immunity
 - `{string} has a test condition that can never show, switched on for the dogs`: a Def made at runtime, labelled `TestNeverShown`, whose `Visible` stays false
+
+### Lists, without the starter mods
+- `the missing mod's starting condition {string} is switched off for the dogs`: the name must be one of the nine of the spec's table and have no Def loaded (both required, so a typo fails); switches it off through the settings, like the step for loaded conditions
 
 ### Phase 8 (US7)
 - `the game is reloaded from a save stripped of The Nose Knows`: takes our component, mod id and data out of the save
