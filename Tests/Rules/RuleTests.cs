@@ -700,16 +700,18 @@ namespace RuleTests
         [Case("R111")]
         static void StillOursAtTheOldPosition()
         {
-            Check.True(TrainingRules.HoldsOurs(3, true, 3, true), "learned steps");
-            Check.True(TrainingRules.HoldsOurs(0, true, 0, true), "the wish only");
+            Check.True(TrainingRules.HoldsOurs(3, true, true, 3, true, true), "learned steps");
+            Check.True(TrainingRules.HoldsOurs(0, false, true, 0, false, true), "the wish only");
+            Check.True(TrainingRules.HoldsOurs(0, true, false, 0, true, false), "learned only");
         }
 
         [Case("R112")]
         static void AnotherSkillsValues()
         {
-            Check.True(!TrainingRules.HoldsOurs(2, true, 3, true), "other steps");
-            Check.True(!TrainingRules.HoldsOurs(3, false, 3, true), "other wish");
-            Check.True(!TrainingRules.HoldsOurs(0, false, 0, false), "nothing");
+            Check.True(!TrainingRules.HoldsOurs(2, true, true, 3, true, true), "other steps");
+            Check.True(!TrainingRules.HoldsOurs(3, false, true, 3, true, true), "other learned");
+            Check.True(!TrainingRules.HoldsOurs(3, true, false, 3, true, true), "other wish");
+            Check.True(!TrainingRules.HoldsOurs(0, false, false, 0, false, false), "nothing");
         }
 
         // Missing patients

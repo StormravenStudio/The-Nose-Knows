@@ -101,7 +101,8 @@ namespace TheNoseKnows
             wanted[skill] = own.wanted && ActiveLists.Dogs.Contains(pawn.def);
 
             if (TrainingRules.OldSlotInUse(saved, skill.index, DefDatabase<TrainableDef>.DefCount)
-                && TrainingRules.HoldsOurs(steps[saved], wanted[saved], own.steps, own.wanted))
+                && TrainingRules.HoldsOurs(steps[saved], learned[saved], wanted[saved],
+                    own.steps, own.learned, own.wanted))
             {
                 steps[saved] = 0;
                 learned[saved] = false;

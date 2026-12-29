@@ -84,6 +84,47 @@ Feature: The Nose Knows - dogs from other mods
     And the shown animals include "Husky"
     And the shown animals do not include "LabradorRetriever"
 
+  # "Back to the starting list" on the Dogs page: the player's additions and removals go, at once.
+  @us6 @window @master-save
+  Scenario: Back to the starting list - the dogs are the three starting kinds again, at once
+    Given a colony animal of kind "Cat" called "Tom" stands at (122, 101)
+    And the pawn "Rex" stands at (118, 101)
+    And the options list the missing condition "TNK_Test_GoneCondition" and the missing animal "TNK_Test_GoneDog" switched on
+    When I open the options of The Nose Knows on the "Dogs" page
+    And I switch "Cat" on in the options
+    And I switch "Husky" off in the options
+    And I go back to the starting list in the options
+    Then the animals that count as dogs are exactly "Husky, LabradorRetriever, YorkshireTerrier"
+    And the shown animals include "Husky"
+    And the shown animals do not include "Cat"
+    And the options keep no change for "Cat"
+    And the options keep no change for "Husky"
+    And the options keep no change for "TNK_Test_GoneDog"
+    And the options still list "TNK_Test_GoneCondition" switched on
+    And the options still list "GutWorms" switched on
+    When I close all dialogs
+    Then "Rex" can be trained in Sniffing
+    And "Tom" cannot be trained in Sniffing
+    When the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 1
+    And the dog alert letter for "Ted" names the dog "Rex"
+    And no errors were logged
+
+  # Assumptions: training already learned isn't erased when a kind leaves the list.
+  @us6 @window @edge @master-save
+  Scenario: Back to the starting list - what a dropped kind had learned counts again if it is added back
+    Given the animal "Cat" is switched on for the dogs
+    And a colony animal of kind "Cat" called "Tom" stands at (122, 101)
+    And "Tom" has been taught Sniffing completely
+    When I open the options of The Nose Knows on the "Dogs" page
+    And I go back to the starting list in the options
+    And I close all dialogs
+    Then "Tom" cannot be trained in Sniffing
+    When the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 0
+    When the animal "Cat" is switched on for the dogs
+    Then "Tom" knows Sniffing completely
+
   @us6 @window @master-save
   Scenario: FR-021 - adding and removing an animal in the window applies at once
     Given a colony animal of kind "Cat" called "Tom" stands at (122, 101)

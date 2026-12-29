@@ -10,8 +10,9 @@
 | `pawnId` | int | The patient's `thingIDNumber` |
 | `alerts` | list of AlertRecord | At most one per condition |
 | `lastExaminedTick` | int, −1 = never | When our last finished examination ended |
+| `missingSinceTick` | int, −1 = found | When the daily check first failed to find the pawn |
 
-A record exists while it holds an alert or an examination less than 5 days old (the longest cooldown). It is dropped when the pawn no longer exists.
+A record exists while it holds an alert or an examination less than 5 days old (the longest cooldown). It is dropped when the pawn is discarded or has not been found for 5 days.
 
 ### AlertRecord
 | Field | Type | Meaning |
@@ -34,6 +35,9 @@ The cooldown isn't saved: time left = `lastExaminedTick` + the option's length �
 | `lastFoundTick` | int | When this dog last noticed something |
 
 A record exists while the longest (untrained) cooldown could still run; older ones are dropped once a day. Time left = `lastFoundTick` + the dog's present cooldown − now. A save without these records loads as dogs without a cooldown.
+
+### Sniffing training by pawn
+The game saves training by the skill's position, which shifts when another mod adds or removes a training skill. So the tracker also saves `sniffingIndex` (the skill's position, −1 in older saves) and a `sniffing` list of `pawnId`, `steps`, `learned`, `wanted`. When the position has changed, each pawn's values are restored as its training loads; the old position is cleared only if it still matches what was saved.
 
 ### In memory only
 - **Last rolls**: for each dog and patient, the tick of the dog's last chance with them. Entries older than 2 hours are dropped once a day. Starts empty after loading.

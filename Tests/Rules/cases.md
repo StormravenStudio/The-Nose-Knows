@@ -114,11 +114,11 @@ A "roll" is one chance of one dog with one patient. "In hours" means game hours 
 | R104 | A roll at the chance or above is a miss below level 7 | `Notices(p(n), n)`, `Notices(p(n) + 0.01, n)` and `Notices(1, n)` for n 0 to 6 | no every time | data-model: Rules |
 | R105 | Level 7 always hits, also above 7 | `Notices(roll, n)` for rolls 0.999 and 1, n 7, 8, 100 | yes every time | FR-006 |
 | R106 | Each level wins a roll that the level below loses | for n 1 to 7, roll = (p(n − 1) + p(n)) / 2: `Notices(roll, n)` and `Notices(roll, n − 1)` | yes and no | US5-3 |
-| R107 | A save that does not say where Sniffing was is left as it is | `Moved(-1, 14)` | no | FR-028 |
+| R107 | A save that does not say where Sniffing was is left as it is | `Moved(-1, 14)` | no | FR-029 |
 | R108 | Sniffing where it was has not moved | `Moved(14, 14)` | no | FR-029 |
 | R109 | A skill added or removed before Sniffing moves it | `Moved(14, 15)` and `Moved(14, 13)` | yes both times | FR-029 |
 | R110 | The old position is another skill's after a skill is added, and gone after one is removed | `OldSlotInUse(14, 15, 16)`, `OldSlotInUse(14, 13, 14)`, `OldSlotInUse(14, 14, 15)` | yes, no, no | FR-029 |
-| R111 | The old position still holding the dog's Sniffing is cleared, also when only the wish was saved | `HoldsOurs(3, true, 3, true)`, `HoldsOurs(0, true, 0, true)` | yes both times | FR-029 |
-| R112 | Other values at the old position belong to the skill there | `HoldsOurs(2, true, 3, true)`, `HoldsOurs(3, false, 3, true)`, `HoldsOurs(0, false, 0, false)` | no every time | FR-029 |
-| R113 | A found patient is never missing too long | `MissingTooLong(-1, 900000)` | no | data-model: PatientRecord |
-| R114 | An unfound patient is kept for 5 days | `MissingTooLong(100000, 100000)`, `(100000, 399999)`, `(100000, 400000)` | no, no, yes | data-model: PatientRecord |
+| R111 | The old position still holding the dog's Sniffing is cleared, also when only the wish or only the learned mark was saved | `HoldsOurs(3, true, true, 3, true, true)`, `HoldsOurs(0, false, true, 0, false, true)`, `HoldsOurs(0, true, false, 0, true, false)` | yes every time | FR-029 |
+| R112 | Other values at the old position belong to the skill there, and with nothing learned or wished there is nothing to clear | `HoldsOurs(2, true, true, 3, true, true)`, `HoldsOurs(3, false, true, 3, true, true)`, `HoldsOurs(3, true, false, 3, true, true)`, `HoldsOurs(0, false, false, 0, false, false)` | no every time | FR-029 |
+| R113 | A found patient is never missing too long | `MissingTooLong(-1, 900000)` | no | FR-029; review fix |
+| R114 | An unfound patient is kept for 5 days | `MissingTooLong(100000, 100000)`, `(100000, 399999)`, `(100000, 400000)` | no, no, yes | review fix (the 5 days are ours, not in the spec) |

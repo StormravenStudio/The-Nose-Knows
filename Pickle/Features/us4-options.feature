@@ -163,6 +163,64 @@ Feature: The Nose Knows - choosing what dogs react to
       | -5    | 0    |
       | 500   | 120  |
 
+  # "Back to the starting list" (Clarifications, mockup session): drops the player's own additions
+  # and removals on that page, at once. The normal run has no starter mod, so the starting conditions
+  # list is empty here; with a starter mod: optional-mods.feature. The Dogs page: us6-other-dogs.feature.
+  @us4 @window @master-save
+  Scenario: Back to the starting list - the added conditions are dropped at once
+    Given "Ted" has the condition "Malaria"
+    When I open the options of The Nose Knows on the "Conditions" page
+    And I switch "Malaria" on in the options
+    And I switch "GutWorms" on in the options
+    And I go back to the starting list in the options
+    Then the dogs react to no conditions
+    And no conditions are shown
+    And the options keep no change for "Malaria"
+    And the options keep no change for "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 0
+    And no errors were logged
+
+  # Missing mods' entries have no row on the page, but they are the player's own changes on it, so
+  # they go too. FR-028 keeps them when the mod is merely missing, which the other page shows here.
+  @us4 @window @edge @master-save
+  Scenario: Back to the starting list - missing mods' entries on that page go too, the rest stays
+    Given the missing mod's starting condition "AvP_ParasiteFever" is switched off for the dogs
+    And the options list the missing condition "TNK_Test_GoneCondition" and the missing animal "TNK_Test_GoneDog" switched on
+    And the animal "Cat" is switched on for the dogs
+    And the examination cooldown is set to 36 hours
+    When I open the options of The Nose Knows on the "Conditions" page
+    And I go back to the starting list in the options
+    Then the options keep no change for "TNK_Test_GoneCondition"
+    And the options keep no change for "AvP_ParasiteFever"
+    And the options still list "AvP_ParasiteFever" switched on
+    And the options still list "TNK_Test_GoneDog" switched on
+    And the options still list "Cat" switched on
+    And the examination cooldown setting is 36 hours
+    When I close all dialogs
+    And the options are written to disk and read back as at a game start
+    Then the options keep no change for "TNK_Test_GoneCondition"
+    And the options keep no change for "AvP_ParasiteFever"
+    And the options still list "TNK_Test_GoneDog" switched on
+    And no errors were logged
+
+  # Edge: "A condition is removed from the list after an alert: the alert already given stands."
+  @us4 @window @edge @master-save
+  Scenario: Back to the starting list - an alert already given stands, and no new one comes
+    Given the condition "GutWorms" is switched on for the dogs
+    And the pawn "Ada" stands at (100, 102)
+    And "Ted" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 1
+    When I open the options of The Nose Knows on the "Conditions" page
+    And I go back to the starting list in the options
+    And I close all dialogs
+    Then "Ada" can order the examination of "Ted"
+    Given the pawn "Bram" stands at (101, 102)
+    And "Bram" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 1
+
   # "No visible delay": at most 50 ms per keystroke, our limit, not a number of the spec.
   @us4 @window @sc-009 @perf @slow @master-save
   Scenario: SC-009 - searching 5,000 conditions updates with no visible delay

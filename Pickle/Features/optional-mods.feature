@@ -56,6 +56,20 @@ Feature: The Nose Knows - with the optional mods
     When the dogs sniff once and every roll succeeds
     Then the number of dog alert letters is 0
 
+  @us4 @window @optional @master-save @requires:Sinet.AlienXenomorphs
+  Scenario: Back to the starting list - a removed starting condition is back, an added one is gone
+    Given the condition "AvP_ParasiteFever" is switched off for the dogs
+    And the condition "GutWorms" is switched on for the dogs
+    When I open the options of The Nose Knows on the "Conditions" page
+    And I go back to the starting list in the options
+    Then the conditions list holds exactly the starting conditions of the active starter mods
+    And the shown conditions include "AvP_ParasiteFever"
+    And the shown conditions do not include "GutWorms"
+    When I close all dialogs
+    Given "Ted" has the condition "AvP_ParasiteFever"
+    When the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 1
+
   # ---------------------------------------------------------------------------------------------
   # Every starting condition is alerted on, and never named
   # ---------------------------------------------------------------------------------------------

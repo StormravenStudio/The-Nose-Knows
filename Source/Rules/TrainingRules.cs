@@ -19,7 +19,9 @@ namespace TheNoseKnows
 
         /// <summary>Whether the values at the old position are still the dog's Sniffing, and so not the skill's
         /// that is there now. Nothing learned and no wish to be taught leaves nothing to clear.</summary>
-        public static bool HoldsOurs(int slotSteps, bool slotWanted, int ourSteps, bool ourWanted) =>
-            (ourSteps > 0 || ourWanted) && slotSteps == ourSteps && slotWanted == ourWanted;
+        public static bool HoldsOurs(int slotSteps, bool slotLearned, bool slotWanted,
+            int ourSteps, bool ourLearned, bool ourWanted) =>
+            (ourSteps > 0 || ourLearned || ourWanted)
+            && slotSteps == ourSteps && slotLearned == ourLearned && slotWanted == ourWanted;
     }
 }

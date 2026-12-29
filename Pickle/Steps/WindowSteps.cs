@@ -160,6 +160,32 @@ namespace TheNoseKnows.Steps
             await ctx.WaitFrames(2);
         }
 
+        /// <summary>What the page's button does.</summary>
+        [When("I go back to the starting list in the options")]
+        public async Task BackToStart(PickleContext ctx)
+        {
+            await OnMain(() => List(ctx).BackToStart());
+            await ctx.WaitFrames(2);
+        }
+
+        [Then("the options keep no change for {string}")]
+        public Task KeepNoChange(PickleContext ctx, string defName)
+        {
+            return OnMain(() =>
+            {
+                NoseSettings settings = TheNoseKnowsMod.Settings;
+                var lists = new Dictionary<string, List<string>>
+                {
+                    { "conditionsOn", settings.conditionsOn },
+                    { "conditionsOff", settings.conditionsOff },
+                    { "dogsOn", settings.dogsOn },
+                    { "dogsOff", settings.dogsOff },
+                };
+                List<string> holding = lists.Where(l => l.Value.Contains(defName)).Select(l => l.Key).ToList();
+                ctx.Assert(holding.Count == 0, $"{defName} is still in {string.Join(", ", holding)}");
+            });
+        }
+
         [When("I set the cooldown in the options to {int} hours")]
         public async Task SetCooldown(PickleContext ctx, int hours)
         {
