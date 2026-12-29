@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-29 | **Plan**: [plan.md](./plan.md)
 
-Sources: the game's own Def files (RimWorld 1.7), the signatures in the public `Krafs.Rimworld.Ref` 1.7 package, the Def files of the optional mods, and our other mods. Signatures show what exists, not how it behaves. What rests on behaviour we haven't seen is marked **Probe** and is tried in the running game in the first build phase (list at the end).
+Sources: the game's own Def files (RimWorld 1.7), the signatures in the public `Krafs.Rimworld.Ref` 1.7 package, the Def files of the optional mods, and our other mods. Signatures show what exists, not how it behaves. What rested on behaviour we hadn't seen is marked **Probe**; it was tried in the running game in the first build phase, and the answers are in "Probes" at the end.
 
 ## R1. Where the dogs' noticing runs
 
@@ -45,7 +45,7 @@ A doorway is a room of its own, so a pawn standing in one isn't noticed for that
 
 **Decision**: Our own `LetterDef` in the look of the game's negative letter, with the game's default pause mode, sent with the patient as its target. Text from Keyed files, filled in with the dog's and the patient's `LabelShort` only. The condition never reaches the code that writes the letter.
 
-**Rationale**: The default pause mode pauses only when the player has set the game to pause on every letter. Setting it to `Never` is a trap: it is the lowest value of the pause setting, so depending on how the game compares the two it could pause for everybody. **Probe P5.**
+**Rationale**: The default pause mode pauses only when the player has set the game to pause on every letter. Setting it to `Never` is a trap: it is the lowest value of the pause setting, so depending on how the game compares the two it could pause for everybody. **Probe P5:** the letter as it is (pause mode `AnyLetter`) pauses only when the player chose "any letter". No change.
 
 ## R6. Sniffing on the Training tab
 
@@ -53,9 +53,9 @@ A doorway is a room of its own, so a pawn standing in one isn't noticed for that
 
 **Rationale**: This is how the game itself gives one skill to some animals: cats have trainability "None" and can still learn Comfort. No patch is needed, and the skill also works for animals from other mods that can't learn much. What a dog has learned is stored on the dog, so removing its kind from the list doesn't erase it.
 
-**Risk 1**: Every special skill in the game comes from the Odyssey DLC, so the game may offer them only with it. **Probe P3.** If so: a Harmony postfix on `Pawn_TrainingTracker.CanAssignToTrain(TrainableDef, ThingDef, out bool, Pawn)` that answers for our skill only.
+**Without Odyssey (Probe P3)**: With Odyssey, only animals that list the skill are offered it. With the base game alone, the game ignores the list: husky, cow and labrador were all offered the skill and showed it, listed or not. So a narrow Harmony postfix on `Pawn_TrainingTracker.CanAssignToTrain` that answers for our skill only is needed (T024). To check the Training tab without any DLC, use the Core-only setup in `E:\RimWorldDev\_investigations\nose-knows\gamedata-nodlc` (`run-tests.ps1 -SaveDataFolder`).
 
-**Risk 2**: The game's own Def file warns that skills are saved by their order. A skill added in the middle of that order would shift the training of skills from mods that load after ours. **Probe P4.** If confirmed: create the Def in code at the end of startup, so that it comes last, and refresh the game's sorted list with `TrainableUtility.Reset()`.
+**Saved training (Probe P4)**: A dog's training is saved as lists of values by position (15 values each), in the order of the game's list of skills. A skill defined in XML sits before the skills of mods that load after ours and would shift their training. So the Def is created in code at the end of startup, last, followed by `TrainableUtility.Reset()` (T014). The evidence is the saved XML; the probe's stand-in for a later mod's skill also "changed" in its control load, so that part of the probe proved nothing. Not tried: by the same positional saving, a skill that a player adds to a running game later would sit just before ours and could take over the values saved for ours.
 
 **Alternatives**: `trainableTags` (checked by the game's general rules too, so weakly trainable breeds would be left out); a patch from the start (principle VI).
 
@@ -63,18 +63,16 @@ A doorway is a room of its own, so a pawn standing in one isn't noticed for that
 
 **Decision**: On success, call the game's public `Hediff.SetVisible()` on every instance of each alerted condition. If `Visible` is still false afterwards, only name it (User Story 3, scenario 13).
 
-**Embryos**: Both hidden conditions of Aliens: Xenomorph use that mod's own class. Its texts say that only a found embryo can be cut out, and there is a setting that turns the hiding off. Whether "found" is the game's own visible flag isn't known. **Probe P1** shows an embryo with `SetVisible()` and asks that mod's removal operation whether it is available.
-- **It is:** nothing more to do, our examination counts.
-- **It isn't:** it still counts as clean if the mod's class has one public method or property that marks the embryo as found. We would call that by name, only when that mod is active, and skip it with one log line if it is missing.
-- **Neither:** the probe stays necessary. No patches to that mod, and no writing to its private fields.
+**Embryos**: Both hidden conditions of Aliens: Xenomorph use that mod's own class. Its texts say that only a found embryo can be cut out, and there is a setting that turns the hiding off. **Probe P1:** `SetVisible()` shows neither an embryo nor spores, and they still can't be cut out. That mod's public method `AvP.HediffComp_XenoEmbryo.Reveal()` does both (embryo at severity 0.01 and 0.5, spores at 0.5: visible, and the removal operation is available). We call it by name, only when that mod is active, and skip it with one log line if it is missing (T029). No patches to that mod, and no writing to its private fields. Spores at severity 0.01 (stage "incubating") stay invisible even after that mod's own examination, so those are only named.
 
-**Realistic Diseases & Exposure**: it hides illnesses until its own examination. **Probe P2** checks that after `SetVisible()` its examination is still offered and works as before. If `SetVisible()` upsets it, we don't call it on conditions that mod is hiding and only name them (User Story 7, scenario 8).
+**Realistic Diseases & Exposure**: it hides illnesses until its own examination. **Probe P2:** `SetVisible()` does not show an illness that mod hides, and its examination still works as before. So such conditions are only named (User Story 7, scenario 8). Calling `SetVisible()` on them does no harm, so they need no special case.
 
 ## R8. The order and the examination
 
 **Decision**: A `FloatMenuOptionProvider` (the game finds these by itself) and our own `JobDef` and `JobDriver`.
 - Offered when the patient has an unidentified alert and the selected pawn isn't barred from doctor work. During the cooldown, or without a way there, the line is greyed out with the reason and the time left.
 - The doctor walks over, a patient who is up is asked to wait (`PawnUtility.ForceWait`), and 2,500 ticks with a progress bar follow. The result and the cooldown come only in the last step, so an interruption leaves nothing behind.
+- **Probe P6:** `ForceWait` holds a walking colonist, prisoner and cow; the walk is queued and resumes. But the wait can run hundreds of ticks past its 600-tick expiry (the prisoner was still waiting after 900 ticks and free by 1,500; in one run a colonist hadn't moved after 540). So the examination job ends the patient's `Wait_MaintainPosture` itself, both when it finishes and when it is interrupted, and doesn't count on the expiry.
 - No work giver, so doctors never start it on their own.
 - Success is a letter naming the conditions; failure is a message.
 
@@ -100,13 +98,13 @@ Tests with the optional mods run in a separate setup with only those mods. Those
 
 ## Probes (first build phase)
 
-| # | Question | If the answer is no |
-|---|---|---|
-| P1 | Does `SetVisible()` show a xenomorph embryo and neomorph spores, and can they then be cut out? | R7: one public member of that mod, else its probe stays necessary |
-| P2 | After `SetVisible()` on an illness Realistic Diseases & Exposure hides, does its examination still work as before? | R7: only name such conditions |
-| P3 | Is a special skill offered on the Training tab without any DLC, and only for dogs on the list? | R6: one narrow postfix |
-| P4 | Does adding our skill to a save leave the training of other skills as it was, also skills from a mod loaded after ours? | R6: create the Def in code, last |
-| P5 | Does our letter leave the game running at every pause setting except "any letter"? | R5: choose another pause mode |
-| P6 | Does a patient who is up (a colonist, a prisoner, an animal) stand still for the examination and go on afterwards? | R8: the doctor follows and starts again |
+Answered on 2026-12-29 in the running game. P1 and P2 used the test setup with the optional mods; P3 to P6 only ours. The probe code was removed afterwards (it is in the Git history).
 
-P1 and P2 use the test setup with the optional mods; P3 to P6 need only ours. What they show is added here before the phases that depend on it.
+| # | Question | Answer | What follows |
+|---|---|---|---|
+| P1 | Does `SetVisible()` show a xenomorph embryo and neomorph spores, and can they then be cut out? | No | R7: call `AvP.HediffComp_XenoEmbryo.Reveal()` (T029); spores at severity 0.01 are only named |
+| P2 | After `SetVisible()` on an illness Realistic Diseases & Exposure hides, does its examination still work as before? | Yes; `SetVisible()` doesn't show the illness | R7: only name such conditions |
+| P3 | Is a special skill offered on the Training tab without any DLC, and only for dogs on the list? | Offered, but to every animal | R6: the postfix (T024) |
+| P4 | Does adding our skill to a save leave the training of other skills as it was, also skills from a mod loaded after ours? | No: saved by position | R6: create the Def in code, last (T014) |
+| P5 | Does our letter leave the game running at every pause setting except "any letter"? | Yes | Nothing |
+| P6 | Does a patient who is up (a colonist, a prisoner, an animal) stand still for the examination and go on afterwards? | Yes, but the wait can overrun | R8: the job ends the wait itself (T027) |

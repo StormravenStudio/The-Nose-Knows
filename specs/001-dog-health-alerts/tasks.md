@@ -30,11 +30,11 @@
 
 **Goal**: Answers to P1 to P6 (research.md, Probes) before anything depends on them. Probe code lives in `Pickle/Steps/ProbeSteps.cs` and `Pickle/Features/probes.feature`, tagged `@probe`; the developer writes both, and they are not acceptance tests.
 
-- [ ] T006 Probe P3 in `Pickle/Steps/ProbeSteps.cs`: put Sniffing in the husky's `specialTrainables`; is it offered on the husky's Training tab and not on the cow's, with all DLCs and with none
-- [ ] T007 Probe P4 in `Pickle/Steps/ProbeSteps.cs`: save a dog with some learned skills without our skill, load it with ours in the order the game gives it, also with a skill from a mod that loads after ours, and compare
-- [ ] T008 Probes P5 and P6 in `Pickle/Steps/ProbeSteps.cs`: our letter at each pause setting; `ForceWait` on a walking colonist, prisoner and cow
-- [ ] T009 Probes P1 and P2 in `Pickle/Steps/ProbeSteps.cs`, run in the separate setup with the optional mods: `SetVisible()` on both hidden conditions of Aliens: Xenomorph, then ask its removal operations whether they are available, and list the public members of its condition class; `SetVisible()` on an illness Realistic Diseases & Exposure hides, then check that its examination is offered and works
-- [ ] T010 Record the answers and the chosen fallbacks in `specs/001-dog-health-alerts/research.md`, then remove `Pickle/Steps/ProbeSteps.cs` and `Pickle/Features/probes.feature`
+- [x] T006 Probe P3 in `Pickle/Steps/ProbeSteps.cs`: put Sniffing in the husky's `specialTrainables`; is it offered on the husky's Training tab and not on the cow's, with all DLCs and with none
+- [x] T007 Probe P4 in `Pickle/Steps/ProbeSteps.cs`: save a dog with some learned skills without our skill, load it with ours in the order the game gives it, also with a skill from a mod that loads after ours, and compare
+- [x] T008 Probes P5 and P6 in `Pickle/Steps/ProbeSteps.cs`: our letter at each pause setting; `ForceWait` on a walking colonist, prisoner and cow
+- [x] T009 Probes P1 and P2 in `Pickle/Steps/ProbeSteps.cs`, run in the separate setup with the optional mods: `SetVisible()` on both hidden conditions of Aliens: Xenomorph, then ask its removal operations whether they are available, and list the public members of its condition class; `SetVisible()` on an illness Realistic Diseases & Exposure hides, then check that its examination is offered and works
+- [x] T010 Record the answers and the chosen fallbacks in `specs/001-dog-health-alerts/research.md`, then remove `Pickle/Steps/ProbeSteps.cs` and `Pickle/Features/probes.feature`
 
 **Checkpoint**: Every probe has an answer in research.md, and tasks marked "after P…" are adjusted to it.
 
@@ -47,7 +47,7 @@
 - [ ] T011 [P] Create `Source/Rules/SniffRules.cs`, `Source/Rules/PatientRules.cs`, `Source/Rules/ExamRules.cs` and `Source/Rules/ListRules.cs` with the methods of data-model.md, "Rules on plain values". They hold all distances, times and odds
 - [ ] T012 [P] Create `Source/Lists/StarterLists.cs` with the starting lists of data-model.md
 - [ ] T013 Create `Source/Lists/NoseSettings.cs`, saving only the player's changes. Its cooldown follows data-model.md `NoseSettings.cooldownHours`; its lists follow `NoseSettings.conditionsOn`, `NoseSettings.conditionsOff`, `NoseSettings.dogsOn` and `NoseSettings.dogsOff` in data-model.md
-- [ ] T014 Create `Source/Lists/ActiveLists.cs`: the listed conditions and dogs as sets of Defs, worked out in `Source/Startup.cs` and after every change, skipping unknown names without a log line, and keeping `race.specialTrainables` in step with the dogs list (after P3, P4)
+- [ ] T014 Create `Source/Lists/ActiveLists.cs`: the listed conditions and dogs as sets of Defs, worked out in `Source/Startup.cs` and after every change, skipping unknown names without a log line, and keeping `race.specialTrainables` in step with the dogs list (after P3, P4). P4: also move `TNK_Sniffing` out of `Defs/TrainableDefs/Sniffing.xml` and create the Def in code at the end of startup, last, then call `TrainableUtility.Reset()`; `NoseDefOf` can no longer fill its field by itself, and the label and description still have to be translatable (research.md, R6)
 - [ ] T015 Write `Tests/Rules/RuleTests.cs`: one test for each row of `Tests/Rules/cases.md`
 
 **Checkpoint**: All rule tests pass.
@@ -62,7 +62,7 @@
 
 - [ ] T016 [US1] Create `Source/Sniffing/SniffTracker.cs`: a GameComponent that scans each map every 250 ticks, maps on different ticks, carriers first and dogs only when there are carriers (research.md, R1 to R3), with an internal scan that takes the dice roll of each dog as a parameter
 - [ ] T017 [US1] Create `Source/Sniffing/PatientRecord.cs` with the patient and alert records in memory, at most one alert per condition as in data-model.md `PatientRecord.alerts`
-- [ ] T018 [US1] Create `Source/Sniffing/AlertLetter.cs`: takes only the dog and the patient, never the condition (after P5)
+- [ ] T018 [US1] Create `Source/Sniffing/AlertLetter.cs`: takes only the dog and the patient, never the condition (P5: the letter Def stays as it is)
 - [ ] T019 [US1] Write the steps the QA Analyst listed for this story in `Pickle/Steps/SniffSteps.cs`
 
 **Checkpoint**: User Story 1's scenarios pass.
@@ -90,7 +90,7 @@
 **Independent test**: Over many trials, a trained dog's average time to alert is at most a third of an untrained one's.
 
 - [ ] T023 [US5] Use the trained chance only for dogs that have fully learned Sniffing, in `Source/Sniffing/SniffTracker.cs`
-- [ ] T024 [US5] Only if P3 calls for it: `Source/Patches/Patch_CanAssignToTrain_Sniffing.cs`, a postfix that answers for our skill only, checks its target and logs once if it is missing
+- [ ] T024 [US5] Needed (P3: without Odyssey every animal is offered the skill): `Source/Patches/Patch_CanAssignToTrain_Sniffing.cs`, a postfix that answers for our skill only, checks its target and logs once if it is missing
 - [ ] T025 [US5] Write this story's steps in `Pickle/Steps/TrainingSteps.cs`
 
 **Checkpoint**: User Story 5's scenarios pass.
@@ -103,10 +103,10 @@
 
 **Independent test**: With an unidentified alert, a guaranteed success names and shows the condition; a guaranteed failure reveals nothing and starts the cooldown.
 
-- [ ] T026 [US3] Create `Source/Examination/Examination.cs`: one roll for all unidentified alerts, success or failure told as in contracts/player-facing.md, `SetVisible()` on every instance, the examination time stored in data-model.md `PatientRecord.lastExaminedTick`, with an internal entry that takes the roll as a parameter (after P1, P2)
-- [ ] T027 [US3] Create `Source/Examination/JobDriver_ExamineAfterAlert.cs`: walk over, let the patient wait, 2,500 ticks with a progress bar, result only in the last step; stops without result or cooldown when interrupted, or when the patient has no unidentified alert left (research.md, R8; after P6)
+- [ ] T026 [US3] Create `Source/Examination/Examination.cs`: one roll for all unidentified alerts, success or failure told as in contracts/player-facing.md, `SetVisible()` on every instance, the examination time stored in data-model.md `PatientRecord.lastExaminedTick`, with an internal entry that takes the roll as a parameter (P2: an illness another mod keeps hidden stays hidden and is only named, with no special case)
+- [ ] T027 [US3] Create `Source/Examination/JobDriver_ExamineAfterAlert.cs`: walk over, let the patient wait, 2,500 ticks with a progress bar, result only in the last step; stops without result or cooldown when interrupted, or when the patient has no unidentified alert left (research.md, R8). P6: the job ends the patient's `Wait_MaintainPosture` itself when it finishes or is interrupted, as the wait can overrun its expiry by hundreds of ticks
 - [ ] T028 [US3] Create `Source/Examination/FloatMenuOptionProvider_ExamineAfterAlert.cs` with every state in contracts/player-facing.md, "The order"
-- [ ] T029 [US3] Only if P1 finds a clean way that `SetVisible()` doesn't already cover: `Source/Examination/XenomorphEmbryos.cs`, calling one public member of that mod by name, only when it is active, with one log line if it is missing; name the member in `docs/connected-mods.md`
+- [ ] T029 [US3] Needed (P1: `SetVisible()` doesn't show them): `Source/Examination/XenomorphEmbryos.cs`, calling `AvP.HediffComp_XenoEmbryo.Reveal()` by name, only when that mod is active, with one log line if it is missing; name the member in `docs/connected-mods.md`. Spores still incubating (severity 0.01) stay invisible and are only named
 - [ ] T030 [US3] Write this story's steps in `Pickle/Steps/ExaminationSteps.cs`
 
 **Checkpoint**: User Story 3's scenarios and the edge cases about examinations pass, and so do the `@lists` scenarios of `us4-options` and `us6-other-dogs`, with their steps in `Pickle/Steps/OptionsSteps.cs`.

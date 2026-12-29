@@ -42,7 +42,7 @@ A name is never in both "on" and "off". Switching a starting entry back on only 
 ## Worked out, never saved
 
 - **Listed conditions**: set of HediffDef = (starting + on − off) that exist now.
-- **Dogs**: set of animal ThingDef, in the same way. Exactly these races have Sniffing in `race.specialTrainables`.
+- **Dogs**: set of animal ThingDef, in the same way. Exactly these races have Sniffing in `race.specialTrainables`, and only they are offered it: without Odyssey the game ignores that list, so a postfix holds to it (research.md, R6).
 
 ## Starting lists (`StarterLists`)
 
@@ -68,7 +68,7 @@ A name is never in both "on" and "off". Switching a starting entry back on only 
 
 | Def | Name | Note |
 |---|---|---|
-| TrainableDef | `TNK_Sniffing` | Special skill, prerequisite tameness, 3 steps. Its name must not change after release |
+| TrainableDef | `TNK_Sniffing` | Special skill, prerequisite tameness, 3 steps. Created in code at the end of startup, so that it is the last skill (research.md, R6; T014), not in XML. Its name must not change after release |
 | JobDef | `TNK_ExamineAfterAlert` | |
 | ReservationLayerDef | `TNK_Examination` | |
 | LetterDef | `TNK_DogAlert`, `TNK_Identified` | |

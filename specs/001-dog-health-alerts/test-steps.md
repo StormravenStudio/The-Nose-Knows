@@ -25,6 +25,8 @@ What the tests written before the code need from the developer: the master test 
 
 Paused, fixed seed, no incidents, no wild animals, bare unroofed soil over (70..140, 70..130). Nobody has a health condition. The rooms are walled, roofed and sealed, without a door.
 
+Building it also strips all gear from world pawns, and destroys any item elsewhere that has more than one biocoding comp: some mods give a weapon two, and a save holding one logs "the same load ID twice".
+
 | Place | Cells |
 |---|---|
 | Sickbay | inside (100..103, 100..103) |
@@ -166,11 +168,13 @@ With the optional mods
 
 ## Depends on the probes
 
-| Probe | Scenarios | If the answer is no |
+Answers in research.md, "Probes".
+
+| Probe | Scenarios | What the answer means |
 |---|---|---|
-| P1 | `optional-mods`, `@p1`: cut out without the probe | The QA Analyst turns its last checks round |
-| P2 | `optional-mods`, `@p2`: US7-8 | The health tab check becomes "does not show" |
-| P6 | US3-3, US3-9 | The timing may change if the doctor has to follow |
+| P1 | `optional-mods`, `@p1`: cut out without the probe | Holds through that mod's `Reveal()`, except for neomorph spores at severity 0.01 (the severity a new one starts with), which stay hidden and can't be cut out. The QA Analyst decides about that row |
+| P2 | `optional-mods`, `@p2`: US7-8 | The illness is named but stays hidden until that mod's own examination |
+| P6 | US3-3, US3-9 | The doctor need not follow; the job ends the patient's wait itself |
 
 P3 to P5 change how it is built, not what the tests expect.
 
