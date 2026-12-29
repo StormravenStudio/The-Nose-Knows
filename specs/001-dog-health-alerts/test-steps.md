@@ -146,6 +146,7 @@ With the optional mods
 - `there is a success letter for {string} by {string} naming the hidden illness`
 - `the disease mod has found the hidden illness of {string} through its own examination`
 - `{string} of {string} can be cut out without the probe`
+- `the health tab of {string} does not show the hidden illness`: the illness picked above is still on the pawn, and not visible
 
 ### Lists (after phase 7) and the window (phase 9)
 - `the dogs react to no conditions`, `the conditions the dogs react to include {string}`, `the conditions the dogs react to do not include {string}`
@@ -172,7 +173,7 @@ Answers in research.md, "Probes".
 
 | Probe | Scenarios | What the answer means |
 |---|---|---|
-| P1 | `optional-mods`, `@p1`: cut out without the probe | Holds through that mod's `Reveal()`, except for neomorph spores at severity 0.01 (the severity a new one starts with), which stay hidden and can't be cut out. The QA Analyst decides about that row |
+| P1 | `optional-mods`, `@p1`: cut out without the probe | Holds through that mod's `Reveal()`, except for neomorph spores at severity 0.01 (the severity a new one starts with), which stay hidden and can't be cut out, so `@p1` uses severity 0.5 |
 | P2 | `optional-mods`, `@p2`: US7-8 | The illness is named but stays hidden until that mod's own examination |
 | P6 | US3-3, US3-9 | The doctor need not follow; the job ends the patient's wait itself |
 

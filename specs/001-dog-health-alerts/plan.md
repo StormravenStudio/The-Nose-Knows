@@ -4,7 +4,7 @@
 
 ## Summary
 
-The whole v1 mod. A game component checks every 250 ticks whether a colony dog is close to a patient with a listed condition, and sends one letter that doesn't name it. Sniffing is a special trainable that makes a dog four times faster. A right-click order sends a doctor to examine the patient; success names the condition and shows it with the game's own `Hediff.SetVisible()`. The options save only the player's changes to the starting lists. By design there are no Harmony patches; one is held ready in case the game offers special skills only with a DLC. Details and reasons: [research.md](./research.md).
+The whole v1 mod. A game component checks every 250 ticks whether a colony dog is close to a patient with a listed condition, and sends one letter that doesn't name it. Sniffing is a special trainable that makes a dog four times faster. A right-click order sends a doctor to examine the patient; success names the condition and shows it with the game's own `Hediff.SetVisible()`. The options save only the player's changes to the starting lists. One narrow Harmony patch keeps Sniffing to listed dogs when no DLC is active (Probe P3). Details and reasons: [research.md](./research.md).
 
 ## Technical Context
 
@@ -39,7 +39,7 @@ The whole v1 mod. A game component checks every 250 ticks whether a colony dog i
 | III. One letter, not a stream | One record per condition and patient, saved, ended only when the condition is gone |
 | IV. Other mods keep working | Own order, cooldown and reservation layer. Starting entries looked up by name and skipped when missing. For the embryo, at most one public member of that mod is called, as the owner decided; no patches to other mods |
 | V. Cheap in a big colony | One scan per map every 250 ticks: about 1,500 lookups with 100 patients, plus at most dogs × carriers distance checks. Rows are filtered on change and drawn only in sight |
-| VI. Smallest patch that works | None planned. Held ready: a postfix on `Pawn_TrainingTracker.CanAssignToTrain`, only if Probe P3 shows that the game's own special skills need a DLC |
+| VI. Smallest patch that works | One postfix on `Pawn_TrainingTracker.CanAssignToTrain`, answering for our skill only. Probe P3 showed it is needed: without any DLC the game offers special skills to every animal |
 | VII. Safe in saves | Pawns and conditions saved as plain values, so nothing can fail to resolve. Probe P4 guards other mods' training data |
 | VIII. Tested before code | Rules in data-model.md become rule cases. The QA Analyst writes them and the Pickle scenarios before the build |
 

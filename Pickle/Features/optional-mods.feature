@@ -134,14 +134,15 @@ Feature: The Nose Knows - with the optional mods
     And the game runs until "Ada" starts examining "Ted", for at most 2000 ticks
     Then "Bram" can do another mod's examination "RDE_AssessPatient" on "Ted"
 
-  # DEPENDS ON PROBE P2. If showing a condition upsets that mod, ours only names it: then the
-  # health tab line changes to "does not show".
+  # Probe P2: SetVisible() does not show an illness that mod hides, so ours only names it (US3-13).
+  # Its own examination still works afterwards.
   @us7 @optional @p2 @master-save @requires:Legator.RealisticDiseasesExposure
   Scenario: US7-8 - a hidden illness is named, and its own examination goes on as before
     Given "Ted" has an illness that the disease mod keeps hidden, switched on for the dogs
     When the dogs sniff once and every roll succeeds
     And "Ada" finishes examining "Ted" with a roll of 0.0
     Then there is a success letter for "Ted" by "Ada" naming the hidden illness
+    And the health tab of "Ted" does not show the hidden illness
     And "Ada" can do another mod's examination "RDE_AssessPatient" on "Ted"
     When "Ada" does another mod's examination "RDE_AssessPatient" on "Ted"
     Then the disease mod has found the hidden illness of "Ted" through its own examination
@@ -170,12 +171,12 @@ Feature: The Nose Knows - with the optional mods
     And "Ada" finishes examining "Ted" with a roll of 0.0
     Then "Ada" can do another mod's examination "AvP_XenoExamination" on "Ted"
 
-  # DEPENDS ON PROBE P1. The spec allows either result ("if it can be done cleanly, otherwise the
-  # probe stays necessary"). Written for the clean one. If P1 says it can't be done, replace the
-  # last two checks by: the embryo cannot be cut out without the probe.
+  # Probe P1: it can be done cleanly, through that mod's public Reveal(). Exception: neomorph
+  # spores still "incubating" (severity 0.01) are never visible, not even after that mod's own
+  # examination, so the severity here is set past that stage (0.5, as probed).
   @us7 @optional @p1 @master-save @requires:Sinet.AlienXenomorphs
   Scenario Outline: Clarifications - after our examination <condition> can be cut out without the probe
-    Given "Ted" has the condition "<condition>"
+    Given "Ted" has the condition "<condition>" at severity 0.5
     When the dogs sniff once and every roll succeeds
     And "Ada" finishes examining "Ted" with a roll of 0.0
     Then there is a success letter for "Ted" by "Ada" naming "<condition>"
