@@ -1,6 +1,6 @@
 Feature: The Nose Knows - dogs from other mods
   Spec 001, User Story 6. @lists is the behaviour behind the dogs list (phase 3), changed through
-  the settings. @window needs the options window (phase 9) and is @wip until then. No optional mod
+  the settings. @window goes through the options window. No optional mod
   adds a dog, so the base game's cat stands in for "an animal from another mod"; one from a real
   mod is a manual check. See us1-dog-warns.feature for the test map.
 
@@ -76,7 +76,7 @@ Feature: The Nose Knows - dogs from other mods
     When the dogs sniff once with a roll only Sniffing level 7 or higher can win
     Then the number of dog alert letters is 1
 
-  @us6 @window @wip @master-save
+  @us6 @window @master-save
   Scenario: US6-4 - the Dogs page search shows only matching animals
     When I open the options of The Nose Knows on the "Dogs" page
     And I type "HUSK" into the options search
@@ -84,7 +84,7 @@ Feature: The Nose Knows - dogs from other mods
     And the shown animals include "Husky"
     And the shown animals do not include "LabradorRetriever"
 
-  @us6 @window @wip @master-save
+  @us6 @window @master-save
   Scenario: FR-021 - adding and removing an animal in the window applies at once
     Given a colony animal of kind "Cat" called "Tom" stands at (122, 101)
     When I open the options of The Nose Knows on the "Dogs" page

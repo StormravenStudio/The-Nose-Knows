@@ -175,6 +175,8 @@
 
 **Checkpoint**: User Stories 4 and 6 pass.
 
+**Result 2026-12-29**: passed. Rule tests 106; full run with DLCs 216 scenarios, 192 passed, 23 skipped (optional mods), 1 failed on a wrong search text in a new look scenario, corrected; the 20 look scenarios then all passed. Window steps are in `Pickle/Steps/WindowSteps.cs` and `LookSteps.cs`. The window pictures match the approved mockup.
+
 ---
 
 ## Phase 10: Finish

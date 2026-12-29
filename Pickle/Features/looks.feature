@@ -4,7 +4,7 @@ Feature: The Nose Knows - look states
   before them only reach the state. The mod has one picture of its own, the Sniffing icon (the
   Training tab states). See us1-dog-warns.feature for the test map.
 
-  The options pages are @window and @wip: they wait for the approved mockup and the window.
+  The options pages are @window; their layout is compared with the approved mockup by eye.
 
   Background:
     Given the master test save "noses-base" is up to date
@@ -153,23 +153,52 @@ Feature: The Nose Knows - look states
     Then "Cow" cannot be trained in Sniffing
     And I take a screenshot "training-tab-cow"
 
-  @looks @window @wip @master-save
+  @looks @window @master-save
   Scenario: Look - the Conditions options page
     When I open the options of The Nose Knows on the "Conditions" page
     And the game runs for 5 ticks
     Then I take a screenshot "options-conditions"
     And I close all dialogs
 
-  @looks @window @wip @master-save
+  @looks @window @master-save
+  Scenario: Look - the Conditions page while searching, ticked and unticked rows
+    When I open the options of The Nose Knows on the "Conditions" page
+    And I type "ut" into the options search
+    And the game runs for 5 ticks
+    Then the shown conditions include "GutWorms"
+    And the shown conditions include "Cut"
+    And I take a screenshot "options-conditions-search"
+    And I close all dialogs
+
+  @looks @window @master-save
+  Scenario: Look - the Conditions page with nothing ticked
+    Given the condition "GutWorms" is switched off for the dogs
+    And the condition "LungRotExposure" is switched off for the dogs
+    When I open the options of The Nose Knows on the "Conditions" page
+    And the game runs for 5 ticks
+    Then no conditions are shown
+    And I take a screenshot "options-conditions-none-ticked"
+    And I close all dialogs
+
+  @looks @window @master-save
   Scenario: Look - the Dogs options page
     When I open the options of The Nose Knows on the "Dogs" page
     And the game runs for 5 ticks
     Then I take a screenshot "options-dogs"
     And I close all dialogs
 
-  @looks @window @wip @master-save
+  @looks @window @master-save
   Scenario: Look - the Examination options page
     When I open the options of The Nose Knows on the "Examination" page
     And the game runs for 5 ticks
     Then I take a screenshot "options-examination"
+    And I close all dialogs
+
+  @looks @window @master-save
+  Scenario: Look - the Examination page with no time between examinations
+    When I open the options of The Nose Knows on the "Examination" page
+    And I set the cooldown in the options to 0 hours
+    And the game runs for 5 ticks
+    Then the examination cooldown setting is 0 hours
+    And I take a screenshot "options-examination-none"
     And I close all dialogs

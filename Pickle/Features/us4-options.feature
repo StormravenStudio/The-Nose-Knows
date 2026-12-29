@@ -1,8 +1,8 @@
 Feature: The Nose Knows - choosing what dogs react to
   Spec 001, User Story 4, SC-008, SC-009. @lists is the behaviour behind the options, built in
-  phase 3 and changed here through the settings. @window needs the options window, built last from
-  the mockup the customer approves: those scenarios are @wip until then. They test what the window
-  must do, never its layout or how its buttons look. See us1-dog-warns.feature for the test map.
+  phase 3 and changed here through the settings. @window goes through the options window, built
+  from the mockup the customer approved. Those scenarios test what the window must do, never its
+  layout or how its buttons look. See us1-dog-warns.feature for the test map.
 
   "Restart" is played by writing the options to disk and reading them back as at a game start; a
   real restart is a manual check.
@@ -96,13 +96,13 @@ Feature: The Nose Knows - choosing what dogs react to
   # The window (phase 9)
   # ---------------------------------------------------------------------------------------------
 
-  @us4 @window @wip @master-save
+  @us4 @window @master-save
   Scenario: US4-2 - the Conditions page offers every condition in the game with its mod
     When I open the options of The Nose Knows on the "Conditions" page
     Then the options offer every condition in the game, each with its mod
     And no errors were logged
 
-  @us4 @window @wip @master-save
+  @us4 @window @master-save
   Scenario Outline: US4-3 - searching "<typed>" shows only names containing it, capitals or not
     When I open the options of The Nose Knows on the "Conditions" page
     And I type "<typed>" into the options search
@@ -116,15 +116,17 @@ Feature: The Nose Knows - choosing what dogs react to
       | MALAR |
       | alari |
 
-  @us4 @window @wip @master-save
+  @us4 @window @master-save
   Scenario: US4-3 - clearing the search shows everything again
     When I open the options of The Nose Knows on the "Conditions" page
     And I type "no condition is called this" into the options search
     Then no conditions are shown
     When I type "" into the options search
     Then the options offer every condition in the game, each with its mod
+    And the shown conditions include "Malaria"
+    And the shown conditions include "GutWorms"
 
-  @us4 @window @wip @master-save
+  @us4 @window @master-save
   Scenario: US4-4 - picking a mod shows only its conditions, and the search applies within them
     When I open the options of The Nose Knows on the "Conditions" page
     And I pick the mod "Core" in the options filter
@@ -134,7 +136,7 @@ Feature: The Nose Knows - choosing what dogs react to
     Then every shown condition is from the mod "Core"
     And every shown condition has "flu" in its name
 
-  @us4 @window @wip @master-save
+  @us4 @window @master-save
   Scenario: US4-5 - adding and removing in the window applies at once
     Given "Ted" has the condition "Malaria"
     When I open the options of The Nose Knows on the "Conditions" page
@@ -147,7 +149,7 @@ Feature: The Nose Knows - choosing what dogs react to
     And I close all dialogs
     Then the conditions the dogs react to do not include "Malaria"
 
-  @us4 @window @wip @master-save
+  @us4 @window @master-save
   Scenario Outline: US4-9 - the window sets the cooldown, from none to 5 days (<asked> asked)
     When I open the options of The Nose Knows on the "Examination" page
     And I set the cooldown in the options to <asked> hours
@@ -162,6 +164,6 @@ Feature: The Nose Knows - choosing what dogs react to
       | 500   | 120  |
 
   # "No visible delay": at most 50 ms per keystroke, our limit, not a number of the spec.
-  @us4 @window @wip @sc-009 @perf @slow @master-save
+  @us4 @window @sc-009 @perf @slow @master-save
   Scenario: SC-009 - searching 5,000 conditions updates with no visible delay
     Then searching 5000 condition rows takes at most 50 milliseconds per keystroke
