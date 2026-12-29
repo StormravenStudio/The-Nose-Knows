@@ -20,4 +20,25 @@
   <TNK_OrderNoPath>no path</TNK_OrderNoPath>
   <TNK_OrderAlreadyExamined>already being examined</TNK_OrderAlreadyExamined>
 
+  <!-- The options -->
+  <TNK_OptionsTitle>The Nose Knows</TNK_OptionsTitle>
+  <TNK_TabConditions>Conditions</TNK_TabConditions>
+  <TNK_TabDogs>Dogs</TNK_TabDogs>
+  <TNK_TabExamination>Examination</TNK_TabExamination>
+  <TNK_ConditionsIntro>Dogs react to the conditions you tick.</TNK_ConditionsIntro>
+  <TNK_DogsIntro>Animals that count as dogs.</TNK_DogsIntro>
+  <TNK_ExaminationIntro>How long before the same patient can be examined again after a dog's alert.</TNK_ExaminationIntro>
+  <TNK_Search>Search</TNK_Search>
+  <TNK_ModFilter>Mod: {MOD}</TNK_ModFilter>
+  <TNK_AllMods>All mods</TNK_AllMods>
+  <TNK_UnknownMod>unknown mod</TNK_UnknownMod>
+  <TNK_OnlyTicked>Only show ticked</TNK_OnlyTicked>
+  <TNK_TickedCount>{COUNT} ticked</TNK_TickedCount>
+  <TNK_BackToStart>Back to the starting list</TNK_BackToStart>
+  <TNK_TimeBetween>Time between examinations: {TIME}</TNK_TimeBetween>
+  <TNK_CooldownNone>none</TNK_CooldownNone>
+  <TNK_CooldownMax>5 days</TNK_CooldownMax>
+  <TNK_OneHour>1 hour</TNK_OneHour>
+  <TNK_Hours>{COUNT} hours</TNK_Hours>
+
 </LanguageData>

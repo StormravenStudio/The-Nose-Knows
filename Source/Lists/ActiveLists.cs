@@ -27,6 +27,43 @@ namespace TheNoseKnows
         {
             TheNoseKnowsMod.Settings.SwitchDog(defName, wanted);
             Rebuild();
+            StopTeachingOthers();
+        }
+
+        /// <summary>Back to the starting list: every change the player made to it is dropped.</summary>
+        public static void ResetConditions()
+        {
+            TheNoseKnowsMod.Settings.conditionsOn.Clear();
+            TheNoseKnowsMod.Settings.conditionsOff.Clear();
+            Rebuild();
+        }
+
+        public static void ResetDogs()
+        {
+            TheNoseKnowsMod.Settings.dogsOn.Clear();
+            TheNoseKnowsMod.Settings.dogsOff.Clear();
+            Rebuild();
+            StopTeachingOthers();
+        }
+
+        /// <summary>
+        /// Unticks "teach Sniffing" on animals that no longer have the skill, as loading a game would. What they
+        /// have learned stays.
+        /// </summary>
+        private static void StopTeachingOthers()
+        {
+            if (Sniffing == null || Current.Game == null)
+            {
+                return;
+            }
+
+            foreach (Pawn pawn in PawnsFinder.AllMapsWorldAndTemporary_Alive)
+            {
+                if (pawn.training != null && !Dogs.Contains(pawn.def) && pawn.training.GetWanted(Sniffing))
+                {
+                    pawn.training.SetWantedRecursive(Sniffing, false);
+                }
+            }
         }
 
         /// <summary>Works the lists out from the settings. Names that don't exist now are skipped silently.</summary>

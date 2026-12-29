@@ -168,10 +168,10 @@
 
 **Independent test**: Find a base game disease by name, switch it on, restart: it is still on, and dogs alert to it. Add an animal to the dogs list: it alerts and can be trained; remove it and it does neither.
 
-- [ ] T035 [US4] Create `Source/Options/OptionRows.cs`: the rows of all conditions and all animals with name, mod and lower-case search text, made once, filtered only on change (research.md, R10)
-- [ ] T036 [US4] Create `Source/Options/NoseSettingsWindow.cs` with the Conditions and Examination pages as in the approved mockup, open it from `Source/TheNoseKnowsMod.cs`, and apply changes at once; the slider keeps to data-model.md `NoseSettings.cooldownHours`
-- [ ] T037 [US6] Add the Dogs page to `Source/Options/NoseSettingsWindow.cs`
-- [ ] T038 [US4] Add the window's steps for both stories, including the search time of SC-009 with 5,000 rows, to `Pickle/Steps/OptionsSteps.cs`. The QA Analyst takes `@wip` off the `@window` scenarios
+- [x] T035 [US4] Create `Source/Options/OptionRows.cs`: the rows of all conditions and all animals with name, mod and lower-case search text, made once, filtered only on change (research.md, R10)
+- [x] T036 [US4] Create `Source/Options/NoseSettingsWindow.cs` with the Conditions and Examination pages as in the approved mockup, open it from `Source/TheNoseKnowsMod.cs`, and apply changes at once; the slider keeps to data-model.md `NoseSettings.cooldownHours`
+- [x] T037 [US6] Add the Dogs page to `Source/Options/NoseSettingsWindow.cs`
+- [x] T038 [US4] Add the window's steps for both stories, including the search time of SC-009 with 5,000 rows, to `Pickle/Steps/OptionsSteps.cs`. The QA Analyst takes `@wip` off the `@window` scenarios
 
 **Checkpoint**: User Stories 4 and 6 pass.
 

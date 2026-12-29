@@ -8,7 +8,7 @@ using static TheNoseKnows.Steps.Harness;
 
 namespace TheNoseKnows.Steps
 {
-    /// <summary>The steps of User Stories 4 and 6: the behaviour behind the options. The window comes later.</summary>
+    /// <summary>The steps of User Stories 4 and 6: the behaviour behind the options. The window: WindowSteps.</summary>
     [PickleSteps]
     public class OptionsSteps
     {
