@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using RimWorks.Pickle;
 using RimWorld;
 using RimWorld.Planet;
+using UnityEngine;
 using Verse;
 using Verse.AI;
 using static TheNoseKnows.Steps.Harness;
@@ -350,7 +352,44 @@ namespace TheNoseKnows.Steps
                 ctx.Require(letter != null, $"there is no dog alert letter for {name}");
                 CameraJumper.TryJumpAndSelect(letter.lookTargets.TryGetPrimaryTarget());
             });
-            await ctx.WaitFrames(10);
+            await CameraAtRest(ctx);
+        }
+
+        /// <summary>
+        /// Waits until the camera has stopped moving, wherever that is. It may not have started yet in the
+        /// first frames after a jump, so standing still only counts after a second. Gives up after a few
+        /// seconds; the check that follows then says where the camera is.
+        /// </summary>
+        private static async Task CameraAtRest(PickleContext ctx)
+        {
+            const double LeastSeconds = 1;
+            const double StillSeconds = 0.25;
+            const double MostSeconds = 5;
+            const int LeastStillFrames = 5;
+
+            Stopwatch clock = Stopwatch.StartNew();
+            Vector3 rest = await OnMain(() => Find.Camera.transform.position);
+            double stillSince = 0;
+            int stillFrames = 0;
+            while (clock.Elapsed.TotalSeconds < MostSeconds)
+            {
+                await ctx.WaitFrames(1);
+                Vector3 now = await OnMain(() => Find.Camera.transform.position);
+                double seconds = clock.Elapsed.TotalSeconds;
+
+                // Compared with where it came to rest, not with the last frame, so that a slow glide counts.
+                if (Vector3.Distance(now, rest) > 0.001f)
+                {
+                    rest = now;
+                    stillSince = seconds;
+                    stillFrames = 0;
+                }
+                else if (++stillFrames >= LeastStillFrames && seconds >= LeastSeconds
+                    && seconds - stillSince >= StillSeconds)
+                {
+                    return;
+                }
+            }
         }
 
         [Then("the camera is on {string}")]

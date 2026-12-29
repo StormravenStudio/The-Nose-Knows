@@ -152,7 +152,7 @@
 
 - [x] T047 [US5] Give Sniffing 7 steps in `Source/Lists/ActiveLists.cs`, and make the chance, the hit and the cooldown in `Source/Rules/SniffRules.cs` depend on the level as in data-model.md, "Rules on plain values", with `Tests/Rules/RuleTests.cs`
 - [x] T048 [US5] Use the dog's present level in `Source/Sniffing/SniffTracker.cs` (research.md, R2), and bring the skill's description in line with contracts/player-facing.md
-- [ ] T049 [US5] Bring the steps in `Pickle/Steps/` in line with test-steps.md, "The 7 levels"
+- [x] T049 [US5] Bring the steps in `Pickle/Steps/` in line with test-steps.md, "The 7 levels"
 
 **Checkpoint**: The same runs as for T046 pass again.
 
