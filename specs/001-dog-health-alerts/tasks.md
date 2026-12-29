@@ -187,6 +187,8 @@
 
 After this: both reviews, the full test run, the look check and the playtest, as in the studio's workflow.
 
+**Look check 2026-12-29**: 20 states, all match the approved layout and icon, after adding the icon to the Training tab (PR 2). The first playtest build is uploaded.
+
 **Pre-merge result 2026-12-29** (after the review fixes): passed. Full run with DLCs 224 scenarios, 200 passed, 24 skipped (optional mods), rule tests included; `optional-mods` 24 of 24 and `loads-cleanly` 7 of 7 with all five other mods; `loads-cleanly` 7 of 7 with each starter mod alone; without DLCs `us1`, `us2`, `us5`, `us6` and `loads-cleanly`. One test was wrong without DLCs (the training skill just before Sniffing is then Tameness, which a tamed dog holds): the QA Analyst confirmed it and split the scenario in two; `us5-training` then 26 of 26 with and without DLCs. No code changes.
 
 ---
