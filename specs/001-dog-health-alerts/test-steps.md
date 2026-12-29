@@ -80,7 +80,7 @@ Pawns
 - `a wild {string} called {string} stands at \({int}, {int}\)`, `an outsider's {string} called {string} stands at \({int}, {int}\)`: the first value is the PawnKindDef
 - `{string} is taken prisoner by the colony`, `{string} joins the colony`, `{string} is released from the colony`: the last one stays on the map
 - `{string} dies`, `{string} grows up` (last life stage), `{string} falls asleep`, `{string} wakes up`
-- `{string} is downed`, `{string} gets back up`: without adding a listed condition
+- `{string} is knocked down`, `{string} gets back up`: downs the pawn and gets it up again, without adding a listed condition (anaesthetic). `{string} is downed` is Pickle's own check, not an action
 - `{string} is picked up by {string}`, `{string} is put down`
 - `{string} and {string} leave the map as a caravan`, `{string} and {string} come back from the caravan`
 

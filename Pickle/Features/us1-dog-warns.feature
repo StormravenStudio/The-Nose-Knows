@@ -359,7 +359,7 @@ Feature: The Nose Knows - a dog warns you
     Given the pawn "Ted" stands at (101, 101)
     And the pawn "Rex" stands at (102, 101)
     And "Ted" has the condition "GutWorms"
-    And "Rex" is downed
+    And "Rex" is knocked down
     When the dogs sniff once and every roll succeeds
     Then the number of dog alert letters is 0
     When "Rex" gets back up
