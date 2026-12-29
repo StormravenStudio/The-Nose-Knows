@@ -20,7 +20,7 @@
 - [x] T002 Create `Source/TheNoseKnowsMod.cs`, `Source/Startup.cs` and `Source/NoseDefOf.cs` (no patches, no options window yet)
 - [x] T003 [P] Create the Defs of data-model.md, "Defs", in `Defs/TrainableDefs/Sniffing.xml`, `Defs/JobDefs/ExamineAfterAlert.xml`, `Defs/ReservationLayerDefs/Examination.xml` and `Defs/LetterDefs/Letters.xml`, with a placeholder icon in `Textures/TheNoseKnows/Sniffing.png`
 - [x] T004 [P] Create `Languages/English/Keyed/TheNoseKnows.xml` with the texts of contracts/player-facing.md
-- [ ] T005 Create `Pickle/Steps/TheNoseKnows.Steps.csproj` with the main-thread helper, log capture and self-building master test save, following ColonistNamePlates (`Pickle/Steps/Harness.cs`, `LogCapture.cs`, `MasterMap.cs`, `MasterBuild.cs`, `MasterSave.cs`), with the content of test-steps.md, "Master save"; and the phase 1 steps listed there
+- [x] T005 Create `Pickle/Steps/TheNoseKnows.Steps.csproj` with the main-thread helper, log capture and self-building master test save, following ColonistNamePlates (`Pickle/Steps/Harness.cs`, `LogCapture.cs`, `MasterMap.cs`, `MasterBuild.cs`, `MasterSave.cs`), with the content of test-steps.md, "Master save"; and the phase 1 steps listed there
 
 **Checkpoint**: `loads-cleanly.feature` passes. Draft pull request opened.
 
