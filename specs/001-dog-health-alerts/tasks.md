@@ -142,9 +142,11 @@
 - [x] T043 [US1] In `Source/Sniffing/SniffTracker.cs`: one roll per dog and patient, one condition per hit, the dog's cooldown, and the last rolls in memory; the dice roll replaceable by tests while the game runs
 - [x] T044 [US1] Save the dogs' cooldowns: `Source/Sniffing/DogRecord.cs` with `DogRecord.pawnId` and `DogRecord.lastFoundTick` as in data-model.md, dropped once a day when over
 - [x] T045 [P] [US5] Bring the player's texts in line: the skill's description in `Languages/English/Keyed/TheNoseKnows.xml` as in contracts/player-facing.md, and the wording about time and distance in `About/About.xml` and `README.md`
-- [ ] T046 [US1] Bring the steps in `Pickle/Steps/` in line with test-steps.md, "Phase 8b", and measure SC-010 again
+- [x] T046 [US1] Bring the steps in `Pickle/Steps/` in line with test-steps.md, "Phase 8b", and measure SC-010 again
 
 **Checkpoint**: All rule tests, and us1, us2, us3, us5, us7, the `@lists` scenarios and loads-cleanly pass; optional-mods passes in its own setup.
+
+**Result 2026-12-29**: passed. All rule tests (99); with DLCs 149 passed, 15 `@window` skipped; optional-mods 30 of 30; without DLCs us1, us2, us5 and loads-cleanly, after one racy test was corrected (a real scan could run just after loading). SC-010: with 20 dogs and 100 sick patients the scans take 0.76% of the game's time when no roll is due (the usual case) and 1.59% if every roll were due in every scan.
 
 ---
 

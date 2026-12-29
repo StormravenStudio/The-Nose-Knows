@@ -638,14 +638,18 @@ Feature: The Nose Knows - a dog warns you
     And without resting the dogs, a scan runs where every roll succeeds
     Then the number of dog alert letters is 1
 
-  # research.md R2: the last rolls aren't saved, unlike the cooldowns.
+  # research.md R2: the last rolls aren't saved, unlike the cooldowns. A few real ticks run after
+  # loading, before the game is paused; Rex is out of reach while saved, so that a real scan in them
+  # can't use up the chance with its own dice.
   @us1 @edge @master-save
   Scenario: Edge - after loading, a dog may try the same patient again at once
     Given the pawn "Ted" stands at (101, 101)
     And the pawn "Rex" stands at (102, 101)
     And "Ted" has the condition "GutWorms"
     When without resting the dogs, a scan runs where every roll fails
+    And the pawn "Rex" stands at (120, 80)
     And I save and reload the game
+    And the pawn "Rex" stands at (102, 101)
     And without resting the dogs, a scan runs where every roll succeeds
     Then the number of dog alert letters is 1
     And the master test save "noses-base" was not changed
