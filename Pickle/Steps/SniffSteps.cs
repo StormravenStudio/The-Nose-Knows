@@ -181,9 +181,11 @@ namespace TheNoseKnows.Steps
             {
                 Pawn patient = Get(ctx, patientName);
                 string shown = patient.LabelShort;
-                string title = $"Dog alert: {shown}";
-                string text = $"{Get(ctx, dogName).LabelShort} is alerting to an unknown health condition on {shown}."
-                    + $"\n\nA doctor can examine {shown} to find out what it is.";
+                // As the game writes it: translating capitalizes what follows a colon, and a letter's text
+                // starts with a capital.
+                string title = $"Dog alert: {shown.CapitalizeFirst()}";
+                string text = ($"{Get(ctx, dogName).LabelShort} is alerting to an unknown health condition on {shown}."
+                    + $"\n\nA doctor can examine {shown} to find out what it is.").CapitalizeFirst();
                 List<Letter> letters = LettersFor(patient).ToList();
                 ctx.Assert(letters.Any(l => Label(l) == title && Text(l) == text),
                     $"no dog alert letter for {patientName} reads \"{title}\" / \"{text}\"; there are: "
@@ -528,7 +530,10 @@ namespace TheNoseKnows.Steps
             {
                 Pawn pawn = Get(ctx, name);
                 Pawn carrier = Get(ctx, carrierName);
-                ctx.Require(carrier.carryTracker.TryStartCarry(pawn) && !pawn.Spawned, $"{carrierName} did not pick up {name}");
+                // The overload with a count takes the thing off the map; the one without leaves it spawned.
+                int carried = carrier.carryTracker.TryStartCarry(pawn, 1, reserve: false);
+                ctx.Require(carried == 1 && !pawn.Spawned && carrier.carryTracker.CarriedThing == pawn,
+                    $"{carrierName} did not pick up {name}");
             });
         }
 
@@ -601,6 +606,8 @@ namespace TheNoseKnows.Steps
                 canGeneratePawnRelations: false,
                 fixedBiologicalAge: age,
                 fixedChronologicalAge: age,
+                // A baby is downed by nature; the generator refuses one otherwise.
+                allowDowned: stage == DevelopmentalStage.Baby,
                 developmentalStages: stage);
             Pawn pawn = Spawn(ctx, request, name, x, z);
             ctx.Require(pawn.IsColonist && pawn.DevelopmentalStage == stage, $"{name} is not a {stage} of the colony");
