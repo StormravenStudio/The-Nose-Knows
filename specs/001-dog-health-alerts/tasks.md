@@ -107,7 +107,7 @@
 - [x] T027 [US3] Create `Source/Examination/JobDriver_ExamineAfterAlert.cs`: walk over, let the patient wait, 2,500 ticks with a progress bar, result only in the last step; stops without result or cooldown when interrupted, or when the patient has no unidentified alert left (research.md, R8). P6: the job ends the patient's `Wait_MaintainPosture` itself when it finishes or is interrupted, as the wait can overrun its expiry by hundreds of ticks
 - [x] T028 [US3] Create `Source/Examination/FloatMenuOptionProvider_ExamineAfterAlert.cs` with every state in contracts/player-facing.md, "The order"
 - [x] T029 [US3] Needed (P1: `SetVisible()` doesn't show them): `Source/Examination/XenomorphEmbryos.cs`, calling `AvP.HediffComp_XenoEmbryo.Reveal()` by name, only when that mod is active, with one log line if it is missing; name the member in `docs/connected-mods.md`. Spores still incubating (severity 0.01) stay invisible and are only named
-- [ ] T030 [US3] Write this story's steps in `Pickle/Steps/ExaminationSteps.cs`
+- [x] T030 [US3] Write this story's steps in `Pickle/Steps/ExaminationSteps.cs`
 
 **Checkpoint**: User Story 3's scenarios and the edge cases about examinations pass, and so do the `@lists` scenarios of `us4-options` and `us6-other-dogs`, with their steps in `Pickle/Steps/OptionsSteps.cs`.
 

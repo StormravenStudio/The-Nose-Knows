@@ -23,6 +23,9 @@ namespace TheNoseKnows.Steps
         private static NoseSettings ownSettings;
         private static AutomaticPauseMode? ownPauseMode;
 
+        /// <summary>True while a scenario runs on its own settings, not the player's.</summary>
+        internal static bool OptionsSwapped => ownSettings != null;
+
         [AfterScenario]
         public Task PutBackAfterwards(PickleContext ctx)
         {
