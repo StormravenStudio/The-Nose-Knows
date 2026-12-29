@@ -8,6 +8,12 @@ namespace TheNoseKnows
     {
         static Startup()
         {
+            // Queued, so that it runs after the other mods' startup code and the skill is the last one.
+            LongEventHandler.ExecuteWhenFinished(() =>
+            {
+                ActiveLists.CreateSniffing();
+                ActiveLists.Rebuild();
+            });
         }
     }
 }

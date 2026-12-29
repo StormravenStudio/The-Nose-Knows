@@ -1,0 +1,427 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TheNoseKnows;
+using Verse;
+
+namespace RuleTests
+{
+    /// <summary>One test per row of cases.md, with the row's ID.</summary>
+    internal static class Cases
+    {
+        private static readonly string[] None = new string[0];
+
+        // Notice chance
+
+        [Case("R1")]
+        static void UntrainedChance() => Check.Near(0.0125, SniffRules.NoticeChance(false), 1e-6, "untrained chance");
+
+        [Case("R2")]
+        static void TrainedChance() => Check.Near(0.05, SniffRules.NoticeChance(true), 1e-6, "trained chance");
+
+        [Case("R3")]
+        static void TrainedAtMostAThirdOfTheTime()
+        {
+            float untrained = SniffRules.NoticeChance(false);
+            float trained = SniffRules.NoticeChance(true);
+            Check.True(trained >= 3 * untrained, $"trained {trained} is under three times untrained {untrained}");
+            Check.True(untrained > 0 && untrained <= 1, $"untrained chance {untrained}");
+            Check.True(trained > 0 && trained <= 1, $"trained chance {trained}");
+        }
+
+        [Case("R4")]
+        static void TrainedDogThreeTimesAsFastOverManyTrials()
+        {
+            double untrained = AverageScans(false, 20000);
+            double trained = AverageScans(true, 20000);
+            Check.True(trained <= untrained / 3, $"trained {trained} scans, untrained {untrained} scans");
+        }
+
+        static double AverageScans(bool trained, int trials)
+        {
+            float chance = SniffRules.NoticeChance(trained);
+            long scans = 0;
+            for (int i = 0; i < trials; i++)
+            {
+                do
+                {
+                    scans++;
+                }
+                while (Rand.Value >= chance);
+            }
+
+            return (double)scans / trials;
+        }
+
+        [Case("R5")]
+        static void UntrainedUsuallyWarnsInEightHours()
+        {
+            double chance = HitWithinEightHours(false);
+            Check.True(chance >= 0.55 && chance <= 0.70, $"chance {chance}");
+        }
+
+        [Case("R6")]
+        static void TrainedNearlyAlwaysWarnsInEightHours()
+        {
+            double chance = HitWithinEightHours(true);
+            Check.True(chance > 0.95, $"chance {chance}");
+        }
+
+        static double HitWithinEightHours(bool trained)
+        {
+            int scans = 8 * ExamRules.TicksPerHour / SniffRules.ScanIntervalTicks;
+            return 1 - Math.Pow(1 - SniffRules.NoticeChance(trained), scans);
+        }
+
+        // Reach
+
+        static void Reach(bool expected, int squared, bool sameRoom, bool outdoors) =>
+            Check.Equal(expected, SniffRules.InReach(squared, sameRoom, outdoors),
+                $"InReach({squared}, {sameRoom}, {outdoors})");
+
+        [Case("R7")]
+        static void WellInside() => Reach(true, 1, true, false);
+
+        [Case("R8")]
+        static void JustInside() => Reach(true, 24, true, false);
+
+        [Case("R9")]
+        static void ExactlyFiveTiles() => Reach(true, 25, true, false);
+
+        [Case("R10")]
+        static void JustOutside() => Reach(false, 26, true, false);
+
+        [Case("R11")]
+        static void OutsideOutdoors() => Reach(false, 26, false, true);
+
+        [Case("R12")]
+        static void CloseOutdoors() => Reach(true, 4, false, true);
+
+        [Case("R13")]
+        static void CloseBehindAWall() => Reach(false, 4, false, false);
+
+        [Case("R14")]
+        static void CloseOnTheOpenMap() => Reach(true, 4, true, true);
+
+        // Who may sniff
+
+        static void Sniffs(bool expected, bool onList = true, bool grown = true, bool ofColony = true,
+            bool spawned = true, bool awake = true, bool downed = false) =>
+            Check.Equal(expected, SniffRules.CanSniff(onList, grown, ofColony, spawned, awake, downed), "CanSniff");
+
+        [Case("R15")]
+        static void DogThatMaySniff() => Sniffs(true);
+
+        [Case("R16")]
+        static void NotOnTheList() => Sniffs(false, onList: false);
+
+        [Case("R17")]
+        static void Puppy() => Sniffs(false, grown: false);
+
+        [Case("R18")]
+        static void NotOfTheColony() => Sniffs(false, ofColony: false);
+
+        [Case("R19")]
+        static void NotOnTheMap() => Sniffs(false, spawned: false);
+
+        [Case("R20")]
+        static void Asleep() => Sniffs(false, awake: false);
+
+        [Case("R21")]
+        static void Downed() => Sniffs(false, downed: true);
+
+        // Who is a patient
+
+        static void Patient(bool expected, bool dead = false, bool mechanoid = false, bool mutant = false,
+            bool colonist = false, bool slave = false, bool prisoner = false, bool colonyAnimal = false) =>
+            Check.Equal(expected,
+                PatientRules.IsPatient(dead, mechanoid, mutant, colonist, slave, prisoner, colonyAnimal),
+                $"IsPatient(dead {dead}, mechanoid {mechanoid}, mutant {mutant}, colonist {colonist}, " +
+                $"slave {slave}, prisoner {prisoner}, colony animal {colonyAnimal})");
+
+        [Case("R22")]
+        static void Colonist() => Patient(true, colonist: true);
+
+        [Case("R23")]
+        static void Slave() => Patient(true, slave: true);
+
+        [Case("R24")]
+        static void Prisoner() => Patient(true, prisoner: true);
+
+        [Case("R25")]
+        static void ColonyAnimal() => Patient(true, colonyAnimal: true);
+
+        [Case("R26")]
+        static void Stranger() => Patient(false);
+
+        static void NeverAPatient(bool dead = false, bool mechanoid = false, bool mutant = false)
+        {
+            Patient(false, dead, mechanoid, mutant, colonist: true);
+            Patient(false, dead, mechanoid, mutant, slave: true);
+            Patient(false, dead, mechanoid, mutant, prisoner: true);
+            Patient(false, dead, mechanoid, mutant, colonyAnimal: true);
+        }
+
+        [Case("R27")]
+        static void Dead() => NeverAPatient(dead: true);
+
+        [Case("R28")]
+        static void Mechanoid() => NeverAPatient(mechanoid: true);
+
+        [Case("R29")]
+        static void Ghoul() => NeverAPatient(mutant: true);
+
+        // Examination chance and length
+
+        static double Step() => (ExamRules.Chance(20) - ExamRules.Chance(0)) / 20.0;
+
+        static void ChanceIs(double expected, int level) =>
+            Check.Near(expected, ExamRules.Chance(level), 0.0001, $"Chance({level})");
+
+        [Case("R30")]
+        static void ChanceAtZero() => ChanceIs(0.20, 0);
+
+        [Case("R31")]
+        static void ChanceAtTwenty() => ChanceIs(0.95, 20);
+
+        [Case("R32")]
+        static void ChanceRisesEvenly()
+        {
+            for (int n = 0; n < 20; n++)
+            {
+                double rise = ExamRules.Chance(n + 1) - ExamRules.Chance(n);
+                Check.True(rise > 0, $"no rise from {n}");
+                Check.Near(Step(), rise, 0.0001, $"rise from {n}");
+            }
+        }
+
+        [Case("R33")]
+        static void LowSkill() => ChanceIs(ExamRules.Chance(0) + 3 * Step(), 3);
+
+        [Case("R34")]
+        static void HighSkill() => ChanceIs(ExamRules.Chance(0) + 15 * Step(), 15);
+
+        [Case("R35")]
+        static void FifteenAtLeastTwiceThree() =>
+            Check.True(ExamRules.Chance(15) >= 2 * ExamRules.Chance(3),
+                $"Chance(15) {ExamRules.Chance(15)}, Chance(3) {ExamRules.Chance(3)}");
+
+        [Case("R36")]
+        static void BelowTheLowestSkill() => ChanceIs(ExamRules.Chance(0), -1);
+
+        [Case("R37")]
+        static void AboveTheHighestSkill()
+        {
+            ChanceIs(ExamRules.Chance(20), 21);
+            ChanceIs(ExamRules.Chance(20), 100);
+        }
+
+        [Case("R38")]
+        static void ExaminationLength() => Check.Equal(2500, ExamRules.LengthTicks, "length");
+
+        // Cooldown
+
+        static void Left(int expected, int last, int now, int hours) =>
+            Check.Equal(expected, ExamRules.TicksLeft(last, now, hours), $"TicksLeft({last}, {now}, {hours})");
+
+        [Case("R39")]
+        static void NeverExamined() => Left(0, -1, 100000, 12);
+
+        [Case("R40")]
+        static void NeverExaminedInANewGame() => Left(0, -1, 0, 120);
+
+        [Case("R41")]
+        static void ExaminedAtTheFirstTick() => Left(30000, 0, 0, 12);
+
+        [Case("R42")]
+        static void JustExamined() => Left(30000, 100000, 100000, 12);
+
+        [Case("R43")]
+        static void CooldownRunning() => Left(15000, 100000, 115000, 12);
+
+        [Case("R44")]
+        static void OneTickBeforeTheEnd() => Left(1, 100000, 129999, 12);
+
+        [Case("R45")]
+        static void ExactlyOver() => Left(0, 100000, 130000, 12);
+
+        [Case("R46")]
+        static void LongOver() => Left(0, 100000, 900000, 12);
+
+        [Case("R47")]
+        static void NoCooldown() => Left(0, 100000, 100000, 0);
+
+        [Case("R48")]
+        static void LongestCooldown() => Left(300000, 100000, 100000, 120);
+
+        [Case("R49")]
+        static void Lengthened() => Left(45000, 100000, 115000, 24);
+
+        [Case("R50")]
+        static void Shortened() => Left(0, 100000, 115000, 4);
+
+        // Settings
+
+        [Case("R51")]
+        static void DefaultCooldown() => Check.Equal(12, new NoseSettings().cooldownHours, "cooldown");
+
+        [Case("R52")]
+        static void NoChangesAtTheStart()
+        {
+            var settings = new NoseSettings();
+            Check.Equal(0, settings.conditionsOn.Count, "conditionsOn");
+            Check.Equal(0, settings.conditionsOff.Count, "conditionsOff");
+            Check.Equal(0, settings.dogsOn.Count, "dogsOn");
+            Check.Equal(0, settings.dogsOff.Count, "dogsOff");
+        }
+
+        static void Repaired(int stored, int expected)
+        {
+            var settings = new NoseSettings { cooldownHours = stored };
+            settings.Repair();
+            Check.Equal(expected, settings.cooldownHours, $"stored {stored}");
+        }
+
+        [Case("R53")]
+        static void CooldownBelowTheRange() => Repaired(-1, 0);
+
+        [Case("R54")]
+        static void CooldownAboveTheRange()
+        {
+            Repaired(121, 120);
+            Repaired(100000, 120);
+        }
+
+        [Case("R55")]
+        static void CooldownAtTheEdges()
+        {
+            foreach (int hours in new[] { 0, 1, 119, 120 })
+            {
+                Repaired(hours, hours);
+            }
+        }
+
+        // Starting lists
+
+        private static readonly string[] NineConditions =
+        {
+            "AvP_XenomorphImpregnation", "AvP_NeomorphImpregnation", "AvP_ParasiteFever", "USH_Necroa",
+            "Necronoid_Infection", "Necronoid_InfectionOne", "CCDevelopment_LasPlagas_Infection_Subordinate",
+            "CCDevelopment_LasPlagas_Infection_Superior", "CCDevelopment_LasPlagas_Infection_Dominant",
+        };
+
+        /// <summary>The same names, each once, in any order.</summary>
+        static void Names(IEnumerable<string> actual, string what, params string[] expected) =>
+            Check.Equal(string.Join(", ", expected.OrderBy(n => n, StringComparer.Ordinal)),
+                string.Join(", ", actual.OrderBy(n => n, StringComparer.Ordinal)), what);
+
+        [Case("R56")]
+        static void StartingConditions() => Names(StarterLists.Conditions, "conditions", NineConditions);
+
+        [Case("R57")]
+        static void StartingDogs() =>
+            Names(StarterLists.Animals, "animals", "Husky", "LabradorRetriever", "YorkshireTerrier");
+
+        // Lists
+
+        static string[] L(params string[] names) => names;
+
+        [Case("R58")]
+        static void Unchanged() => Names(ListRules.Effective(L("A", "B"), None, None), "in use", "A", "B");
+
+        [Case("R59")]
+        static void Empty() => Names(ListRules.Effective(None, None, None), "in use");
+
+        [Case("R60")]
+        static void Added() => Names(ListRules.Effective(L("A", "B"), L("C"), None), "in use", "A", "B", "C");
+
+        [Case("R61")]
+        static void Removed() => Names(ListRules.Effective(L("A", "B"), None, L("A")), "in use", "B");
+
+        [Case("R62")]
+        static void UpdateAddsAStartingName() =>
+            Names(ListRules.Effective(L("A", "B", "D"), L("C"), L("A")), "in use", "B", "C", "D");
+
+        [Case("R63")]
+        static void AddedAndStarting() => Names(ListRules.Effective(L("A", "C"), L("C"), None), "in use", "A", "C");
+
+        static void Switched(string[] starting, string[] on, string[] off, string name, bool wanted,
+            string[] expectedOn, string[] expectedOff)
+        {
+            var result = ListRules.Switch(starting, on, off, name, wanted);
+            Names(result.On, "on", expectedOn);
+            Names(result.Off, "off", expectedOff);
+        }
+
+        [Case("R64")]
+        static void RemoveStarting() => Switched(L("A"), None, None, "A", false, None, L("A"));
+
+        [Case("R65")]
+        static void SwitchBackOn() => Switched(L("A"), None, L("A"), "A", true, None, None);
+
+        [Case("R66")]
+        static void Add() => Switched(L("A"), None, None, "B", true, L("B"), None);
+
+        [Case("R67")]
+        static void RemoveAdded() => Switched(L("A"), L("B"), None, "B", false, None, None);
+
+        [Case("R68")]
+        static void AlreadySo()
+        {
+            Switched(L("A"), L("B"), None, "A", true, L("B"), None);
+            Switched(L("A"), L("B"), None, "B", true, L("B"), None);
+        }
+
+        [Case("R69")]
+        static void RemoveTwice() => Switched(L("A"), None, L("A"), "A", false, None, L("A"));
+
+        [Case("R70")]
+        static void AddedThenStarting()
+        {
+            var result = ListRules.Switch(L("B"), L("B"), None, "B", false);
+            Check.True(!ListRules.Effective(L("B"), result.On, result.Off).Contains("B"), "B is still in use");
+            Check.True(!result.On.Intersect(result.Off).Any(), "a name is in both on and off");
+        }
+
+        [Case("R71")]
+        static void MissingNamesKept()
+        {
+            var result = ListRules.Switch(L("A"), L("GoneOn"), L("GoneOff"), "B", true);
+            Check.True(result.On.Contains("GoneOn"), "GoneOn lost");
+            Check.True(result.Off.Contains("GoneOff"), "GoneOff lost");
+        }
+
+        [Case("R72")]
+        static void NeverBothOnAndOff()
+        {
+            string[] starting = L("A", "B");
+            string[] names = L("A", "B", "C", "D");
+            var on = new List<string>();
+            var off = new List<string>();
+            for (int i = 0; i < 1000; i++)
+            {
+                string name = names[Rand.Range(0, names.Length)];
+                bool wanted = Rand.Value < 0.5f;
+                (on, off) = ListRules.Switch(starting, on, off, name, wanted);
+                string what = $"call {i} ({name}, {wanted})";
+                Check.True(!on.Intersect(off).Any(), $"{what}: a name is in both");
+                Check.Equal(on.Count, on.Distinct().Count(), $"{what}: names in on");
+                Check.Equal(off.Count, off.Distinct().Count(), $"{what}: names in off");
+                Check.Equal(wanted, ListRules.Effective(starting, on, off).Contains(name), $"{what}: in use");
+            }
+        }
+
+        [Case("R73")]
+        static void StartingListsUntouched()
+        {
+            string[] conditions = StarterLists.Conditions.ToArray();
+            string[] animals = StarterLists.Animals.ToArray();
+            string first = animals[0];
+            var result = ListRules.Switch(StarterLists.Animals, None, None, first, false);
+            Check.True(!ListRules.Effective(StarterLists.Animals, result.On, result.Off).Contains(first),
+                $"{first} is still in use");
+            Names(StarterLists.Conditions, "conditions", conditions);
+            Names(StarterLists.Animals, "animals", animals);
+        }
+    }
+}

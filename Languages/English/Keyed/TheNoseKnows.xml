@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
 
+  <!-- The skill. Keyed, not DefInjected, because the Def is made in code. -->
+  <TNK_SniffingLabel>sniffing</TNK_SniffingLabel>
+  <TNK_SniffingDescription>The animal notices health conditions on people and animals close to it much sooner. Dogs can do this without training, only slower.</TNK_SniffingDescription>
+
   <!-- Dog alert letter. It never names the condition. -->
   <TNK_DogAlertLabel>Dog alert: {PATIENT}</TNK_DogAlertLabel>
   <TNK_DogAlertText>{DOG} is alerting to an unknown health condition on {PATIENT}.\n\nA doctor can examine {PATIENT} to find out what it is.</TNK_DogAlertText>

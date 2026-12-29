@@ -44,11 +44,11 @@
 
 **Goal**: What every story needs. No window yet: tests change the options through the settings.
 
-- [ ] T011 [P] Create `Source/Rules/SniffRules.cs`, `Source/Rules/PatientRules.cs`, `Source/Rules/ExamRules.cs` and `Source/Rules/ListRules.cs` with the methods of data-model.md, "Rules on plain values". They hold all distances, times and odds
-- [ ] T012 [P] Create `Source/Lists/StarterLists.cs` with the starting lists of data-model.md
-- [ ] T013 Create `Source/Lists/NoseSettings.cs`, saving only the player's changes. Its cooldown follows data-model.md `NoseSettings.cooldownHours`; its lists follow `NoseSettings.conditionsOn`, `NoseSettings.conditionsOff`, `NoseSettings.dogsOn` and `NoseSettings.dogsOff` in data-model.md
-- [ ] T014 Create `Source/Lists/ActiveLists.cs`: the listed conditions and dogs as sets of Defs, worked out in `Source/Startup.cs` and after every change, skipping unknown names without a log line, and keeping `race.specialTrainables` in step with the dogs list (after P3, P4). P4: also move `TNK_Sniffing` out of `Defs/TrainableDefs/Sniffing.xml` and create the Def in code at the end of startup, last, then call `TrainableUtility.Reset()`; `NoseDefOf` can no longer fill its field by itself, and the label and description still have to be translatable (research.md, R6)
-- [ ] T015 Write `Tests/Rules/RuleTests.cs`: one test for each row of `Tests/Rules/cases.md`
+- [x] T011 [P] Create `Source/Rules/SniffRules.cs`, `Source/Rules/PatientRules.cs`, `Source/Rules/ExamRules.cs` and `Source/Rules/ListRules.cs` with the methods of data-model.md, "Rules on plain values". They hold all distances, times and odds
+- [x] T012 [P] Create `Source/Lists/StarterLists.cs` with the starting lists of data-model.md
+- [x] T013 Create `Source/Lists/NoseSettings.cs`, saving only the player's changes. Its cooldown follows data-model.md `NoseSettings.cooldownHours`; its lists follow `NoseSettings.conditionsOn`, `NoseSettings.conditionsOff`, `NoseSettings.dogsOn` and `NoseSettings.dogsOff` in data-model.md
+- [x] T014 Create `Source/Lists/ActiveLists.cs`: the listed conditions and dogs as sets of Defs, worked out in `Source/Startup.cs` and after every change, skipping unknown names without a log line, and keeping `race.specialTrainables` in step with the dogs list (after P3, P4). P4: also move `TNK_Sniffing` out of `Defs/TrainableDefs/Sniffing.xml` and create the Def in code at the end of startup, last, then call `TrainableUtility.Reset()`; `NoseDefOf` can no longer fill its field by itself, and the label and description still have to be translatable (research.md, R6)
+- [x] T015 Write `Tests/Rules/RuleTests.cs`: one test for each row of `Tests/Rules/cases.md`
 
 **Checkpoint**: All rule tests pass.
 

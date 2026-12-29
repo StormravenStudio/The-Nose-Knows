@@ -6,7 +6,9 @@ namespace TheNoseKnows
     [DefOf]
     public static class NoseDefOf
     {
-        public static TrainableDef TNK_Sniffing;
+        /// <summary>Not filled by the game: the skill is made in code at the end of startup.</summary>
+        public static TrainableDef TNK_Sniffing => ActiveLists.Sniffing;
+
         public static JobDef TNK_ExamineAfterAlert;
         public static ReservationLayerDef TNK_Examination;
         public static LetterDef TNK_DogAlert;
