@@ -42,7 +42,11 @@ namespace TheNoseKnows
             // a save is read; both calls do no harm when repeated.
             ActiveLists.CreateSniffing();
             ActiveLists.Rebuild();
+            Recipe_ExamineAfterAlert.GiveToRaces();
         }
+
+        /// <summary>Whether anything is remembered about any patient.</summary>
+        internal bool HasRecords => records.Count > 0;
 
         internal static SniffTracker Instance => Verse.Current.Game.GetComponent<SniffTracker>();
 

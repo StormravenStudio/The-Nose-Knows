@@ -59,7 +59,22 @@ namespace TheNoseKnows
                     TheNoseKnowsMod.Settings.cooldownHours);
         }
 
-        /// <summary>The end of an examination: one roll for all open alerts, the cooldown, and the news.
+        /// <summary>Whether a doctor has taken on our examination of the patient.</summary>
+        public static bool BeingExamined(Pawn patient)
+        {
+            var reservations = patient.MapHeld?.reservationManager.ReservationsReadOnly;
+            for (int i = 0; reservations != null && i < reservations.Count; i++)
+            {
+                if (reservations[i].Layer == NoseDefOf.TNK_Examination && reservations[i].Target.Thing == patient)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>The end of an examination:one roll for all open alerts, the cooldown, and the news.
         /// Does nothing when there is no open alert.</summary>
         /// <param name="roll">0 to 1; below the doctor's chance is a success.</param>
         public static void Finish(Pawn doctor, Pawn patient, float roll)

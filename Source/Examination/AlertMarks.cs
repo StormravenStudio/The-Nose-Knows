@@ -5,16 +5,26 @@ namespace TheNoseKnows
 {
     /// <summary>
     /// Keeps what a pawn shows of its alerts in line with them: exactly one note on a patient with an
-    /// unidentified alert, none on anybody else (data-model.md). The alerts stay the one source of truth.
+    /// unidentified alert, none on anybody else, and the operation the player added only as long as that
+    /// holds (data-model.md). The alerts stay the one source of truth.
     /// </summary>
     internal static class AlertMarks
     {
         public static void Update(Pawn pawn) => Set(pawn, Examination.CanBeExamined(pawn));
 
         /// <summary>The same, for a caller that already knows the answer.</summary>
-        /// <param name="wanted">Whether the pawn is to carry the note.</param>
+        /// <param name="wanted">Whether the pawn has an unidentified alert.</param>
         public static void Set(Pawn pawn, bool wanted)
         {
+            if (!wanted)
+            {
+                Bill_ExamineAfterAlert bill;
+                while ((bill = Bill_ExamineAfterAlert.On(pawn)) != null)
+                {
+                    bill.billStack.Delete(bill);
+                }
+            }
+
             List<Hediff> hediffs = pawn.health?.hediffSet?.hediffs;
             if (hediffs == null)
             {

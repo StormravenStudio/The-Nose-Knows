@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- After tending, feeding, operating on and rescuing people, before tending animals. -->
+  <WorkGiverDef>
+    <defName>TNK_ExamineFromList</defName>
+    <label>examine after a dog's alert</label>
+    <giverClass>TheNoseKnows.WorkGiver_ExamineFromList</giverClass>
+    <workType>Doctor</workType>
+    <priorityInType>55</priorityInType>
+    <verb>examine</verb>
+    <gerund>examining</gerund>
+    <directOrderable>false</directOrderable>
+    <canBeDoneByMechs>false</canBeDoneByMechs>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+</Defs>

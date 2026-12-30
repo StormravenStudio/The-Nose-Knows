@@ -222,10 +222,10 @@ From the first playtest, into the same test version as C1. Tests first (QA Analy
 
 **12c. The operation (C2)**
 
-- [ ] T056 [US9] Create the RecipeDef and its worker `Source/Examination/Recipe_ExamineAfterAlert.cs`, and give it to every flesh race at startup (research.md, R12)
-- [ ] T057 [US9] Create `Source/Examination/Bill_ExamineAfterAlert.cs` and `Source/Patches/Patch_CreateSurgeryBill_ExamineAfterAlert.cs`, and let `AlertMarks` remove the entry when nothing is left to identify
-- [ ] T058 [US9] Create the WorkGiverDef and `Source/Examination/WorkGiver_ExamineFromList.cs`, and make the job stop when its entry is removed or suspended, or a cooldown has started
-- [ ] T059 Add the steps the QA Analyst asks for to `Pickle/Steps/`, and what players will notice of C2 to C4 to `## Unreleased` in `CHANGELOG.md` and to `README.md`
+- [x] T056 [US9] Create the RecipeDef and its worker `Source/Examination/Recipe_ExamineAfterAlert.cs`, and give it to every flesh race at startup (research.md, R12)
+- [x] T057 [US9] Create `Source/Examination/Bill_ExamineAfterAlert.cs` and `Source/Patches/Patch_CreateSurgeryBill_ExamineAfterAlert.cs`, and let `AlertMarks` remove the entry when nothing is left to identify
+- [x] T058 [US9] Create the WorkGiverDef and `Source/Examination/WorkGiver_ExamineFromList.cs`, and make the job stop when its entry is removed or suspended, or a cooldown has started
+- [x] T059 Add the steps the QA Analyst asks for to `Pickle/Steps/`, and what players will notice of C2 to C4 to `## Unreleased` in `CHANGELOG.md` and to `README.md`
 
 **Checkpoint**: Rule tests; `us3-examination`, `us4-options`, the feature files of User Stories 9 and 10, and `loads-cleanly`. Then `optional-mods` in its own setup, with the two checks of R12 and R13 for Realistic Diseases & Exposure.
 

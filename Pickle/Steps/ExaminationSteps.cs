@@ -476,7 +476,7 @@ namespace TheNoseKnows.Steps
         private static IEnumerable<Message> Messaged() => Find.Archive.ArchivablesListForReading.OfType<Message>();
 
         /// <summary>The success letters and failure messages about a patient.</summary>
-        private static List<string> Results(Pawn patient)
+        internal static List<string> Results(Pawn patient)
         {
             string failed = $" examined {patient.LabelShort} but couldn't identify the condition.";
             string selfFailed = FailureText(patient, patient).CapitalizeFirst();

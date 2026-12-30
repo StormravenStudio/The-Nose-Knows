@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using HarmonyLib;
 using RimWorks.Pickle;
 using RimWorld;
+using UnityEngine;
 using Verse;
 using static TheNoseKnows.Steps.Harness;
 using static TheNoseKnows.Steps.TestPawns;
@@ -120,6 +123,81 @@ namespace TheNoseKnows.Steps
                 string now = State(pawn);
                 ctx.Assert(now == before, $"{name} was \"{before}\" and is \"{now}\"");
             });
+        }
+
+        // The note's hover text held open for a screenshot, beside its row on the health tab. The game only
+        // shows one under the real mouse.
+        private const string HoldHarmonyId = "thenoseknows.pickle-steps.note-hover";
+
+        private static Hediff held;
+
+        private static Pawn heldPawn;
+
+        private static Rect? rowRect;
+
+        [When("I hold the hover text of the dog alert note of {string} open")]
+        public async Task HoldHover(PickleContext ctx, string name)
+        {
+            await OnMain(() =>
+            {
+                heldPawn = Get(ctx, name);
+                held = Note(ctx, name);
+                rowRect = null;
+
+                MethodInfo row = AccessTools.Method(typeof(HealthCardUtility), "DrawHediffRow");
+                MethodInfo tips = AccessTools.Method(typeof(TooltipHandler), nameof(TooltipHandler.DoTooltipGUI));
+                ctx.Require(row != null && tips != null, "the game's health row or tooltip drawing was not found");
+                var harmony = new Harmony(HoldHarmonyId);
+                harmony.Patch(row, prefix: new HarmonyMethod(typeof(NoteSteps), nameof(NoteRowStart)),
+                    postfix: new HarmonyMethod(typeof(NoteSteps), nameof(NoteRowEnd)));
+                harmony.Patch(tips, postfix: new HarmonyMethod(typeof(NoteSteps), nameof(DrawHeldTip)));
+            });
+            await ctx.WaitFrames(5);
+            await OnMain(() => ctx.Require(rowRect != null,
+                $"the note was not drawn; is the health tab of {name} open?"));
+        }
+
+        [AfterScenario]
+        public Task LetGoOfHover(PickleContext ctx)
+        {
+            return OnMain(() =>
+            {
+                if (held != null)
+                {
+                    new Harmony(HoldHarmonyId).UnpatchAll(HoldHarmonyId);
+                    held = null;
+                    heldPawn = null;
+                    rowRect = null;
+                }
+            });
+        }
+
+        // The fourth argument is how far down the list has got.
+        private static void NoteRowStart(float __3, out float __state) => __state = __3;
+
+        private static void NoteRowEnd(Rect __0, IEnumerable<Hediff> __2, float __3, float __state)
+        {
+            if (held != null && __2.Contains(held))
+            {
+                Vector2 at = UI.GUIToScreenPoint(new Vector2(__0.x, __state));
+                rowRect = new Rect(at.x, at.y, __0.width, __3 - __state);
+            }
+        }
+
+        private static void DrawHeldTip()
+        {
+            if (held == null || rowRect == null)
+            {
+                return;
+            }
+
+            Text.Font = GameFont.Small;
+            var tip = new ActiveTip(new TipSignal(held.GetTooltip(heldPawn, false)));
+            Rect size = tip.TipRect;
+            Rect row = rowRect.Value;
+            tip.DrawTooltip(new Vector2(
+                Mathf.Clamp(row.x + row.width * 0.5f, 0f, UI.screenWidth - size.width),
+                Mathf.Max(0f, row.y - size.height - 8f)));
         }
 
         private static string State(Pawn pawn)

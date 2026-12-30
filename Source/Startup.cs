@@ -14,6 +14,7 @@ namespace TheNoseKnows
             Try(harmony, Patch_CanAssignToTrain_Sniffing.Apply);
             Try(harmony, Patch_TrainingPostLoad_KeepSniffing.Apply);
             Try(harmony, Patch_Pawn_GetGizmos_SniffingButton.Apply);
+            Try(harmony, Patch_CreateSurgeryBill_ExamineAfterAlert.Apply);
             XenomorphEmbryos.Find();
             SniffingLevel.Prepare();
             TrainingTables.Prepare();
@@ -23,6 +24,7 @@ namespace TheNoseKnows
             {
                 ActiveLists.CreateSniffing();
                 ActiveLists.Rebuild();
+                Recipe_ExamineAfterAlert.GiveToRaces();
             });
         }
 

@@ -34,6 +34,12 @@
   <TNK_OrderNoPath>no path</TNK_OrderNoPath>
   <TNK_OrderAlreadyExamined>already being examined</TNK_OrderAlreadyExamined>
 
+  <!-- The operation -->
+  <TNK_OperationListed>already on the list</TNK_OperationListed>
+  <TNK_OperationCooldown>Can be examined again in {TIME}</TNK_OperationCooldown>
+  <TNK_OperationBeingExamined>Being examined</TNK_OperationBeingExamined>
+  <TNK_OperationWaiting>Waiting for a doctor</TNK_OperationWaiting>
+
   <!-- The options -->
   <TNK_OptionsTitle>The Nose Knows</TNK_OptionsTitle>
   <TNK_TabConditions>Conditions</TNK_TabConditions>

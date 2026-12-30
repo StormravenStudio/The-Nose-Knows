@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- The examination as an operation. Human is listed here; the other races of flesh and blood are added
+       in code once all Defs have loaded. -->
+  <RecipeDef>
+    <defName>TNK_ExamineAfterAlertOperation</defName>
+    <label>examine after a dog's alert</label>
+    <description>A doctor examines the patient to find out what a dog was alerting to. It takes an hour, needs no bed or medicine, and can be tried again after the time set in the mod options. It stays on the list until the condition is identified.</description>
+    <jobString>examining after a dog's alert.</jobString>
+    <workerClass>TheNoseKnows.Recipe_ExamineAfterAlert</workerClass>
+    <workAmount>2500</workAmount>
+    <targetsBodyPart>false</targetsBodyPart>
+    <anesthetize>false</anesthetize>
+    <recipeUsers>
+      <li>Human</li>
+    </recipeUsers>
+  </RecipeDef>
+
+</Defs>

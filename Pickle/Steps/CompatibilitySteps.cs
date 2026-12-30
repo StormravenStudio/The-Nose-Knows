@@ -432,6 +432,14 @@ namespace TheNoseKnows.Steps
                 note.Remove();
             }
 
+            // The entries on Operations tabs.
+            foreach (XElement entry in save.Descendants("li")
+                .Where(e => (string)e.Attribute("Class") == typeof(Bill_ExamineAfterAlert).FullName)
+                .ToList())
+            {
+                entry.Remove();
+            }
+
             // An animal's training is saved by position in the list of skills; ours is the last one.
             int skills = DefDatabase<TrainableDef>.DefCount;
             ctx.Require(ActiveLists.Sniffing != null && ActiveLists.Sniffing.index == skills - 1,

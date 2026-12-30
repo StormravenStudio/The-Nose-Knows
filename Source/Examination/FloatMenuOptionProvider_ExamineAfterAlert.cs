@@ -5,8 +5,8 @@ using Verse.AI;
 namespace TheNoseKnows
 {
     /// <summary>
-    /// The order in a patient's right-click menu. The game finds this class itself. No work giver goes with it,
-    /// so doctors never start an examination on their own.
+    /// The order in a patient's right-click menu. The game finds this class itself. Doctors start an
+    /// examination on their own only from a patient's list of operations (WorkGiver_ExamineFromList).
     /// </summary>
     public class FloatMenuOptionProvider_ExamineAfterAlert : FloatMenuOptionProvider
     {
