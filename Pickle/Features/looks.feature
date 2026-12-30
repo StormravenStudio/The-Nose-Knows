@@ -223,7 +223,11 @@ Feature: The Nose Knows - look states
 
   @looks @master-save
   Scenario: Look - the entry waiting for a doctor
-    Given "Ted" has the condition "GutWorms"
+    # Nobody may take it while the page draws: all who could, Ted himself too (Nora can't).
+    Given "Ada" has doctor work switched off in the Work tab
+    And "Bram" has doctor work switched off in the Work tab
+    And "Ted" has doctor work switched off in the Work tab
+    And "Ted" has the condition "GutWorms"
     When the dogs sniff once and every roll succeeds
     And the examination is added on the Operations tab of "Ted"
     And I open the Operations page of the health tab of "Ted"
