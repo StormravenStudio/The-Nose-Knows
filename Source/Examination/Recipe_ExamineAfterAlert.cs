@@ -10,6 +10,9 @@ namespace TheNoseKnows
     /// </summary>
     public class Recipe_ExamineAfterAlert : RecipeWorker
     {
+        /// <summary>This runs for every game loaded; the warning is wanted once.</summary>
+        private static bool warnedMissingField;
+
         /// <summary>Stays true while it is on the list: the game hides the whole Operations tab when a pawn
         /// has no recipe available.</summary>
         public override bool AvailableOnNow(Thing thing, BodyPartRecord part = null) =>
@@ -42,8 +45,9 @@ namespace TheNoseKnows
 
             // A race's list of operations is made on first use; where that has happened, it is added to.
             var made = AccessTools.Field(typeof(ThingDef), "allRecipesCached");
-            if (made == null)
+            if (made == null && !warnedMissingField)
             {
+                warnedMissingField = true;
                 Log.Warning("[The Nose Knows] ThingDef.allRecipesCached was not found. Some animals may not be "
                     + "offered the examination as an operation.");
             }

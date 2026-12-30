@@ -15,6 +15,20 @@ namespace TheNoseKnows
         public static bool CanBeExamined(Pawn patient) =>
             SniffTracker.IsPatient(patient) && HasUnidentified(patient);
 
+        /// <summary>Whether the patient is drafted, fleeing or fighting a fire: no time to stand still for a
+        /// doctor who was not ordered there by the player.</summary>
+        public static bool Occupied(Pawn patient)
+        {
+            if (patient.Drafted || patient.MentalStateDef == MentalStateDefOf.PanicFlee)
+            {
+                return true;
+            }
+
+            JobDef job = patient.CurJobDef;
+            return job != null && (job == JobDefOf.Flee || job == JobDefOf.FleeAndCower
+                || job == JobDefOf.BeatFire || job == JobDefOf.ExtinguishSelf);
+        }
+
         /// <summary>Whether <see cref="Unidentified"/> would hold anything. Makes no list, as a running
         /// examination asks every tick.</summary>
         private static bool HasUnidentified(Pawn patient)
@@ -74,7 +88,7 @@ namespace TheNoseKnows
             return false;
         }
 
-        /// <summary>The end of an examination:one roll for all open alerts, the cooldown, and the news.
+        /// <summary>The end of an examination: one roll for all open alerts, the cooldown, and the news.
         /// Does nothing when there is no open alert.</summary>
         /// <param name="roll">0 to 1; below the doctor's chance is a success.</param>
         public static void Finish(Pawn doctor, Pawn patient, float roll)

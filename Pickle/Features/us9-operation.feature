@@ -431,6 +431,44 @@ Feature: The Nose Knows - the examination as an operation
     And the game runs for 3000 ticks and no doctor goes to examine "Ted"
 
   @us9 @edge @master-save @slow @timeout:600
+  Scenario: Edge - no doctor goes to a drafted patient, one comes once they are undrafted
+    Given "Ted" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And the examination is added on the Operations tab of "Ted"
+    And "Ted" has been drafted
+    And the game runs for 2000 ticks and no doctor goes to examine "Ted"
+    Then the Operations tab of "Ted" lists the examination
+    When "Ted" has been undrafted
+    And the game runs until "Ada" starts examining "Ted", for at most 3000 ticks
+    Then no errors were logged
+
+  @us9 @edge @master-save @slow @timeout:600
+  Scenario: Edge - drafting the patient mid-examination from the list stops it, no result or cooldown
+    Given "Ted" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And the examination is added on the Operations tab of "Ted"
+    And the game runs until "Ada" starts examining "Ted", for at most 3000 ticks
+    And the game runs for 1000 ticks
+    And "Ted" has been drafted
+    And the game runs for 3000 ticks and no doctor goes to examine "Ted"
+    Then there is no examination result for "Ted"
+    And "Ted" has no examination cooldown
+    And the Operations tab of "Ted" lists the examination
+
+  @us9 @edge @master-save @slow @timeout:600
+  Scenario: Edge - the order still works on a drafted patient who has the entry
+    Given "Ted" has the condition "GutWorms"
+    And the examinations doctors carry out roll 0.0
+    When the dogs sniff once and every roll succeeds
+    And the examination is added on the Operations tab of "Ted"
+    And "Ted" has been drafted
+    Then "Ada" can order the examination of "Ted"
+    When "Ada" is ordered to examine "Ted"
+    And the game runs until "Ted" has 1 examination results, for at most 3000 ticks
+    Then there is a success letter for "Ted" by "Ada" naming "GutWorms"
+    And the Operations tab of "Ted" does not list the examination
+
+  @us9 @edge @master-save @slow @timeout:600
   Scenario: Edge - no doctor goes to a patient outside their allowed area, the order still works
     Given "Ada" is only allowed in the area from (90, 90) to (93, 93)
     And "Ted" has the condition "GutWorms"

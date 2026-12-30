@@ -173,6 +173,7 @@ namespace TheNoseKnows
             if (tick % GenDate.TicksPerDay == 0)
             {
                 CheckAllPatients();
+                ClearOrphanMarks();
                 DropPastTimes(tick);
             }
 
@@ -436,6 +437,24 @@ namespace TheNoseKnows
                 else if (PatientRules.MissingTooLong(record.missingSinceTick, now))
                 {
                     records.Remove(record.pawnId);
+                }
+            }
+        }
+
+        /// <summary>A pawn whose record was dropped as missing too long may come back with the note and the
+        /// entry still on it. Looked for once a day, so that the scans pay nothing for it.</summary>
+        private void ClearOrphanMarks()
+        {
+            List<Map> maps = Find.Maps;
+            for (int i = 0; i < maps.Count; i++)
+            {
+                IReadOnlyList<Pawn> spawned = maps[i].mapPawns.AllPawnsSpawned;
+                for (int j = 0; j < spawned.Count; j++)
+                {
+                    if (!records.ContainsKey(spawned[j].thingIDNumber))
+                    {
+                        AlertMarks.Set(spawned[j], false);
+                    }
                 }
             }
         }

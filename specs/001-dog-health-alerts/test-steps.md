@@ -239,6 +239,7 @@ Operations tab. "Added" runs the option the game itself offers; "removed", "susp
 Doctors at work
 
 - `{string} is ready to work as a doctor` (doctor work priority 1, other work off, schedule allows work, needs full, not drafted)
+- `{string} has been undrafted` (sets the pawn's draft off and requires it; `{string} has been drafted` is listed above)
 - `the examinations doctors carry out roll {float}` (needs a replaceable roll in the job driver, which uses `Rand.Value` directly now; restored after the scenario)
 - `the game runs until {string} has {int} examination results, for at most {int} ticks` (success letters plus failure messages about the patient)
 - `the game runs for {int} ticks and no doctor goes to examine {string}` (checked every tick)

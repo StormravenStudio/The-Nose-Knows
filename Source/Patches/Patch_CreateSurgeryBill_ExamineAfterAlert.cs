@@ -36,14 +36,12 @@ namespace TheNoseKnows
             }
 
             Bill_ExamineAfterAlert bill = Bill_ExamineAfterAlert.On(medPawn);
-            if (bill == null)
+            // A menu can be older than the news: nothing is added once there is nothing left to find out, and
+            // no bill is returned. The game uses the result only for other recipes.
+            if (bill == null && Examination.CanBeExamined(medPawn))
             {
                 bill = new Bill_ExamineAfterAlert(recipe);
-                // A menu can be older than the news: nothing is added once there is nothing left to find out.
-                if (Examination.CanBeExamined(medPawn))
-                {
-                    medPawn.BillStack.AddBill(bill);
-                }
+                medPawn.BillStack.AddBill(bill);
             }
 
             __result = bill;

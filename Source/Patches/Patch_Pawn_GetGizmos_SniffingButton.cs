@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using Verse;
+
 namespace TheNoseKnows
 {
     /// <summary>Adds the Sniffing button to the button bar of the colony's dogs.</summary>

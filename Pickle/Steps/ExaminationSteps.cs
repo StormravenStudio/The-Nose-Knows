@@ -94,6 +94,18 @@ namespace TheNoseKnows.Steps
             });
         }
 
+        [Given("{string} has been undrafted")]
+        public Task Undrafted(PickleContext ctx, string name)
+        {
+            return OnMain(() =>
+            {
+                Pawn pawn = Get(ctx, name);
+                ctx.Require(pawn.drafter != null, $"{name} cannot be drafted");
+                pawn.drafter.Drafted = false;
+                ctx.Require(!pawn.Drafted, $"{name} stayed drafted");
+            });
+        }
+
         [Given("{string} has doctor work switched off in the Work tab")]
         public Task DoctorWorkOff(PickleContext ctx, string name)
         {

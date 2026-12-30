@@ -115,6 +115,8 @@ C2 to C4 were asked for by the customer and approved by the owner on the same da
 - Q: C4 with C2, when does a doctor do their own operation? → A: Only when no other colonist or slave on the map could: assigned to doctor work, able to use their hands, not downed, not in a mental state, and with a way there (a patient outside their allowed area, or forbidden to them, is no way there). One who is asleep, busy or drafted counts as able, so the better chance is waited for (ours).
 - Q: What is the button in the options called? → A: "Return to Default" instead of "Back to the starting list". It still works at once, without asking.
 - Q: Are the numbers and texts right? → A: Yes. The wording is clear and the wait for an alert feels right, so chances and times stay.
+- Q: C2, what if the patient is drafted, fleeing or fighting a fire? (ours, from the review) → A: No doctor goes to them by themselves, and one already on the way because of the list stops, with no result and no cooldown. The entry stays. The right-click order still works on a drafted patient, as the player's own choice.
+- Q: C2, does the entry survive recruiting or enslaving the patient? (ours, from the review) → A: No. The game clears every operation when a pawn's faction or guest status changes. The alert and the health tab line stay, and the player can add the examination again.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -344,7 +346,8 @@ The player opens a colonist's health tab and sees "Dog Medical Alerted": a dog h
 - **An order while the operation is on the list:** both can be used. Whoever comes second is told the patient is already being examined, or finds the cooldown running.
 - **A doctor on the way when the cooldown starts** (another doctor finished first): they stop, with no result.
 - **A new alert after everything was identified:** the operation left the list then, so the player adds it again.
-- **A patient outside the doctor's allowed area, attacking, or hostile:** no doctor goes there by themselves; the player can still order it as before.
+- **A patient outside the doctor's allowed area, attacking, hostile, drafted, fleeing or fighting a fire:** no doctor goes there by themselves; the player can still order it as before.
+- **A patient recruited or enslaved while listed:** the game clears their operations; the player adds it again.
 - **A condition turns into a different one:** the new one is treated as a new condition, with its own letter if it is on the list. An unidentified alert on the old one ends with it.
 - **A quest lodger leaves the colony:** they stop being a patient.
 - **Mechanoids and ghouls:** never patients, even when the player controls them.

@@ -62,6 +62,8 @@ namespace TheNoseKnows
             this.FailOn(() => Examination.CooldownTicksLeft(Patient) > 0);
             this.FailOn(() => fromList
                 && (job.bill == null || job.bill.DeletedOrDereferenced || job.bill.suspended));
+            // Only for the list: the player may order the examination of a drafted patient.
+            this.FailOn(() => fromList && Examination.Occupied(Patient));
             AddFinishAction(condition => EndPatientWait());
 
             yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);

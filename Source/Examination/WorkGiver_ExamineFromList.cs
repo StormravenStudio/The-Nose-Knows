@@ -50,6 +50,7 @@ namespace TheNoseKnows
             if (!ExamRules.GoesFromList(bill.suspended, cooldown, self, false)
                 || patient.HostileTo(pawn)
                 || patient.InAggroMentalState
+                || Examination.Occupied(patient)
                 || patient.IsForbidden(pawn)
                 || !pawn.CanReserve(patient, 1, -1, NoseDefOf.TNK_Examination)
                 || !pawn.CanReach(patient, PathEndMode.Touch, Danger.Some))
