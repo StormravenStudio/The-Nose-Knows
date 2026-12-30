@@ -30,6 +30,25 @@ namespace TheNoseKnows
 
         protected override string StatusString => Status;
 
+        /// <summary>
+        /// The cooldown line is wider than the list on the health tab and wraps, so it gets two lines.
+        /// The other states fit on the game's own one.
+        /// </summary>
+        protected override float StatusLineMinHeight =>
+            Examination.CooldownTicksLeft(GiverPawn) > 0
+                ? Text.LineHeightOf(Text.TinyFontSupported ? GameFont.Tiny : GameFont.Small) * 2f
+                : 0f;
+
+        /// <summary>
+        /// The game centres the info button in the whole row, which in a taller row puts it over the status
+        /// line. It is placed as in a row without one.
+        /// </summary>
+        protected override void DoConfigInterface(Rect rect, Color baseColor)
+        {
+            rect.height = 53f;
+            base.DoConfigInterface(rect, baseColor);
+        }
+
         /// <summary>The small line below the entry.</summary>
         internal string Status
         {
