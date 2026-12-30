@@ -3,7 +3,7 @@
   <packageId>stormravenstudio.thenoseknows</packageId>
   <name>The Nose Knows</name>
   <author>Stormraven Studios</author>
-  <modVersion>0.1.0</modVersion>
+  <modVersion>1.0.0</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
