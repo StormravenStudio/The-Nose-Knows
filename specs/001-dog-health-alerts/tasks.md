@@ -250,3 +250,8 @@ Then, for C1 to C4 together: both reviews, the full test run, the look check, me
 ## Strategy
 
 Phases 1 to 5 give the smallest useful mod: dogs that warn, once. Each later phase adds one thing and leaves the mod working.
+
+## Review of C1 to C4 (2026-12-29)
+
+Code and security review done; findings fixed in a4c6810 and re-reviewed: approve. us9-operation 38/38, loads-cleanly 12/12, rule tests 127/127.
+Follow-ups: no scenario for a fleeing or firefighting patient or for the orphan clean-up.
