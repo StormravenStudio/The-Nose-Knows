@@ -74,7 +74,8 @@ namespace TheNoseKnows
             Conditions = new HashSet<HediffDef>(ListRules
                 .Effective(StarterLists.Conditions, settings.conditionsOn, settings.conditionsOff)
                 .Select(DefDatabase<HediffDef>.GetNamedSilentFail)
-                .Where(d => d != null));
+                // Never our own note, whatever the settings say.
+                .Where(d => d != null && d != NoseDefOf.TNK_DogMedicalAlerted));
 
             Dogs = new HashSet<ThingDef>(ListRules
                 .Effective(StarterLists.Animals, settings.dogsOn, settings.dogsOff)

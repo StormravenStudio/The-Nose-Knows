@@ -261,6 +261,7 @@ namespace TheNoseKnows
                     conditions.RemoveAt(0);
                     dogRecords[dog.thingIDNumber] = new DogRecord { pawnId = dog.thingIDNumber, lastFoundTick = now };
                     AlertLetter.Send(dog, patient);
+                    AlertMarks.Update(patient);
                     break;
                 }
             }
@@ -302,11 +303,14 @@ namespace TheNoseKnows
             }
 
             int now = Find.TickManager.TicksGame;
-            foreach (Pawn pawn in map.mapPawns.AllPawns)
+            // By position: the game fills this list anew on every request, and a note coming or going
+            // may set off such a request.
+            List<Pawn> pawns = map.mapPawns.AllPawns;
+            for (int i = 0; i < pawns.Count; i++)
             {
-                if (records.TryGetValue(pawn.thingIDNumber, out PatientRecord record))
+                if (records.TryGetValue(pawns[i].thingIDNumber, out PatientRecord record))
                 {
-                    Update(record, pawn, now);
+                    Update(record, pawns[i], now);
                 }
             }
         }
@@ -355,8 +359,8 @@ namespace TheNoseKnows
             }
         }
 
-        /// <summary>Ends the alerts whose condition is gone and drops a record with nothing left to
-        /// remember.</summary>
+        /// <summary>Ends the alerts whose condition is gone, brings the pawn's note in line with the rest and
+        /// drops a record with nothing left to remember.</summary>
         private void Update(PatientRecord record, Pawn pawn, int now)
         {
             for (int i = record.alerts.Count - 1; i >= 0; i--)
@@ -367,6 +371,8 @@ namespace TheNoseKnows
                 }
             }
 
+            // Before the record goes, so that nothing is left behind.
+            AlertMarks.Update(pawn);
             if (!PatientRules.KeepRecord(record.alerts.Count, record.lastExaminedTick, now))
             {
                 records.Remove(record.pawnId);

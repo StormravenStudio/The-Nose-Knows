@@ -101,6 +101,8 @@ namespace TheNoseKnows
                 found.Add(instances[0].def.label);
             }
 
+            AlertMarks.Update(patient);
+
             Find.LetterStack.ReceiveLetter(
                 "TNK_IdentifiedLabel".Translate(patientName),
                 (self ? "TNK_IdentifiedSelfText" : "TNK_IdentifiedText").Translate(doctorName, patientName,

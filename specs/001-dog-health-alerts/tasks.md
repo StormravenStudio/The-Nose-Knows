@@ -216,9 +216,9 @@ From the first playtest, into the same test version as C1. Tests first (QA Analy
 
 **12b. The note on the health tab (C3)**
 
-- [ ] T053 [US10] Create the HediffDef `TNK_DogMedicalAlerted` in `Defs/HediffDefs/` and `Source/Examination/Hediff_DogMedicalAlerted.cs` (research.md, R13)
-- [ ] T054 [US10] Create `Source/Examination/AlertMarks.cs` and call it from `Source/Sniffing/SniffTracker.cs` (after an alert, and in `Update` before a record is dropped) and from `Examination.Finish`, as in the table in data-model.md
-- [ ] T055 [US10] Leave the note out of `Source/Options/OptionRows.cs` and `ActiveLists.Conditions`
+- [x] T053 [US10] Create the HediffDef `TNK_DogMedicalAlerted` in `Defs/HediffDefs/` and `Source/Examination/Hediff_DogMedicalAlerted.cs` (research.md, R13)
+- [x] T054 [US10] Create `Source/Examination/AlertMarks.cs` and call it from `Source/Sniffing/SniffTracker.cs` (after an alert, and in `Update` before a record is dropped) and from `Examination.Finish`, as in the table in data-model.md
+- [x] T055 [US10] Leave the note out of `Source/Options/OptionRows.cs` and `ActiveLists.Conditions`
 
 **12c. The operation (C2)**
 

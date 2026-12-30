@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- The note on the health tab: a dog has alerted and nobody has found out why yet. It does nothing
+       else. The name must not change after release. -->
+  <HediffDef>
+    <defName>TNK_DogMedicalAlerted</defName>
+    <label>Dog Medical Alerted</label>
+    <description>A dog has alerted to this patient. A doctor needs to examine them to find out why.</description>
+    <hediffClass>TheNoseKnows.Hediff_DogMedicalAlerted</hediffClass>
+    <isBad>false</isBad>
+    <makesAlert>false</makesAlert>
+    <makesSickThought>false</makesSickThought>
+    <everCurableByItem>false</everCurableByItem>
+    <scenarioCanAdd>false</scenarioCanAdd>
+    <tendable>false</tendable>
+    <duplicationAllowed>false</duplicationAllowed>
+    <forceRemoveOnResurrection>true</forceRemoveOnResurrection>
+  </HediffDef>
+
+</Defs>

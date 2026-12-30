@@ -423,6 +423,15 @@ namespace TheNoseKnows.Steps
                 component.Remove();
             }
 
+            // The notes on health tabs.
+            foreach (XElement note in save.Descendants("def")
+                .Where(e => e.Value == NoseDefOf.TNK_DogMedicalAlerted.defName)
+                .Select(e => e.Parent)
+                .ToList())
+            {
+                note.Remove();
+            }
+
             // An animal's training is saved by position in the list of skills; ours is the last one.
             int skills = DefDatabase<TrainableDef>.DefCount;
             ctx.Require(ActiveLists.Sniffing != null && ActiveLists.Sniffing.index == skills - 1,
