@@ -97,7 +97,6 @@ Pawns
 
 ### Phase 6 (US5)
 - `{string} can be trained in Sniffing`, `{string} cannot be trained in Sniffing`: offered and shown on the Training tab, or not
-- `the Sniffing icon is drawn on the Training tab`: the icon was drawn in the last few frames, not skipped
 - `{string} has been taught Sniffing completely`, `{string} knows Sniffing completely`, `{string} has learned {int} steps of Sniffing`: see "The 7 levels"
 - `the dogs sniff once with a roll only Sniffing level {int} or higher can win`, `the dogs sniff once and every roll is the worst there is`: see "The 7 levels"
 - `the handler {string} is set to teach {string} Sniffing`: Sniffing wanted, tameness full, kibble at hand

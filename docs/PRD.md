@@ -18,7 +18,7 @@ Your colony's dogs can smell when something is wrong. When a dog comes close to 
 ## 3. Non-Goals (v1)
 
 - Dogs don't treat, cure or slow down anything.
-- No new conditions and no new animals.
+- No new conditions and no new animals. ("Dog Medical Alerted" on the health tab is a note, not a condition.)
 - No changes to the conditions themselves, or to the mods they come from.
 - Dogs don't check visitors, raiders or wild animals.
 
@@ -52,6 +52,7 @@ Your colony's dogs can smell when something is wrong. When a dog comes close to 
 ### 5.4 Training
 - Sniffing is a new skill on the dog's Training tab, taught by an animal handler like the other skills. It has 7 levels, and every level counts: an untrained dog has a 30% chance and needs 16 hours after a find, a fully trained one has a 100% chance and needs 2 hours.
 - A dog without the training can still find things, only not as well.
+- Select a grown dog of your colony to see its Sniffing button. It shows whether the dog is ready or how long its cooldown still lasts, and pointing at it shows its chance and cooldown at its level. Clicking it does nothing.
 
 ### 5.5 The alert
 - A letter says which dog is alerting, and to whom, for example: "Rex is alerting to an unknown health condition on Ted."
@@ -62,6 +63,9 @@ Your colony's dogs can smell when something is wrong. When a dog comes close to 
 
 ### 5.6 The doctor's examination
 - After an alert, you can send a doctor to examine the patient. It works for people and for animals.
+- Until a doctor has found out what it is, the patient's health tab says "Dog Medical Alerted". It's only a note, with no effect, and it never hints at the condition.
+- You can also add the examination on the patient's Operations tab. A doctor then does it by themselves as soon as the cooldown is over, and tries again after a failure, until the condition is identified or you take it off the list. The patient doesn't have to go to bed for it.
+- A doctor can examine themselves, with 70% of their usual chance, so it works for a colony of one. From the Operations tab they do that only when nobody else can.
 - It takes a little time. The doctor's chance of finding the answer goes up with their Medical skill.
 - Once examined, a patient can be examined again, but only after a cooldown: half a day, unless you change it in the options. It's the same whichever doctor does it.
 - When it works, you're told what the condition is, and it shows on the patient's health tab from then on.
@@ -119,7 +123,7 @@ Everything else starts switched off, including the base game's own diseases. You
 - Puppies don't sniff until they're grown.
 - A dog can alert on another dog, but not on itself.
 - Examining only becomes possible after a dog has alerted, so it isn't a free check-up for everyone.
-- You order the examination yourself. Doctors don't start one on their own.
+- You order the examination yourself. Doctors don't start one on their own, unless you've put it on the patient's Operations tab.
 - The cooldown is per patient, so a second doctor can't try straight away either.
 - The mod goes on the Workshop for everyone.
 
@@ -129,3 +133,4 @@ Everything else starts switched off, including the base game's own diseases. You
 - 2026-12-28: The customer agreed with our listed assumptions and added one requirement: our examination must not get in the way of examinations from other mods (sections 5.6 and 7).
 - 2026-12-28: Approved, with that requirement included.
 - 2026-12-29: In the scenario review the customer changed how dogs notice (section 5.3): a chance when someone comes within 20 tiles, then a cooldown for that dog, instead of time spent close by. The customer also gave Sniffing 7 training levels (section 5.4). Everything else was approved as it was.
+- 2026-12-29: From the first playtest, at the customer's request: a button on the dog that shows its cooldown (section 5.4), the examination on the Operations tab, a note on the health tab, and doctors examining themselves (section 5.6).

@@ -204,12 +204,42 @@ The dog's button (FR-032 to FR-034), from the playtest.
 
 ---
 
+## Phase 12: Change requests C2 to C4 and the button's name
+
+From the first playtest, into the same test version as C1. Tests first (QA Analyst): the scenarios of User Story 3 (14 to 16, and 12 as changed), User Stories 9 and 10, the rule cases, and the look states. "Edge - a doctor can't examine themselves" in `us3-examination.feature` tests the rule C4 replaces.
+
+**12a. Self-examination and the name (C4)**
+
+- [ ] T050 [US3] Add the doctor-is-the-patient factor to `ExamRules.Chance` and the rule `ExamRules.GoesFromList` in `Source/Rules/ExamRules.cs` as in data-model.md, with `Tests/Rules/RuleTests.cs`
+- [ ] T051 [US3] Offer the order on oneself in `Source/Examination/FloatMenuOptionProvider_ExamineAfterAlert.cs` (`CanSelfTarget`), let `JobDriver_ExamineAfterAlert` work with the doctor as patient (no forced wait), and use the self texts of contracts/player-facing.md for the order, activity, letter and message (research.md, R14)
+- [ ] T052 [P] [US4] Rename the options button to "Return to Default" in `Languages/English/Keyed/TheNoseKnows.xml`
+
+**12b. The note on the health tab (C3)**
+
+- [ ] T053 [US10] Create the HediffDef `TNK_DogMedicalAlerted` in `Defs/HediffDefs/` and `Source/Examination/Hediff_DogMedicalAlerted.cs` (research.md, R13)
+- [ ] T054 [US10] Create `Source/Examination/AlertMarks.cs` and call it from `Source/Sniffing/SniffTracker.cs` (after an alert, and in `Update` before a record is dropped) and from `Examination.Finish`, as in the table in data-model.md
+- [ ] T055 [US10] Leave the note out of `Source/Options/OptionRows.cs` and `ActiveLists.Conditions`
+
+**12c. The operation (C2)**
+
+- [ ] T056 [US9] Create the RecipeDef and its worker `Source/Examination/Recipe_ExamineAfterAlert.cs`, and give it to every flesh race at startup (research.md, R12)
+- [ ] T057 [US9] Create `Source/Examination/Bill_ExamineAfterAlert.cs` and `Source/Patches/Patch_CreateSurgeryBill_ExamineAfterAlert.cs`, and let `AlertMarks` remove the entry when nothing is left to identify
+- [ ] T058 [US9] Create the WorkGiverDef and `Source/Examination/WorkGiver_ExamineFromList.cs`, and make the job stop when its entry is removed or suspended, or a cooldown has started
+- [ ] T059 Add the steps the QA Analyst asks for to `Pickle/Steps/`, and what players will notice of C2 to C4 to `## Unreleased` in `CHANGELOG.md` and to `README.md`
+
+**Checkpoint**: Rule tests; `us3-examination`, `us4-options`, the feature files of User Stories 9 and 10, and `loads-cleanly`. Then `optional-mods` in its own setup, with the two checks of R12 and R13 for Realistic Diseases & Exposure.
+
+Then, for C1 to C4 together: both reviews, the full test run, the look check, merge, and the new test version.
+
+---
+
 ## Dependencies
 
 - Phases 1 → 2 → 3 → 4 → 5 in this order.
 - Phase 6 (US5) needs phase 4. Phase 7 (US3) needs phase 5. The two don't need each other.
 - Phase 8 (US7) needs phases 6 and 7.
 - Phase 9 (US4, US6) needs phase 3 and the mockup verdict. When the verdict comes earlier, it can move up to any point after phase 5.
+- Phase 12: 12a before 12c (the work giver uses the rule and the self-examination), 12b before 12c (`AlertMarks`).
 - The behaviour behind US4 and US6 (lists, saving, the skill on added animals) is built in phase 3; phase 9 adds the window.
 
 ## Parallel work

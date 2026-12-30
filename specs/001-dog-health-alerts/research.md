@@ -88,12 +88,12 @@ A doorway is a room of its own, so a pawn standing in one isn't noticed for that
 - Offered when the patient has an unidentified alert and the selected pawn isn't barred from doctor work. During the cooldown, or without a way there, the line is greyed out with the reason and the time left.
 - The doctor walks over, a patient who is up is asked to wait (`PawnUtility.ForceWait`), and 2,500 ticks with a progress bar follow. The result and the cooldown come only in the last step, so an interruption leaves nothing behind.
 - **Probe P6:** `ForceWait` holds a walking colonist, prisoner and cow; the walk is queued and resumes. But the wait can run hundreds of ticks past its 600-tick expiry (the prisoner was still waiting after 900 ticks and free by 1,500; in one run a colonist hadn't moved after 540). So the examination job ends the patient's `Wait_MaintainPosture` itself, both when it finishes and when it is interrupted, and doesn't count on the expiry.
-- No work giver, so doctors never start it on their own.
+- No work giver for the order, so doctors never start it on their own. Since C2 there is one for patients who have it on their Operations tab (R12).
 - Success is a letter naming the conditions; failure is a message.
 
 **Not in the way of other mods**: The patient is reserved in a `ReservationLayerDef` of our own. Two of our doctors can't examine the same patient at once, and another mod's examination, which reserves in the normal layer, is never refused because of ours.
 
-**Alternatives**: An operation on the Health tab (needs a bed, uses the same list as the other mods' examinations, and is offered for everybody).
+**Alternatives**: An operation on the Health tab instead of the order (needs a bed, uses the same list as the other mods' examinations, and is offered for everybody). Added beside the order later, without those drawbacks: R12.
 
 ## R9. Options and starting lists
 
@@ -110,6 +110,41 @@ A doorway is a room of its own, so a pawn standing in one isn't noticed for that
 **Decision**: Rules as static methods on plain values, checked in `Tests/Rules/`. Everything else in Pickle on a master test save that the test code builds itself, as in our other 1.7 mods, so nobody has to make a save by hand. Two internal entry points take the dice roll as a parameter (one scan of a map; finishing an examination), so tests don't have to wait for luck. Pickle's steps must do all game access on the main thread.
 
 Tests with the optional mods run in a separate setup with only those mods. Those mods' names never become a requirement of the normal run.
+
+## R12. The examination as an operation (C2)
+
+Read in the game's own code. This replaces the "Alternatives" of R8, which turned an operation down because it needs a bed and is offered for everybody: both can be avoided.
+
+**How the game treats an operation**: The Operations tab offers each recipe of the patient's race whose worker says it is available, and `HealthCardUtility.CreateSurgeryBill` makes a plain `Bill_Medical`. Everything that follows asks the bill one question, `ShouldDoNow()`: whether the patient goes to bed (`HealthAIUtility.ShouldHaveSurgeryDoneNow`), whether a doctor carries them there (`WorkGiver_TakeToBedToOperate`), whether a doctor operates (`WorkGiver_DoBill`, which also skips the doctor's own bills), and the "awaiting operation" alert. A finished operation is always deleted from the list.
+
+**Decision**: a normal recipe for the tab, our own bill behind it, and our own work giver.
+- `Bill_ExamineAfterAlert : Bill_Medical`. Its `ShouldDoNow()` is always false, so nothing of the game's own handling touches it: no bed, no carrying, no surgery, no alert, and other bills are unaffected. It overrides `BaseColor` (the game would draw it reddish), `StatusString` (the small line) and `CompletableEver` (`Examination.CanBeExamined`).
+- A Harmony prefix on `HealthCardUtility.CreateSurgeryBill` answers for our recipe only: it adds our bill and skips the original, and with it the message about missing medical beds. If the method can't be found, there is one log line and the recipe is never offered; the right-click order still works.
+- The recipe's worker: `AvailableOnNow` is `Examination.CanBeExamined`. `AvailableReport` gives "already on the list" as a reason when it is there. `AvailableOnNow` itself stays true then, because the game hides the whole Operations tab when no recipe is available, and some animals from other mods have no other.
+- `WorkGiver_ExamineFromList`: patients on the map with our bill for whom `ExamRules.GoesFromList` holds. It checks our own reservation layer, reach at `Danger.Some`, the doctor's allowed area, and that the patient isn't hostile or in an aggressive mental state. Skipped at once when the tracker holds no records.
+- The job is the existing one, with `job.bill` set. With a bill, it also fails when the bill is deleted or suspended. For both kinds it also fails once a cooldown is running, so that a second doctor on the way stops.
+- "Somebody else could": another spawned humanlike of the colony, not a prisoner, with doctor work active, capable of Manipulation, not downed, not in a mental state, and able to reach the patient. Asleep counts. Asked only when the doctor is the patient.
+- **Every race**: the recipe is given to each flesh race through its own `recipeUsers`, in code after all Defs have loaded, so no other mod's Def is changed. `ThingDef.AllRecipes` is a list made on first use. Where another mod has already asked for it, the recipe is added to that list as well (private field `allRecipesCached`).
+
+**Rejected**: a patch on `Bill_Medical.ShouldDoNow` (asked for every patient all the time, and gives no status line); letting the game's own operation run (bed, a second colonist, deleted after a failure); switching the bill's `suspended` on and off by cooldown (the patient would still be sent to bed, and the player's own suspending would be lost).
+
+**To check in the game**: with Realistic Diseases & Exposure, its operation `RDE_HeadToToeAssessment` on the same patient's list as ours: both can be added, and its one is done while ours waits.
+
+## R13. The note on the health tab (C3)
+
+**Decision**: a hediff without stages, comps or body part, kept in line with the alerts by the tracker (data-model.md). `isBad` false, `makesAlert` false, `makesSickThought` false, `everCurableByItem` false, `scenarioCanAdd` false, `tendable` false, `duplicationAllowed` false (a copy of a pawn has no alert), `forceRemoveOnResurrection` true. A small class of its own only to hide it on the dead until the daily look removes it.
+
+**Rationale**: The health tab lists hediffs and nothing else, so anything other than a hediff would need a patch on its drawing. A hediff that isn't bad and has no stage changes no ability, mood or treatment, and healing items pass it by.
+
+**Kept out of our own lists**: left out of the rows of the options, and out of `ActiveLists.Conditions` even if its name got into the settings some other way.
+
+**To check in the game**: whether Realistic Diseases & Exposure hides it, as it does with illnesses. If so, the note is missing with that mod only; report it, no patch to that mod.
+
+## R14. A doctor examining themselves (C4)
+
+**Decision**: `CanSelfTarget` on the order's provider (without it the game never offers a pawn an order on themselves), and the same job with the doctor as its own target. The patient isn't asked to wait then: the forced wait would end the job. The chance gets the factor 0.7, the same as the game's own self-tending.
+
+The game doesn't offer orders to a colonist who is down, so that limit needs no code.
 
 ## Probes (first build phase)
 

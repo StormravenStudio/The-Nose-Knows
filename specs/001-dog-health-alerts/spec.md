@@ -99,6 +99,23 @@ The customer approved the scenario list, the embryo question included, and chang
 - Q: Which dogs have it? → A: Untrained ones too. Ours: only the colony's grown dogs that are on the Dogs list and on the map, as puppies don't sniff; an asleep or downed dog keeps it. With several dogs selected, each has its own.
 - Q: Does "ready" cover the 2 hours between tries? → A: No. It means the dog is not on cooldown. The hover text says that a dog which finds nothing waits 2 hours before trying the same patient again.
 
+### Session 2026-12-29: Change requests C2 to C4 and the first playtest verdict
+
+C2 to C4 were asked for by the customer and approved by the owner on the same day, for the same test version as C1. Answers marked "ours" can still change in the playtest.
+
+- Q: C2, what does the operation do? → A: After an alert the player can add the examination on the patient's Operations tab. A doctor then does it as ordinary doctor work, as soon as the cooldown is over. After a failure it stays on the list and a doctor tries again after the next cooldown, until the condition is identified or gone, or the player removes it. The right-click order stays.
+- Q: C2, can it be added during the cooldown? → A: Yes, that is what it is for. It can be on the list once per patient (ours).
+- Q: C2, does the patient go to bed? → A: No (ours; the customer is fine with either). The patient carries on with their day and is only asked to wait during the examination itself, as with the order. Nobody lies in bed through a cooldown.
+- Q: C2, does this change "doctors never start one on their own"? → A: Only so far: a doctor starts one by themselves only while the player has it on that patient's list, and not suspended.
+- Q: C2, which doctors? → A: Colonists and slaves assigned to doctor work, like the game's own operations. Mechanoids don't (ours: they have no Medical skill to roll with). It comes after tending, feeding, operating on and rescuing people, and before tending animals (ours).
+- Q: C3, what is "Dog Medical Alerted"? → A: A line on the health tab of any patient with an unidentified alert, colony animals included. One line, however many alerts. It is only a note: no effect, and nothing that hints at the condition. It goes away when everything alerted is identified or gone, or when the patient stops being one. Patients with an open alert in a running colony get it too.
+- Q: C3, can dogs react to it? → A: No. It isn't in the options list, and isn't treated as an illness (ours).
+- Q: C4, can a doctor examine themselves? → A: Yes, at 70% of the chance they would have with someone else: 14% at Medical 0, 66.5% at Medical 20. Everything else is the same. This replaces "The doctor examining themselves: not possible".
+- Q: C4, does the game's "self-tend" setting matter? → A: No (ours). The player orders it or puts it on the list, which is permission enough, and the setting starts switched off.
+- Q: C4 with C2, when does a doctor do their own operation? → A: Only when no other colonist or slave on the map could: assigned to doctor work, able to use their hands, not downed, not in a mental state, and with a way there. One who is asleep or busy counts as able, so the better chance is waited for (ours).
+- Q: What is the button in the options called? → A: "Return to Default" instead of "Back to the starting list". It still works at once, without asking.
+- Q: Are the numbers and texts right? → A: Yes. The wording is clear and the wait for an alert feels right, so chances and times stay.
+
 ## User Scenarios & Testing *(mandatory)*
 
 In every scenario, "listed" means the condition is on the player's conditions list, "dog" means a grown colony animal of a kind on the player's dogs list, and "patient" means a colonist, slave, prisoner or colony animal. "Near" means as FR-005 says, and a dog's "chance" is the one of FR-006.
@@ -171,8 +188,11 @@ After the letter about Ted, the player orders a doctor to examine him. The docto
 9. **Given** an examination that is interrupted before it finishes, **When** the doctor leaves, **Then** there is no result and no cooldown.
 10. **Given** a colony animal, a slave or a prisoner with an alert, **When** a doctor examines them, **Then** it works the same as for a colonist.
 11. **Given** any examination, successful or not, **When** it finishes, **Then** the condition itself is unchanged: not treated, slowed, worsened or cured.
-12. **Given** an alert on a patient, **When** the player gives no order, **Then** no doctor starts our examination on their own.
+12. **Given** an alert on a patient, **When** the player gives no order and the examination isn't on the patient's Operations tab, **Then** no doctor starts our examination on their own.
 13. **Given** a condition that can't be made to show on the health tab, **When** an examination succeeds, **Then** the player is still told its name.
+14. **Given** a colonist who can do doctor work and has an unidentified alert themselves, **When** the player selects them and right-clicks them, **Then** the order is there, and it takes the same time, gives the same kind of result and starts the same cooldown.
+15. **Given** the same doctor, **When** their chance on themselves is compared with their chance on someone else, **Then** it is 70% of it at every skill level.
+16. **Given** a colonist who can't do doctor work, **When** they have an alert themselves, **Then** they aren't offered the order on themselves.
 
 ---
 
@@ -252,6 +272,56 @@ The player runs a very large mod list, including one where a doctor has to exami
 7. **Given** Aliens: Xenomorph is active and our examination has just finished on a patient, successful or not, **When** the player orders that mod's own probe on the same patient, **Then** it can be done at once and works as usual.
 8. **Given** an illness Realistic Diseases & Exposure keeps hidden, **When** our examination identifies it, **Then** the player is told its name, and that mod's own examination and treatment go on as if ours hadn't happened.
 
+---
+
+### User Story 9 - The examination as an operation (Priority: P2, change request C2)
+
+Ted's examination failed. Instead of remembering to order it again in 12 hours, the player opens Ted's Operations tab and adds "Examine after a dog's alert". Half a day later a doctor walks up to Ted by themselves and tries again.
+
+(User Story 8 is the dog's button, change request C1: FR-032 to FR-034.)
+
+**Why this priority**: Without it the player has to watch the cooldown, which is what the customer asked to be rid of.
+
+**Independent Test**: Put the examination on the list of a patient during the cooldown, let time run, and confirm that no doctor comes before the cooldown is over and that one comes after it.
+
+**Acceptance Scenarios**:
+
+1. **Given** a patient with an unidentified alert, **When** the player opens the list of operations to add, **Then** the examination is there, during the cooldown too.
+2. **Given** a patient without an unidentified alert, **When** the player opens that list, **Then** it isn't there.
+3. **Given** it is on the list and there is no cooldown, **When** a colonist assigned to doctor work is free, **Then** they go and examine the patient without an order.
+4. **Given** it is on the list and the cooldown runs, **When** time passes, **Then** no doctor comes until it is over, and one comes after that. The list entry shows the time left.
+5. **Given** the doctor's examination from the list fails, **When** it finishes, **Then** the entry stays, and a doctor tries again after the next cooldown.
+6. **Given** the entry is on the list, **When** the last alert is identified, by the list or by an order, or its condition is gone, **Then** the entry leaves the list.
+7. **Given** the entry is on the list, **When** the player removes or suspends it, **Then** no doctor comes; one already on it stops, with no result and no cooldown.
+8. **Given** the entry is on the list, **When** the patient isn't in bed, **Then** they aren't sent or carried to bed for it and carry on with what they were doing until the doctor examines them.
+9. **Given** it is already on the list, **When** the player opens the list of operations to add, **Then** it can't be added a second time.
+10. **Given** a colony animal, a slave or a prisoner with an unidentified alert, **When** the examination is added for them, **Then** it works the same.
+11. **Given** the entry is on the list, **When** the game is saved and loaded, **Then** it is still there and still works.
+12. **Given** a colonist alone on the map who is assigned to doctor work and has the entry on their own list, **When** the cooldown is over, **Then** they examine themselves; **and given** another colonist could do it, **Then** they leave it to that one.
+13. **Given** other operations on the same patient, from the game or another mod, **When** ours is on the list too, **Then** they go on as they would without it.
+
+---
+
+### User Story 10 - A note on the health tab (Priority: P3, change request C3)
+
+The player opens a colonist's health tab and sees "Dog Medical Alerted": a dog has alerted to them and nobody has found out why yet.
+
+**Why this priority**: It shows at a glance who still needs an examination, but the letter has already said so once.
+
+**Independent Test**: Let a dog alert on a patient and confirm the line is there; identify the condition and confirm it is gone.
+
+**Acceptance Scenarios**:
+
+1. **Given** a patient of any kind, **When** a dog alerts on them, **Then** their health tab shows "Dog Medical Alerted", and its description says that a dog alerted to them and a doctor needs to examine them to find out why.
+2. **Given** several unidentified alerts on one patient, **When** the player looks at the health tab, **Then** there is one such line.
+3. **Given** the line, **When** the player reads it and its description, **Then** nothing gives the condition away.
+4. **Given** the line, **When** an examination fails, **Then** it stays; **when** one succeeds, or the condition is gone, **Then** it goes away.
+5. **Given** the line, **When** the patient stops being one (released, sold, left, dead), **Then** it no longer shows on them.
+6. **Given** a running colony with an unidentified alert from before this version, **When** the save is loaded, **Then** the patient gets the line.
+7. **Given** the line, **When** the game is saved and loaded, **Then** there is still exactly one.
+8. **Given** the line on a patient, **When** dogs are near them, **Then** no dog alerts to it; it isn't in the options list either.
+9. **Given** the line, **When** the patient's abilities, mood, pain and need of treatment are compared with before, **Then** nothing has changed.
+
 ### Edge Cases
 
 - **The condition goes away before the examination:** if nothing alerted and unidentified is left on the patient, our examination is no longer offered. If it goes away during the examination, the doctor stops, with no result and no cooldown.
@@ -270,7 +340,11 @@ The player runs a very large mod list, including one where a doctor has to exami
 - **Travelling caravans:** dogs only sniff on a map, not while a caravan is on the road.
 - **The cooldown is changed while one is running:** the new length counts from the last examination.
 - **The game is saved during a cooldown:** the time left is the same after loading.
-- **The doctor examining themselves:** not possible; another doctor has to do it.
+- **The doctor examining themselves:** possible, at 70% of their chance (User Story 3, scenarios 14 to 16). A colonist who is down can't, so someone alone and collapsed still needs help.
+- **An order while the operation is on the list:** both can be used. Whoever comes second is told the patient is already being examined, or finds the cooldown running.
+- **A doctor on the way when the cooldown starts** (another doctor finished first): they stop, with no result.
+- **A new alert after everything was identified:** the operation left the list then, so the player adds it again.
+- **A patient outside the doctor's allowed area, attacking, or hostile:** no doctor goes there by themselves; the player can still order it as before.
 - **A condition turns into a different one:** the new one is treated as a new condition, with its own letter if it is on the list. An unidentified alert on the old one ends with it.
 - **A quest lodger leaves the colony:** they stop being a patient.
 - **Mechanoids and ghouls:** never patients, even when the player controls them.
@@ -308,18 +382,29 @@ The player runs a very large mod list, including one where a doctor has to exami
 
 **The examination**
 
-- **FR-012**: The player MUST be able to order a colonist who can do doctor work to examine a patient who has an alert that hasn't been identified. It MUST NOT be offered otherwise, and doctors MUST NOT start it on their own.
+- **FR-012**: The player MUST be able to order a colonist who can do doctor work to examine a patient who has an alert that hasn't been identified, themselves included. It MUST NOT be offered otherwise, and doctors MUST NOT start it on their own unless the player has put it on the patient's Operations tab (FR-035).
 - **FR-013**: The examination MUST take a little time at the patient (one in-game hour), and MUST NOT need medicine or a bed. An interrupted one MUST have no result and no cooldown.
-- **FR-014**: The chance of success MUST rise evenly with the doctor's Medical skill, from 20% at skill 0 to 95% at skill 20, and depend on nothing else. One examination MUST make one roll for all of the patient's unidentified alerts.
+- **FR-014**: The chance of success MUST rise evenly with the doctor's Medical skill, from 20% at skill 0 to 95% at skill 20. For a doctor examining themselves it MUST be 70% of that. It MUST depend on nothing else. One examination MUST make one roll for all of the patient's unidentified alerts.
 - **FR-015**: On success, the player MUST be told the name of every alerted condition on the patient, and each one that can be shown MUST show on the health tab from then on.
 - **FR-016**: On failure, the player MUST be told that it wasn't identified, with nothing given away.
 - **FR-017**: After a finished examination, successful or not, the patient MUST NOT be examined our way again by any doctor until the cooldown is over. The player MUST be able to see the time left.
 - **FR-018**: Neither the alert nor the examination may treat, cure, slow, worsen or otherwise change a condition, apart from making it visible.
 - **FR-019**: Our examination MUST have its own name and cooldown, and MUST NOT use up, replace, block or answer another mod's examination.
 
+**The examination as an operation** (change request C2)
+
+- **FR-035**: While a patient has an unidentified alert, the player MUST be able to add our examination on their Operations tab, during the cooldown too, and at most once. While it is there and not suspended, a colonist or slave assigned to doctor work MUST do it as ordinary work whenever the cooldown is over. All rules of the examination (FR-013 to FR-018) apply unchanged.
+- **FR-036**: The entry MUST stay after a failure, MUST leave the list when nothing unidentified is left or the patient stops being one, and MUST be kept when saving and loading. Removing or suspending it MUST stop a doctor who is doing it because of the list, with no result and no cooldown. It MUST show the time left while the cooldown runs.
+- **FR-037**: The entry MUST NOT send anyone to bed, use medicine or anaesthetic, or hold up other operations on the patient. A doctor MUST do their own entry only when nobody else on the map could (Clarifications, C4 with C2).
+
+**The note on the health tab** (change request C3)
+
+- **FR-038**: Every patient with an unidentified alert MUST have exactly one line "Dog Medical Alerted" on the health tab, and nobody else. It MUST come and go with the alerts, also for alerts from before this version.
+- **FR-039**: The line MUST NOT have any effect, hint at the condition, count as an illness or need treatment. Dogs MUST NOT react to it, and the options MUST NOT list it.
+
 **Options**
 
-- **FR-020**: The options MUST show every condition in the game with the mod it comes from, and let the player add and remove them, search by name and filter by mod.
+- **FR-020**: The options MUST show every condition in the game (except our own note, FR-039) with the mod it comes from, and let the player add and remove them, search by name and filter by mod.
 - **FR-021**: The options MUST show the animals that count as dogs, and let the player add, remove and search animals from the base game and other mods.
 - **FR-022**: The options MUST let the player set the examination cooldown, from none to 5 days. It starts at half a day (12 in-game hours).
 - **FR-023**: Changed options MUST apply without a restart and MUST be kept after a restart and after an update of the mod.
@@ -370,4 +455,4 @@ Ours, shown to the customer in the scenario review (see also Clarifications):
 - **The starting conditions** are the nine in Clarifications. The customer checks them in the scenario review.
 - **Showing a condition on the health tab** is tried in the running game early in the build, for the two hidden ones of Aliens: Xenomorph first. Where one can't be shown, the examination still names it (User Story 3, scenario 13).
 
-Out of scope: treating or slowing conditions, new conditions, new animals, changes to other mods, and dogs checking visitors, raiders or wild animals.
+Out of scope: treating or slowing conditions, new conditions (the note of FR-038 is not one: it has no effect), new animals, changes to other mods, and dogs checking visitors, raiders or wild animals.
