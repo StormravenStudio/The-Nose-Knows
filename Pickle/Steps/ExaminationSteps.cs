@@ -373,7 +373,8 @@ namespace TheNoseKnows.Steps
                     pawn.drafter.Drafted = false;
                 }
 
-                ctx.Require(pawn.workSettings.GetPriority(WorkTypeDefOf.Doctor) == 1 && !pawn.Drafted && !pawn.Downed,
+                // Not the priority number: with manual priorities off, the game gives 3 for any work switched on.
+                ctx.Require(pawn.workSettings.WorkIsActive(WorkTypeDefOf.Doctor) && !pawn.Drafted && !pawn.Downed,
                     $"{name} is not ready to work as a doctor");
             });
         }
