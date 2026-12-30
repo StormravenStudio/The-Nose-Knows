@@ -65,7 +65,7 @@ namespace TheNoseKnows.Steps
                 Select(ctx, doctor);
                 List<FloatMenuOption> options = FloatMenuMakerMap.GetOptions(new List<Pawn> { doctor },
                     patient.DrawPos, out FloatMenuContext _);
-                ctx.Require(options.Any(o => o.Label.StripTags().StartsWith("Examine " + patient.LabelShort,
+                ctx.Require(options.Any(o => o.Label.StripTags().StartsWith(ExaminationSteps.Line(doctor, patient),
                     StringComparison.Ordinal)), "the menu would not hold the examination order");
 
                 var menu = new FloatMenu(options) { vanishIfMouseDistant = false };

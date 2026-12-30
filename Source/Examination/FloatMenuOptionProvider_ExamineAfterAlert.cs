@@ -18,16 +18,21 @@ namespace TheNoseKnows
 
         protected override bool RequiresManipulation => true;
 
+        /// <summary>Without it the game never offers a pawn an order on themselves.</summary>
+        protected override bool CanSelfTarget => true;
+
         protected override FloatMenuOption GetSingleOptionFor(Pawn clickedPawn, FloatMenuContext context)
         {
             Pawn doctor = context.FirstSelectedPawn;
-            if (doctor == null || doctor == clickedPawn || doctor.WorkTypeIsDisabled(WorkTypeDefOf.Doctor)
+            if (doctor == null || doctor.WorkTypeIsDisabled(WorkTypeDefOf.Doctor)
                 || !Examination.CanBeExamined(clickedPawn))
             {
                 return null;
             }
 
-            string label = "TNK_OrderExamine".Translate(clickedPawn.LabelShort.Named("PATIENT"));
+            string label = doctor == clickedPawn
+                ? "TNK_OrderSelfExamine".Translate()
+                : "TNK_OrderExamine".Translate(clickedPawn.LabelShort.Named("PATIENT"));
             string whyNot = WhyNot(doctor, clickedPawn);
             return whyNot != null
                 ? new FloatMenuOption(label + ": " + whyNot, null)

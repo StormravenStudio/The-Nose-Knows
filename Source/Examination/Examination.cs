@@ -75,9 +75,11 @@ namespace TheNoseKnows
             NamedArgument doctorName = doctor.LabelShort.Named("DOCTOR");
             NamedArgument patientName = patient.LabelShort.Named("PATIENT");
             int medicine = doctor.skills?.GetSkill(SkillDefOf.Medicine).Level ?? 0;
-            if (roll >= ExamRules.Chance(medicine))
+            bool self = doctor == patient;
+            if (roll >= ExamRules.Chance(medicine, self))
             {
-                Messages.Message("TNK_ExaminationFailed".Translate(doctorName, patientName), patient,
+                string failed = self ? "TNK_SelfExaminationFailed" : "TNK_ExaminationFailed";
+                Messages.Message(failed.Translate(doctorName, patientName), patient,
                     MessageTypeDefOf.NeutralEvent);
                 return;
             }
@@ -101,7 +103,7 @@ namespace TheNoseKnows
 
             Find.LetterStack.ReceiveLetter(
                 "TNK_IdentifiedLabel".Translate(patientName),
-                "TNK_IdentifiedText".Translate(doctorName, patientName,
+                (self ? "TNK_IdentifiedSelfText" : "TNK_IdentifiedText").Translate(doctorName, patientName,
                     found.ToCommaList(useAnd: true).Named("CONDITIONS")),
                 NoseDefOf.TNK_Identified,
                 new LookTargets(patient));

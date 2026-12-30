@@ -210,9 +210,9 @@ From the first playtest, into the same test version as C1. Tests first (QA Analy
 
 **12a. Self-examination and the name (C4)**
 
-- [ ] T050 [US3] Add the doctor-is-the-patient factor to `ExamRules.Chance` and the rule `ExamRules.GoesFromList` in `Source/Rules/ExamRules.cs` as in data-model.md, with `Tests/Rules/RuleTests.cs`
-- [ ] T051 [US3] Offer the order on oneself in `Source/Examination/FloatMenuOptionProvider_ExamineAfterAlert.cs` (`CanSelfTarget`), let `JobDriver_ExamineAfterAlert` work with the doctor as patient (no forced wait), and use the self texts of contracts/player-facing.md for the order, activity, letter and message (research.md, R14)
-- [ ] T052 [P] [US4] Rename the options button to "Return to Default" in `Languages/English/Keyed/TheNoseKnows.xml`
+- [x] T050 [US3] Add the doctor-is-the-patient factor to `ExamRules.Chance` and the rule `ExamRules.GoesFromList` in `Source/Rules/ExamRules.cs` as in data-model.md, with `Tests/Rules/RuleTests.cs`
+- [x] T051 [US3] Offer the order on oneself in `Source/Examination/FloatMenuOptionProvider_ExamineAfterAlert.cs` (`CanSelfTarget`), let `JobDriver_ExamineAfterAlert` work with the doctor as patient (no forced wait), and use the self texts of contracts/player-facing.md for the order, activity, letter and message (research.md, R14)
+- [x] T052 [P] [US4] Rename the options button to "Return to Default" in `Languages/English/Keyed/TheNoseKnows.xml`
 
 **12b. The note on the health tab (C3)**
 

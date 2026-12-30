@@ -24,6 +24,10 @@ namespace TheNoseKnows
 
         private Pawn Patient => (Pawn)job.targetA.Thing;
 
+        public override string GetReport() => Patient == pawn
+            ? "TNK_SelfExaminationReport".Translate().ToString()
+            : base.GetReport();
+
         public override void ExposeData()
         {
             base.ExposeData();
@@ -52,12 +56,13 @@ namespace TheNoseKnows
         }
 
         /// <summary>A patient who is up is asked to stand still; one lying down is left alone, and so is one in
-        /// a mental state or hostile to the doctor.</summary>
+        /// a mental state or hostile to the doctor. A doctor examining themselves is left alone too, as the forced
+        /// wait would end this job.</summary>
         private void StartExamining()
         {
             examining = true;
             Pawn patient = Patient;
-            if (patient.Downed || patient.InBed() || !patient.Awake()
+            if (patient == pawn || patient.Downed || patient.InBed() || !patient.Awake()
                 || patient.InMentalState || patient.HostileTo(pawn))
             {
                 return;
