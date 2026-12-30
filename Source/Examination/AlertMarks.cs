@@ -9,7 +9,11 @@ namespace TheNoseKnows
     /// </summary>
     internal static class AlertMarks
     {
-        public static void Update(Pawn pawn)
+        public static void Update(Pawn pawn) => Set(pawn, Examination.CanBeExamined(pawn));
+
+        /// <summary>The same, for a caller that already knows the answer.</summary>
+        /// <param name="wanted">Whether the pawn is to carry the note.</param>
+        public static void Set(Pawn pawn, bool wanted)
         {
             List<Hediff> hediffs = pawn.health?.hediffSet?.hediffs;
             if (hediffs == null)
@@ -17,7 +21,6 @@ namespace TheNoseKnows
                 return;
             }
 
-            bool wanted = Examination.CanBeExamined(pawn);
             bool found = false;
             for (int i = hediffs.Count - 1; i >= 0; i--)
             {

@@ -363,16 +363,22 @@ namespace TheNoseKnows
         /// drops a record with nothing left to remember.</summary>
         private void Update(PatientRecord record, Pawn pawn, int now)
         {
+            bool unidentified = false;
             for (int i = record.alerts.Count - 1; i >= 0; i--)
             {
                 if (!HasCondition(pawn, record.alerts[i].conditionDefName))
                 {
                     record.alerts.RemoveAt(i);
                 }
+                else if (!record.alerts[i].identified)
+                {
+                    unidentified = true;
+                }
             }
 
-            // Before the record goes, so that nothing is left behind.
-            AlertMarks.Update(pawn);
+            // Before the record goes, so that nothing is left behind. What Examination.CanBeExamined would
+            // answer, from what is already in hand: this runs for every recorded patient on every scan.
+            AlertMarks.Set(pawn, unidentified && IsPatient(pawn));
             if (!PatientRules.KeepRecord(record.alerts.Count, record.lastExaminedTick, now))
             {
                 records.Remove(record.pawnId);
