@@ -193,6 +193,17 @@ After this: both reviews, the full test run, the look check and the playtest, as
 
 ---
 
+## Phase 11: Change request C1
+
+The dog's button (FR-032 to FR-034), from the playtest.
+
+- [x] T042 Add the Sniffing button to the colony's grown dogs on the Dogs list and on the map: `Source/Sniffing/Command_Sniffing.cs`, `Source/Patches/Patch_Pawn_GetGizmos_SniffingButton.cs`, the hover texts in `Languages/English/Keyed/`
+- [x] T043 Take the icon off the Training tab (`Patch_TrainingCard_SniffingIcon` removed)
+- [x] T044 Update `## Unreleased` in `CHANGELOG.md`
+- [x] T045 Add the button's steps to `Pickle/Steps/ButtonSteps.cs` and drop the step for the Training tab's icon
+
+---
+
 ## Dependencies
 
 - Phases 1 → 2 → 3 → 4 → 5 in this order.

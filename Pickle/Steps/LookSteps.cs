@@ -78,21 +78,6 @@ namespace TheNoseKnows.Steps
             });
         }
 
-        [Then("the Sniffing icon is drawn on the Training tab")]
-        public async Task SniffingIconIsDrawn(PickleContext ctx)
-        {
-            int since = 0;
-            await OnMain(() => { since = Time.frameCount; });
-            await ctx.WaitFrames(3);
-            await OnMain(() =>
-            {
-                System.Reflection.PropertyInfo drawn = HarmonyLib.AccessTools.Property(
-                    HarmonyLib.AccessTools.TypeByName("TheNoseKnows.Patch_TrainingCard_SniffingIcon"), "DrawnInFrame");
-                ctx.Require(drawn != null, "the mod has no Sniffing icon patch");
-                ctx.Require((int)drawn.GetValue(null) >= since, "the Sniffing icon was not drawn in the last frames");
-            });
-        }
-
         private static void Select(PickleContext ctx, Pawn pawn)
         {
             ctx.Require(pawn.Spawned, $"{pawn.LabelShort} is not on the map");

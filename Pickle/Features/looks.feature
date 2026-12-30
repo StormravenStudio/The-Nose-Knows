@@ -1,8 +1,9 @@
 Feature: The Nose Knows - look states
   One scenario per thing the feature puts on screen, each ending in a named screenshot, for the
   Lead Developer's look check. Run with -Filter @looks. The pictures are the point; the steps
-  before them only reach the state. The mod has one picture of its own, the Sniffing icon (the
-  Training tab states). See us1-dog-warns.feature for the test map.
+  before them only reach the state. The mod has one picture of its own, the Sniffing icon, shown on
+  the dog's button and not on the Training tab (change request C1). See us1-dog-warns.feature for the
+  test map.
 
   The options pages are @window; their layout is compared with the approved mockup by eye.
 
@@ -125,7 +126,6 @@ Feature: The Nose Knows - look states
     And I open the "Training" inspect tab
     And the game runs for 5 ticks
     Then "Rex" can be trained in Sniffing
-    And the Sniffing icon is drawn on the Training tab
     And I take a screenshot "training-tab-dog"
 
   @looks @master-save
@@ -135,7 +135,6 @@ Feature: The Nose Knows - look states
     And I open the "Training" inspect tab
     And the game runs for 5 ticks
     Then "Rex" can be trained in Sniffing
-    And the Sniffing icon is drawn on the Training tab
     And I take a screenshot "training-tab-dog-level-3"
 
   @looks @master-save
@@ -144,7 +143,7 @@ Feature: The Nose Knows - look states
     When I select the pawn "Rex"
     And I open the "Training" inspect tab
     And the game runs for 5 ticks
-    Then the Sniffing icon is drawn on the Training tab
+    Then "Rex" knows Sniffing completely
     And I take a screenshot "training-tab-dog-learned"
 
   @looks @master-save
@@ -155,6 +154,50 @@ Feature: The Nose Knows - look states
     And the game runs for 5 ticks
     Then "Cow" cannot be trained in Sniffing
     And I take a screenshot "training-tab-cow"
+
+  @looks @master-save
+  Scenario: Look - the dog's button, ready
+    When I select the pawn "Rex"
+    And the game runs for 5 ticks
+    Then the Sniffing button of "Rex" looks ready
+    And I take a screenshot "button-ready"
+
+  @looks @master-save
+  Scenario: Look - the dog's button on cooldown, greyed with the time left
+    Given "Ted" has the condition "GutWorms"
+    When without resting the dogs, a scan runs where every roll succeeds
+    And the game clock moves on 5 hours without running
+    Then the Sniffing button of "Rex" is greyed out with 11 hours left
+    When I select the pawn "Rex"
+    And the game runs for 5 ticks
+    Then I take a screenshot "button-cooldown"
+
+  @looks @master-save
+  Scenario: Look - the hover text of a ready button
+    When I select the pawn "Rex"
+    And I hold the hover text of the Sniffing button of "Rex" open
+    And the game runs for 5 ticks
+    Then I take a screenshot "button-hover-ready"
+
+  @looks @master-save
+  Scenario: Look - the hover text of a button on cooldown
+    Given "Ted" has the condition "GutWorms"
+    When without resting the dogs, a scan runs where every roll succeeds
+    And the game clock moves on 5 hours without running
+    And I select the pawn "Rex"
+    And I hold the hover text of the Sniffing button of "Rex" open
+    And the game runs for 5 ticks
+    Then I take a screenshot "button-hover-cooldown"
+
+  @looks @master-save
+  Scenario: Look - two dogs selected, one ready and one on cooldown
+    Given "Ted" has the condition "GutWorms"
+    When without resting the dogs, a scan runs where every roll succeeds
+    Given the pawn "Bella" stands at (101, 102)
+    When I select the pawns "Rex" and "Bella"
+    And the game runs for 5 ticks
+    Then the Sniffing buttons of "Rex" and "Bella" are not merged into one
+    And I take a screenshot "button-two-dogs"
 
   @looks @window @master-save
   Scenario: Look - the Conditions options page

@@ -91,6 +91,14 @@ The customer approved the scenario list, the embryo question included, and chang
 - Q: What does a dog discover on a patient with several listed conditions? → A: One of them. The next one takes another dog, or the same dog after its cooldown.
 - Q: Does it stay light with many dogs and patients? → A: Only patients with a listed condition nobody has reported are compared with dogs, dogs on cooldown are skipped, and each dog and patient roll at most once in 2 hours. SC-010 measures it.
 
+### Session 2026-12-29: Change request C1, the dog's button (playtest)
+
+- Q: Where does the Sniffing picture go? → A: Off the Training tab (the Sniffing row itself stays) and onto the button bar of the selected dog, as a cooldown indicator.
+- Q: What does it show? → A: Normal when the dog is ready. On cooldown it is greyed out and shows the time left. Pointing at it shows the dog's chance and cooldown at its present Sniffing level.
+- Q: What does clicking it do? → A: Nothing. It only informs; dogs still sniff by themselves.
+- Q: Which dogs have it? → A: Untrained ones too. Ours: only the colony's grown dogs that are on the Dogs list and on the map, as puppies don't sniff; an asleep or downed dog keeps it. With several dogs selected, each has its own.
+- Q: Does "ready" cover the 2 hours between tries? → A: No. It means the dog is not on cooldown. The hover text says that a dog which finds nothing waits 2 hours before trying the same patient again.
+
 ## User Scenarios & Testing *(mandatory)*
 
 In every scenario, "listed" means the condition is on the player's conditions list, "dog" means a grown colony animal of a kind on the player's dogs list, and "patient" means a colonist, slave, prisoner or colony animal. "Near" means as FR-005 says, and a dog's "chance" is the one of FR-006.
@@ -291,6 +299,12 @@ The player runs a very large mod list, including one where a doctor has to exami
 
 - **FR-010**: Sniffing MUST be a skill on the Training tab of animals on the dogs list, taught by a handler like the other skills, and not offered for other animals.
 - **FR-011**: Sniffing MUST have 7 levels, shown on the Training tab like those of other skills, and each level MUST improve both the chance and the cooldown.
+
+**The dog's button** (change request C1)
+
+- **FR-032**: A selected dog of the colony that is grown, on the dogs list and on the map MUST have a button on its button bar with the Sniffing picture, labelled "Sniffing". No other pawn or animal has it. Clicking it MUST do nothing. Several selected dogs each have their own.
+- **FR-033**: While the dog's cooldown (FR-031) runs, the button MUST be greyed out and show the time left. Otherwise it looks normal. Pointing at it MUST show the dog's Sniffing level, its chance and its cooldown at that level, whether it is ready, and that a dog which finds nothing waits 2 hours before trying the same patient again. The wording is in contracts/player-facing.md.
+- **FR-034**: The Training tab MUST show Sniffing as the game shows any skill, with no picture added by the mod.
 
 **The examination**
 

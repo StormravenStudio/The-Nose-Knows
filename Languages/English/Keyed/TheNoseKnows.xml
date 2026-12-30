@@ -5,6 +5,14 @@
   <TNK_SniffingLabel>sniffing</TNK_SniffingLabel>
   <TNK_SniffingDescription>The animal is much more likely to notice health conditions on people and animals that come near it, and is ready to notice the next one sooner. Dogs can do this without training, only not as well, and every level of training helps.</TNK_SniffingDescription>
 
+  <!-- The hover text of the dog's button -->
+  <TNK_DogButtonLevel>Sniffing level {LEVEL} of {MAX}</TNK_DogButtonLevel>
+  <TNK_DogButtonChance>Chance to notice: {CHANCE}</TNK_DogButtonChance>
+  <TNK_DogButtonCooldown>Cooldown after a find: {TIME}</TNK_DogButtonCooldown>
+  <TNK_DogButtonReady>Ready.</TNK_DogButtonReady>
+  <TNK_DogButtonResting>On cooldown: {TIME} left.</TNK_DogButtonResting>
+  <TNK_DogButtonRetry>A dog that finds nothing waits 2 hours before trying the same patient again.</TNK_DogButtonRetry>
+
   <!-- Dog alert letter. It never names the condition. -->
   <TNK_DogAlertLabel>Dog alert: {PATIENT}</TNK_DogAlertLabel>
   <TNK_DogAlertText>{DOG} is alerting to an unknown health condition on {PATIENT}.\n\nA doctor can examine {PATIENT} to find out what it is.</TNK_DogAlertText>

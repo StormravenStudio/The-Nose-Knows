@@ -224,8 +224,7 @@ namespace TheNoseKnows
                 }
 
                 int level = SniffingLevel.Of(dog);
-                if (dogRecords.TryGetValue(dog.thingIDNumber, out DogRecord found)
-                    && SniffRules.CooldownLeft(found.lastFoundTick, now, level) > 0)
+                if (CooldownLeft(dog, level) > 0)
                 {
                     continue;
                 }
@@ -450,6 +449,21 @@ namespace TheNoseKnows
             pawn.Spawned,
             RestUtility.Awake(pawn),
             pawn.Downed);
+
+        /// <summary>The ticks until a dog of this level can notice something again, 0 when it is ready.</summary>
+        internal int CooldownLeft(Pawn dog, int level) =>
+            dogRecords.TryGetValue(dog.thingIDNumber, out DogRecord found)
+                ? SniffRules.CooldownLeft(found.lastFoundTick, Find.TickManager.TicksGame, level)
+                : 0;
+
+        /// <summary>Whether this is a dog with the Sniffing button: one that could sniff, asleep or downed
+        /// included.</summary>
+        internal static bool HasButton(Pawn pawn) =>
+            ActiveLists.Sniffing != null
+            && pawn.Faction != null && pawn.Faction == Faction.OfPlayer
+            && pawn.Spawned && !pawn.Dead
+            && ActiveLists.Dogs.Contains(pawn.def)
+            && IsGrown(pawn);
 
         /// <summary>The last life stage, or one that can breed, for animals with extra stages.</summary>
         private static bool IsGrown(Pawn pawn) =>

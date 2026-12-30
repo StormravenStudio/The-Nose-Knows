@@ -32,6 +32,27 @@ While working, the doctor's activity reads "examining {patient} after a dog's al
 
 **Sniffing**: "The animal is much more likely to notice health conditions on people and animals that come near it, and is ready to notice the next one sooner. Dogs can do this without training, only not as well, and every level of training helps." Shown only for animals on the dogs list.
 
+The mod adds no picture to the Training tab.
+
+## The dog's button
+
+On the button bar of a selected colony dog that is grown, on the dogs list and on the map. Label: **"Sniffing"**. Picture: the Sniffing icon. Clicking does nothing.
+
+| State | Look |
+|---|---|
+| Ready (no cooldown) | Normal |
+| On cooldown | Greyed out, with the time left written on it (the game's usual way of writing a period, as in the order's "can be examined again in {time}") |
+
+Hover text, one line each (Keyed keys in brackets):
+
+1. "Sniffing level {LEVEL} of {MAX}" (`TNK_DogButtonLevel`)
+2. "Chance to notice: {CHANCE}" (`TNK_DogButtonChance`, a whole percentage such as "30%")
+3. "Cooldown after a find: {TIME}" (`TNK_DogButtonCooldown`)
+4. "Ready." (`TNK_DogButtonReady`) or "On cooldown: {TIME} left." (`TNK_DogButtonResting`)
+5. "A dog that finds nothing waits 2 hours before trying the same patient again." (`TNK_DogButtonRetry`)
+
+Level, chance and cooldown are those of the dog's present level.
+
 ## Options
 
 Three pages: Conditions, Dogs, Examination. The layout follows the approved mockup and is not part of this contract until the customer has approved it. What it must do is in the spec (User Story 4, User Story 6, FR-020 to FR-023).

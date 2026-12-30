@@ -46,7 +46,16 @@ Feature: The Nose Knows loads cleanly
     And The Nose Knows has a translated text containing "already being examined"
 
   @smoke @no-fixture
-  Scenario: SC-001 - the game starts without errors, and without warnings involving The Nose Knows
+  Scenario: FR-033 - the hover texts of the dog's button have translation entries
+    Then The Nose Knows has a translated text containing "Sniffing level"
+    And The Nose Knows has a translated text containing "Chance to notice:"
+    And The Nose Knows has a translated text containing "Cooldown after a find:"
+    And The Nose Knows has a translated text containing "Ready."
+    And The Nose Knows has a translated text containing "On cooldown:"
+    And The Nose Knows has a translated text containing "waits 2 hours before trying the same patient again."
+
+  @smoke @no-fixture
+  Scenario: SC-001 -the game starts without errors, and without warnings involving The Nose Knows
     Then no errors were logged while the game started
     And no warnings involving The Nose Knows were logged while the game started
 
