@@ -255,3 +255,7 @@ Phases 1 to 5 give the smallest useful mod: dogs that warn, once. Each later pha
 
 Code and security review done; findings fixed in a4c6810 and re-reviewed: approve. us9-operation 38/38, loads-cleanly 12/12, rule tests 127/127.
 Follow-ups: no scenario for a fleeing or firefighting patient or for the orphan clean-up.
+
+**Look check 2026-12-29 (C1 to C4)**: 41 look screenshots; the new states checked against the spec. One fault (the cooldown line on the operation entry was cut off), fixed in b392661 and checked again.
+
+**Pre-merge result 2026-12-29 (C1 to C4)**: full run with DLCs on the final build; before the row-height fix also `optional-mods` 26 of 26, `loads-cleanly` with all and with each starter mod alone, and `loads-cleanly`, `us3`, `us8`, `us9`, `us10` without DLCs.
