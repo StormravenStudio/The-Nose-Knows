@@ -89,6 +89,10 @@ namespace TheNoseKnows
                     && other.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)
                     && !other.Downed
                     && !other.InMentalState
+                    // A patient outside their allowed area is no way there. The area is asked by itself too:
+                    // nothing is forbidden to a drafted pawn, who will be held to it again.
+                    && patient.Position.InAllowedArea(other)
+                    && !patient.IsForbidden(other)
                     && other.CanReach(patient, PathEndMode.Touch, Danger.Some))
                 {
                     return true;

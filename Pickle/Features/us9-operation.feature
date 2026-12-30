@@ -23,6 +23,8 @@ Feature: The Nose Knows - the examination as an operation
     And "Ada" has "Medicine" at level 20 with 0 flames
     And "Ada" is ready to work as a doctor
     And "Bram" has doctor work switched off in the Work tab
+    # Ted too: left on, he counts as somebody who could, and may examine himself.
+    And "Ted" has doctor work switched off in the Work tab
 
   # ---------------------------------------------------------------------------------------------
   # Adding it
@@ -326,11 +328,13 @@ Feature: The Nose Knows - the examination as an operation
   # A doctor's own entry (US9-12, C4 with C2)
   # ---------------------------------------------------------------------------------------------
 
-  # Everyone else is outside the sealed sickbay, so has no way there.
+  # The others do doctor work, but are outside the sealed sickbay, so have no way there.
   @us9 @master-save @slow @timeout:600
   Scenario: US9-12 - with nobody else who could, a doctor examines themselves
     Given the pawn "Ted" stands at (80, 112)
     And the pawn "Bram" stands at (80, 88)
+    And "Ted" is ready to work as a doctor
+    And "Bram" is ready to work as a doctor
     And "Ada" has self-tend switched off
     And "Ada" has the condition "GutWorms"
     And the examinations doctors carry out roll 0.0
@@ -367,6 +371,16 @@ Feature: The Nose Knows - the examination as an operation
     When the dogs sniff once and every roll succeeds
     And the examination is added on the Operations tab of "Ada"
     And "Bram" is knocked down
+    And the game runs until "Ada" starts examining "Ada", for at most 3000 ticks
+    Then no errors were logged
+
+  @us9 @edge @master-save @slow @timeout:600
+  Scenario: US9-12 - a doctor whose allowed area leaves the patient out doesn't count
+    Given "Bram" is ready to work as a doctor
+    And "Bram" is only allowed in the area from (90, 90) to (93, 93)
+    And "Ada" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And the examination is added on the Operations tab of "Ada"
     And the game runs until "Ada" starts examining "Ada", for at most 3000 ticks
     Then no errors were logged
 
@@ -412,9 +426,9 @@ Feature: The Nose Knows - the examination as an operation
     And the game runs until "Ada" starts examining "Ted", for at most 3000 ticks
     And "Bram" finishes examining "Ted" with a roll of 0.999
     And the game runs for 120 ticks
-    Then the game runs for 3000 ticks and no doctor goes to examine "Ted"
-    And there is a failure message for "Ted" by "Bram"
+    Then there is a failure message for "Ted" by "Bram"
     And "Ted" has 12 hours of examination cooldown left
+    And the game runs for 3000 ticks and no doctor goes to examine "Ted"
 
   @us9 @edge @master-save @slow @timeout:600
   Scenario: Edge - no doctor goes to a patient outside their allowed area, the order still works

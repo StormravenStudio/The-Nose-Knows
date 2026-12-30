@@ -21,8 +21,16 @@ namespace TheNoseKnows
         /// <summary>The dogs that have noticed something not long ago.</summary>
         private readonly Dictionary<int, DogRecord> dogRecords = new Dictionary<int, DogRecord>();
 
-        /// <summary>When each dog last had a chance with each patient. Not saved.</summary>
-        private readonly Dictionary<(int dog, int patient), int> lastRolls = new Dictionary<(int, int), int>();
+        /// <summary>When each dog last had a chance with each patient: by dog, then by patient. Not saved.</summary>
+        private readonly Dictionary<int, Dictionary<int, int>> lastRolls = new Dictionary<int, Dictionary<int, int>>();
+
+        /// <summary>The patients a scan has found, the first <see cref="carrierCount"/> of them, and the dog it
+        /// is at. Kept only to be filled again, so that a scan makes nothing new.</summary>
+        private readonly List<ScanCarrier> carriers = new List<ScanCarrier>();
+
+        private readonly ScanSpot sniffer = new ScanSpot();
+
+        private int carrierCount;
 
         /// <summary>The dogs' Sniffing as the loaded save holds it. Only filled while a game loads.</summary>
         private readonly Dictionary<int, SniffingValues> savedSniffing = new Dictionary<int, SniffingValues>();
@@ -186,7 +194,13 @@ namespace TheNoseKnows
         }
 
         /// <summary>Every dog may try every patient again. For tests.</summary>
-        internal void ForgetRolls() => lastRolls.Clear();
+        internal void ForgetRolls()
+        {
+            foreach (Dictionary<int, int> rolls in lastRolls.Values)
+            {
+                rolls.Clear();
+            }
+        }
 
         /// <summary>One look over a map.</summary>
         /// <param name="roll">The dice roll of a dog, 0 to 1; below the chance is a hit.</param>
@@ -200,19 +214,8 @@ namespace TheNoseKnows
                 return;
             }
 
-            List<(Pawn patient, List<HediffDef> conditions)> carriers = null;
-            IReadOnlyList<Pawn> spawned = map.mapPawns.AllPawnsSpawned;
-            for (int i = 0; i < spawned.Count; i++)
-            {
-                List<HediffDef> unreported = IsPatient(spawned[i]) ? Unreported(spawned[i]) : null;
-                if (unreported != null)
-                {
-                    carriers = carriers ?? new List<(Pawn, List<HediffDef>)>();
-                    carriers.Add((spawned[i], unreported));
-                }
-            }
-
-            if (carriers == null)
+            FindCarriers(map);
+            if (carrierCount == 0)
             {
                 return;
             }
@@ -233,59 +236,115 @@ namespace TheNoseKnows
                     continue;
                 }
 
-                foreach ((Pawn patient, List<HediffDef> conditions) in carriers)
+                Sniff(dog, level, now, roll);
+            }
+
+            // No pawn or room is held on to between scans.
+            sniffer.Set(null);
+            for (int i = 0; i < carrierCount; i++)
+            {
+                carriers[i].Set(null);
+            }
+        }
+
+        /// <summary>Fills <see cref="carriers"/> with the patients on the map who have something to report.</summary>
+        private void FindCarriers(Map map)
+        {
+            carrierCount = 0;
+            IReadOnlyList<Pawn> spawned = map.mapPawns.AllPawnsSpawned;
+            for (int i = 0; i < spawned.Count; i++)
+            {
+                if (carrierCount == carriers.Count)
                 {
-                    if (conditions.Count == 0 || dog == patient)
-                    {
-                        continue;
-                    }
-
-                    // Cheapest first: rooms are only looked up for a pair that is near and due.
-                    int distance = (dog.Position - patient.Position).LengthHorizontalSquared;
-                    if (!SniffRules.InReach(distance, true, false))
-                    {
-                        continue;
-                    }
-
-                    (int, int) pair = (dog.thingIDNumber, patient.thingIDNumber);
-                    int lastRoll = lastRolls.TryGetValue(pair, out int tick) ? tick : -1;
-                    if (!SniffRules.MayRoll(lastRoll, now) || !InReach(dog, patient, distance))
-                    {
-                        continue;
-                    }
-
-                    lastRolls[pair] = now;
-                    if (!SniffRules.Notices(roll(dog), level))
-                    {
-                        continue;
-                    }
-
-                    // One condition of one patient, and the dog is done.
-                    Record(patient).AddAlert(conditions[0].defName);
-                    conditions.RemoveAt(0);
-                    dogRecords[dog.thingIDNumber] = new DogRecord { pawnId = dog.thingIDNumber, lastFoundTick = now };
-                    AlertLetter.Send(dog, patient);
-                    AlertMarks.Update(patient);
-                    break;
+                    carriers.Add(new ScanCarrier());
                 }
+
+                ScanCarrier carrier = carriers[carrierCount];
+                Pawn pawn = spawned[i];
+                FillUnreported(pawn, carrier.Conditions);
+                // The conditions first: most pawns have none of the listed ones.
+                if (carrier.Conditions.Count > 0 && IsPatient(pawn))
+                {
+                    carrier.Set(pawn);
+                    carrierCount++;
+                }
+            }
+        }
+
+        /// <summary>One ready dog's chances with the carriers, until it notices something.</summary>
+        private void Sniff(Pawn dog, int level, int now, Func<Pawn, float> roll)
+        {
+            sniffer.Set(dog);
+            if (!lastRolls.TryGetValue(sniffer.Id, out Dictionary<int, int> rolls))
+            {
+                rolls = new Dictionary<int, int>();
+                lastRolls.Add(sniffer.Id, rolls);
+            }
+
+            IntVec3 cell = sniffer.Cell;
+            for (int i = 0; i < carrierCount; i++)
+            {
+                ScanCarrier carrier = carriers[i];
+                if (carrier.Conditions.Count == 0 || dog == carrier.Pawn)
+                {
+                    continue;
+                }
+
+                // Cheapest first: rooms are only looked up for a pair that is near and due.
+                int distance = (cell - carrier.Cell).LengthHorizontalSquared;
+                if (!SniffRules.InReach(distance, true, false))
+                {
+                    continue;
+                }
+
+                int lastRoll = rolls.TryGetValue(carrier.Id, out int tick) ? tick : -1;
+                if (!SniffRules.MayRoll(lastRoll, now) || !InReach(sniffer, carrier, distance))
+                {
+                    continue;
+                }
+
+                rolls[carrier.Id] = now;
+                if (!SniffRules.Notices(roll(dog), level))
+                {
+                    continue;
+                }
+
+                // One condition of one patient, and the dog is done.
+                Pawn patient = carrier.Pawn;
+                Record(patient).AddAlert(carrier.Conditions[0].defName);
+                carrier.Conditions.RemoveAt(0);
+                dogRecords[sniffer.Id] = new DogRecord { pawnId = sniffer.Id, lastFoundTick = now };
+                AlertLetter.Send(dog, patient);
+                AlertMarks.Update(patient);
+                break;
             }
         }
 
         /// <summary>The daily clear-out of rolls and finds too old to matter.</summary>
         private void DropPastTimes(int now)
         {
-            var oldPairs = new List<(int, int)>();
-            foreach (KeyValuePair<(int dog, int patient), int> entry in lastRolls)
+            var old = new List<int>();
+            foreach (int dog in new List<int>(lastRolls.Keys))
             {
-                if (SniffRules.MayRoll(entry.Value, now))
+                Dictionary<int, int> rolls = lastRolls[dog];
+                old.Clear();
+                foreach (KeyValuePair<int, int> entry in rolls)
                 {
-                    oldPairs.Add(entry.Key);
+                    if (SniffRules.MayRoll(entry.Value, now))
+                    {
+                        old.Add(entry.Key);
+                    }
                 }
-            }
 
-            foreach ((int, int) pair in oldPairs)
-            {
-                lastRolls.Remove(pair);
+                foreach (int patient in old)
+                {
+                    rolls.Remove(patient);
+                }
+
+                if (rolls.Count == 0)
+                {
+                    lastRolls.Remove(dog);
+                }
             }
 
             foreach (DogRecord record in new List<DogRecord>(dogRecords.Values))
@@ -307,12 +366,30 @@ namespace TheNoseKnows
             }
 
             int now = Find.TickManager.TicksGame;
-            // By position: the game fills this list anew on every request, and a note coming or going
-            // may set off such a request.
+            int recorded = records.Count;
+            int found = 0;
+            IReadOnlyList<Pawn> spawned = map.mapPawns.AllPawnsSpawned;
+            for (int i = 0; i < spawned.Count; i++)
+            {
+                if (records.TryGetValue(spawned[i].thingIDNumber, out PatientRecord record))
+                {
+                    found++;
+                    Update(record, spawned[i], now);
+                }
+            }
+
+            if (found >= recorded)
+            {
+                return;
+            }
+
+            // Somebody is carried, held or not on this map. The list of all pawns is dear: the game searches
+            // everything that can hold a pawn to make it. By position: it is filled anew on every request, and
+            // a note coming or going may set off such a request.
             List<Pawn> pawns = map.mapPawns.AllPawns;
             for (int i = 0; i < pawns.Count; i++)
             {
-                if (records.TryGetValue(pawns[i].thingIDNumber, out PatientRecord record))
+                if (!pawns[i].Spawned && records.TryGetValue(pawns[i].thingIDNumber, out PatientRecord record))
                 {
                     Update(record, pawns[i], now);
                 }
@@ -427,36 +504,45 @@ namespace TheNoseKnows
             return record;
         }
 
-        /// <summary>The patient's listed conditions without an alert, each once, or null.</summary>
-        private List<HediffDef> Unreported(Pawn patient)
+        /// <summary>Fills the list with the pawn's listed conditions without an alert, each once.</summary>
+        private void FillUnreported(Pawn pawn, List<HediffDef> found)
         {
-            records.TryGetValue(patient.thingIDNumber, out PatientRecord record);
-            List<HediffDef> found = null;
-            List<Hediff> hediffs = patient.health.hediffSet.hediffs;
+            found.Clear();
+            HashSet<HediffDef> listed = ActiveLists.Conditions;
+            PatientRecord record = null;
+            bool recordLookedUp = false;
+            List<Hediff> hediffs = pawn.health.hediffSet.hediffs;
             for (int i = 0; i < hediffs.Count; i++)
             {
                 HediffDef def = hediffs[i].def;
-                if (!ActiveLists.Conditions.Contains(def) || (record != null && record.HasAlert(def.defName))
-                    || (found != null && found.Contains(def)))
+                if (!listed.Contains(def))
                 {
                     continue;
                 }
 
-                found = found ?? new List<HediffDef>();
-                found.Add(def);
-            }
+                if (!recordLookedUp)
+                {
+                    records.TryGetValue(pawn.thingIDNumber, out record);
+                    recordLookedUp = true;
+                }
 
-            return found;
+                if ((record == null || !record.HasAlert(def.defName)) && !found.Contains(def))
+                {
+                    found.Add(def);
+                }
+            }
         }
 
-        internal static bool IsPatient(Pawn pawn) => PatientRules.IsPatient(
-            pawn.Dead,
-            pawn.RaceProps.IsMechanoid,
-            pawn.IsMutant,
-            pawn.IsColonist,
-            pawn.IsSlaveOfColony,
-            pawn.IsPrisonerOfColony,
-            pawn.IsColonyAnimal);
+        internal static bool IsPatient(Pawn pawn)
+        {
+            // Each is only asked while the ones before it have said no: any one of them will do.
+            bool colonist = pawn.IsColonist;
+            bool slave = !colonist && pawn.IsSlaveOfColony;
+            bool prisoner = !colonist && !slave && pawn.IsPrisonerOfColony;
+            bool animal = !colonist && !slave && !prisoner && pawn.IsColonyAnimal;
+            return PatientRules.IsPatient(
+                pawn.Dead, pawn.RaceProps.IsMechanoid, pawn.IsMutant, colonist, slave, prisoner, animal);
+        }
 
         private static bool CanSniff(Pawn pawn) => ActiveLists.Dogs.Contains(pawn.def) && SniffRules.CanSniff(
             true,
@@ -487,15 +573,14 @@ namespace TheNoseKnows
             || pawn.ageTracker.CurLifeStage.reproductive;
 
         /// <param name="distance">The squared distance between the two.</param>
-        private static bool InReach(Pawn dog, Pawn patient, int distance)
+        private static bool InReach(ScanSpot dog, ScanSpot patient, int distance)
         {
-            Room dogRoom = dog.GetRoom();
-            Room patientRoom = patient.GetRoom();
+            Room dogRoom = dog.Room;
+            Room patientRoom = patient.Room;
             bool known = dogRoom != null && patientRoom != null;
-            return SniffRules.InReach(
-                distance,
-                known && dogRoom == patientRoom,
-                known && dogRoom.PsychologicallyOutdoors && patientRoom.PsychologicallyOutdoors);
+            bool same = known && dogRoom == patientRoom;
+            // Whether two rooms are outdoors can take the game a long count, so only when they differ.
+            return SniffRules.InReach(distance, same, known && !same && dog.Outdoors && patient.Outdoors);
         }
     }
 }

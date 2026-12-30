@@ -75,12 +75,12 @@ namespace TheNoseKnows
                 .Effective(StarterLists.Conditions, settings.conditionsOn, settings.conditionsOff)
                 .Select(DefDatabase<HediffDef>.GetNamedSilentFail)
                 // Never our own note, whatever the settings say.
-                .Where(d => d != null && d != NoseDefOf.TNK_DogMedicalAlerted));
+                .Where(d => d != null && d != NoseDefOf.TNK_DogMedicalAlerted), ByReference<HediffDef>.Instance);
 
             Dogs = new HashSet<ThingDef>(ListRules
                 .Effective(StarterLists.Animals, settings.dogsOn, settings.dogsOff)
                 .Select(DefDatabase<ThingDef>.GetNamedSilentFail)
-                .Where(d => d?.race != null && d.race.Animal));
+                .Where(d => d?.race != null && d.race.Animal), ByReference<ThingDef>.Instance);
 
             GiveSkillToDogs();
         }
