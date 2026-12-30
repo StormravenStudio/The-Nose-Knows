@@ -9,6 +9,7 @@ namespace TheNoseKnows
         /// <summary>Not filled by the game: the skill is made in code at the end of startup.</summary>
         public static TrainableDef TNK_Sniffing => ActiveLists.Sniffing;
 
+        public static HediffDef TNK_DogMedicalAlerted;
         public static JobDef TNK_ExamineAfterAlert;
         public static ReservationLayerDef TNK_Examination;
         public static LetterDef TNK_DogAlert;

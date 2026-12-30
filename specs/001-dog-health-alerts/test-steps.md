@@ -97,7 +97,6 @@ Pawns
 
 ### Phase 6 (US5)
 - `{string} can be trained in Sniffing`, `{string} cannot be trained in Sniffing`: offered and shown on the Training tab, or not
-- `the Sniffing icon is drawn on the Training tab`: the icon was drawn in the last few frames, not skipped
 - `{string} has been taught Sniffing completely`, `{string} knows Sniffing completely`, `{string} has learned {int} steps of Sniffing`: see "The 7 levels"
 - `the dogs sniff once with a roll only Sniffing level {int} or higher can win`, `the dogs sniff once and every roll is the worst there is`: see "The 7 levels"
 - `the handler {string} is set to teach {string} Sniffing`: Sniffing wanted, tameness full, kibble at hand
@@ -217,6 +216,73 @@ New:
 - `I select the pawn {string}`
 - `I open the newest letter titled {string}`
 - `I open the right-click menu of {string} on {string}`: must not close because the mouse is far away
+
+### Phase 12 (change requests C2 to C4), from the QA Analyst
+
+Operations tab. "Added" runs the option the game itself offers; "removed", "suspended" and "resumed" do what the entry's buttons do.
+
+- `the operations to add for {string} include the examination`
+- `the operations to add for {string} do not include the examination`
+- `the operations to add for {string} show the examination greyed out with {string}`
+- `the examination is added on the Operations tab of {string}` (exactly one entry afterwards)
+- `the Operations tab of {string} lists the examination` (exactly one)
+- `the Operations tab of {string} does not list the examination`
+- `the examination entry of {string} reads {string}` (the small status line)
+- `the examination entry of {string} shows {int} hours left` ("Can be examined again in {the game's period text}")
+- `the examination entry of {string} is {word}` (`removed`, `suspended`, `resumed`)
+- `no message about a missing medical bed was shown`
+- `the game's operation {string} is added for {string}`
+- `the operation {string} of {string} is still listed and due`
+- `the game counts {string} as waiting for surgery` (`HealthAIUtility.ShouldHaveSurgeryDoneNow`)
+- `the game does not count {string} as waiting for surgery`
+
+Doctors at work
+
+- `{string} is ready to work as a doctor` (doctor work priority 1, other work off, schedule allows work, needs full, not drafted)
+- `{string} has been undrafted` (sets the pawn's draft off and requires it; `{string} has been drafted` is listed above)
+- `the examinations doctors carry out roll {float}` (needs a replaceable roll in the job driver, which uses `Rand.Value` directly now; restored after the scenario)
+- `the game runs until {string} has {int} examination results, for at most {int} ticks` (success letters plus failure messages about the patient)
+- `the game runs for {int} ticks and no doctor goes to examine {string}` (checked every tick)
+- `the game runs for {int} ticks and {string} does not go to examine {string}`
+- `{string} has self-tend switched off` (set it and require it)
+- `{string} can't be given the self-examination order` (no enabled line; must not require that the pawn can take orders)
+- `{string} goes into the mental state {string}`
+- `{string} is only allowed in the area from \({int}, {int}\) to \({int}, {int}\)`
+- `a medical bed stands at \({int}, {int}\)`
+- `{string} is neither in bed nor on the way to one`
+- `the examination from the list comes after tending, feeding, operating on and rescuing people, and before tending animals`
+- `the examination from the list is not work for mechanoids`
+
+Health note
+
+- `{string} has exactly one dog alert note` (one `TNK_DogMedicalAlerted`, visible)
+- `{string} has no dog alert note` (none visible; none at all on a living pawn)
+- `the dog alert note of {string} reads as the contract says` (label, description; no part, severity or stage)
+- `the dog alert note of {string} does not give away {string}` (label and tooltip)
+- `the dog alert note is taken off {string} by hand`
+- `the abilities, mood, pain and need of treatment of {string} are noted`
+- `the abilities, mood, pain and need of treatment of {string} are as noted`
+- `the options do not offer the condition {string}` (no row, though the Def exists)
+
+Looks
+
+- `I open the operations to add for {string}` (menu held open)
+- `I open the Operations page of the health tab of {string}`
+- `I open the Overview page of the health tab of {string}` (reset to Overview after each scenario)
+- `I hold the hover text of the dog alert note of {string} open`
+
+Existing code to change
+
+- With doctor and patient the same, `Option`, `SuccessLetter`, `FailureMessage` and `Results` in `ExaminationSteps.cs`, and the line check in `LookSteps.OpenRightClickMenu`, use the self texts.
+- `the options offer every condition in the game, each with its mod` leaves out `TNK_DogMedicalAlerted`.
+- `the game is reloaded from a save stripped of The Nose Knows` also removes the note and the entry.
+- The rule tests call `ExamRules.Chance(n)` with one argument: give the new parameter a default or update them.
+
+More manual checks for the playtest
+
+- Add the examination and leave the colony a day: a doctor comes by themselves, and the patient isn't sent to bed.
+- Add it for a prisoner, then make them berserk (dev mode): no doctor walks up to them.
+- Remove and suspend the entry with its buttons: both respond like any other operation.
 
 ## Depends on the probes
 

@@ -5,8 +5,8 @@ using Verse.AI;
 namespace TheNoseKnows
 {
     /// <summary>
-    /// The order in a patient's right-click menu. The game finds this class itself. No work giver goes with it,
-    /// so doctors never start an examination on their own.
+    /// The order in a patient's right-click menu. The game finds this class itself. Doctors start an
+    /// examination on their own only from a patient's list of operations (WorkGiver_ExamineFromList).
     /// </summary>
     public class FloatMenuOptionProvider_ExamineAfterAlert : FloatMenuOptionProvider
     {
@@ -18,16 +18,21 @@ namespace TheNoseKnows
 
         protected override bool RequiresManipulation => true;
 
+        /// <summary>Without it the game never offers a pawn an order on themselves.</summary>
+        protected override bool CanSelfTarget => true;
+
         protected override FloatMenuOption GetSingleOptionFor(Pawn clickedPawn, FloatMenuContext context)
         {
             Pawn doctor = context.FirstSelectedPawn;
-            if (doctor == null || doctor == clickedPawn || doctor.WorkTypeIsDisabled(WorkTypeDefOf.Doctor)
+            if (doctor == null || doctor.WorkTypeIsDisabled(WorkTypeDefOf.Doctor)
                 || !Examination.CanBeExamined(clickedPawn))
             {
                 return null;
             }
 
-            string label = "TNK_OrderExamine".Translate(clickedPawn.LabelShort.Named("PATIENT"));
+            string label = doctor == clickedPawn
+                ? "TNK_OrderSelfExamine".Translate()
+                : "TNK_OrderExamine".Translate(clickedPawn.LabelShort.Named("PATIENT"));
             string whyNot = WhyNot(doctor, clickedPawn);
             return whyNot != null
                 ? new FloatMenuOption(label + ": " + whyNot, null)

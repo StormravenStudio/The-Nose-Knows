@@ -163,11 +163,12 @@ Feature: The Nose Knows - choosing what dogs react to
       | -5    | 0    |
       | 500   | 120  |
 
-  # "Back to the starting list" (Clarifications, mockup session): drops the player's own additions
+  # "Return to Default" (Clarifications, mockup session; renamed from "Back to the starting list",
+  # which the step text still says): drops the player's own additions
   # and removals on that page, at once. The normal run has no starter mod, so the starting conditions
   # list is empty here; with a starter mod: optional-mods.feature. The Dogs page: us6-other-dogs.feature.
   @us4 @window @master-save
-  Scenario: Back to the starting list - the added conditions are dropped at once
+  Scenario: Return to Default - the added conditions are dropped at once
     Given "Ted" has the condition "Malaria"
     When I open the options of The Nose Knows on the "Conditions" page
     And I switch "Malaria" on in the options
@@ -184,7 +185,7 @@ Feature: The Nose Knows - choosing what dogs react to
   # Missing mods' entries have no row on the page, but they are the player's own changes on it, so
   # they go too. FR-028 keeps them when the mod is merely missing, which the other page shows here.
   @us4 @window @edge @master-save
-  Scenario: Back to the starting list - missing mods' entries on that page go too, the rest stays
+  Scenario: Return to Default - missing mods' entries on that page go too, the rest stays
     Given the missing mod's starting condition "AvP_ParasiteFever" is switched off for the dogs
     And the options list the missing condition "TNK_Test_GoneCondition" and the missing animal "TNK_Test_GoneDog" switched on
     And the animal "Cat" is switched on for the dogs
@@ -206,7 +207,7 @@ Feature: The Nose Knows - choosing what dogs react to
 
   # Edge: "A condition is removed from the list after an alert: the alert already given stands."
   @us4 @window @edge @master-save
-  Scenario: Back to the starting list - an alert already given stands, and no new one comes
+  Scenario: Return to Default - an alert already given stands, and no new one comes
     Given the condition "GutWorms" is switched on for the dogs
     And the pawn "Ada" stands at (100, 102)
     And "Ted" has the condition "GutWorms"

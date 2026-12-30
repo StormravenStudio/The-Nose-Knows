@@ -57,7 +57,7 @@ Feature: The Nose Knows - with the optional mods
     Then the number of dog alert letters is 0
 
   @us4 @window @optional @master-save @requires:Sinet.AlienXenomorphs
-  Scenario: Back to the starting list - a removed starting condition is back, an added one is gone
+  Scenario: Return to Default - a removed starting condition is back, an added one is gone
     Given the condition "AvP_ParasiteFever" is switched off for the dogs
     And the condition "GutWorms" is switched on for the dogs
     When I open the options of The Nose Knows on the "Conditions" page
@@ -171,6 +171,27 @@ Feature: The Nose Knows - with the optional mods
     When "Ada" does another mod's examination "RDE_AssessPatient" on "Ted"
     Then the disease mod has found the hidden illness of "Ted" through its own examination
     And no errors were logged
+
+  # research.md, R12: both operations on one list, and its one is done while ours waits.
+  @us9 @optional @master-save @requires:Legator.RealisticDiseasesExposure
+  Scenario: US9-13 - its operation and ours on the same patient's list
+    Given the condition "GutWorms" is switched on for the dogs
+    And "Ted" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And "Ada" finishes examining "Ted" with a roll of 0.999
+    And the examination is added on the Operations tab of "Ted"
+    Then "Ada" can do another mod's examination "RDE_HeadToToeAssessment" on "Ted"
+    When "Ada" does another mod's examination "RDE_HeadToToeAssessment" on "Ted"
+    Then the Operations tab of "Ted" lists the examination
+    And no errors were logged
+
+  # research.md, R13: if that mod hides the note, this fails; report it, don't patch that mod.
+  @us10 @optional @master-save @requires:Legator.RealisticDiseasesExposure
+  Scenario: US10-1 - the health tab note shows with the disease mod
+    Given the condition "GutWorms" is switched on for the dogs
+    And "Ted" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    Then "Ted" has exactly one dog alert note
 
   # ---------------------------------------------------------------------------------------------
   # Sinet.AlienXenomorphs

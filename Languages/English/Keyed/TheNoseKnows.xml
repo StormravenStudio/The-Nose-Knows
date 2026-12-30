@@ -5,6 +5,14 @@
   <TNK_SniffingLabel>sniffing</TNK_SniffingLabel>
   <TNK_SniffingDescription>The animal is much more likely to notice health conditions on people and animals that come near it, and is ready to notice the next one sooner. Dogs can do this without training, only not as well, and every level of training helps.</TNK_SniffingDescription>
 
+  <!-- The hover text of the dog's button -->
+  <TNK_DogButtonLevel>Sniffing level {LEVEL} of {MAX}</TNK_DogButtonLevel>
+  <TNK_DogButtonChance>Chance to notice: {CHANCE}</TNK_DogButtonChance>
+  <TNK_DogButtonCooldown>Cooldown after a find: {TIME}</TNK_DogButtonCooldown>
+  <TNK_DogButtonReady>Ready.</TNK_DogButtonReady>
+  <TNK_DogButtonResting>On cooldown: {TIME} left.</TNK_DogButtonResting>
+  <TNK_DogButtonRetry>A dog that finds nothing waits 2 hours before trying the same patient again.</TNK_DogButtonRetry>
+
   <!-- Dog alert letter. It never names the condition. -->
   <TNK_DogAlertLabel>Dog alert: {PATIENT}</TNK_DogAlertLabel>
   <TNK_DogAlertText>{DOG} is alerting to an unknown health condition on {PATIENT}.\n\nA doctor can examine {PATIENT} to find out what it is.</TNK_DogAlertText>
@@ -14,11 +22,23 @@
   <TNK_IdentifiedText>{DOCTOR} examined {PATIENT} and found out what the dogs were alerting to: {CONDITIONS}.</TNK_IdentifiedText>
   <TNK_ExaminationFailed>{DOCTOR} examined {PATIENT} but couldn't identify the condition.</TNK_ExaminationFailed>
 
+  <!-- A doctor examining themselves -->
+  <TNK_IdentifiedSelfText>{DOCTOR} did a self-examination and found out what the dogs were alerting to: {CONDITIONS}.</TNK_IdentifiedSelfText>
+  <TNK_SelfExaminationFailed>{DOCTOR} did a self-examination but couldn't identify the condition.</TNK_SelfExaminationFailed>
+  <TNK_SelfExaminationReport>doing a self-examination after a dog's alert.</TNK_SelfExaminationReport>
+
   <!-- The order -->
   <TNK_OrderExamine>Examine {PATIENT} after the dog's alert</TNK_OrderExamine>
+  <TNK_OrderSelfExamine>Do a self-examination after the dog's alert</TNK_OrderSelfExamine>
   <TNK_OrderCooldown>can be examined again in {TIME}</TNK_OrderCooldown>
   <TNK_OrderNoPath>no path</TNK_OrderNoPath>
   <TNK_OrderAlreadyExamined>already being examined</TNK_OrderAlreadyExamined>
+
+  <!-- The operation -->
+  <TNK_OperationListed>already on the list</TNK_OperationListed>
+  <TNK_OperationCooldown>Can be examined again in {TIME}</TNK_OperationCooldown>
+  <TNK_OperationBeingExamined>Being examined</TNK_OperationBeingExamined>
+  <TNK_OperationWaiting>Waiting for a doctor</TNK_OperationWaiting>
 
   <!-- The options -->
   <TNK_OptionsTitle>The Nose Knows</TNK_OptionsTitle>
@@ -34,7 +54,7 @@
   <TNK_UnknownMod>unknown mod</TNK_UnknownMod>
   <TNK_OnlyTicked>Only show ticked</TNK_OnlyTicked>
   <TNK_TickedCount>{COUNT} ticked</TNK_TickedCount>
-  <TNK_BackToStart>Back to the starting list</TNK_BackToStart>
+  <TNK_BackToStart>Return to Default</TNK_BackToStart>
   <TNK_TimeBetween>Time between examinations: {TIME}</TNK_TimeBetween>
   <TNK_CooldownNone>none</TNK_CooldownNone>
   <TNK_CooldownMax>5 days</TNK_CooldownMax>

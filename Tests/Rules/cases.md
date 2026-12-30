@@ -4,6 +4,8 @@ The rules that can be checked by calling the built mod, without opening RimWorld
 
 The methods are those of data-model.md, "Rules on plain values". The 20 tiles of FR-005 and the 7 Sniffing levels with their chances and cooldowns (FR-006, FR-031) are approved by the customer; they can still change in the playtest, as can the numbers of FR-013 and FR-014. The rows marked "today's value" hold them, and the other rows are worded against the rule.
 
+In `Chance(n, self)`, self says the doctor is the patient; `Chance(n)` in R30 to R37 is on someone else. In `GoesFromList`, the values are in the order of data-model.md: suspended, ticks of cooldown left, whether the doctor is the patient, whether somebody else could.
+
 A "roll" is one chance of one dog with one patient. "In hours" means game hours of 2,500 ticks. A "level" is the number of training steps of Sniffing, 0 to 7. `Retry` is `SniffRules.RetryTicks`, `p(n)` is `NoticeChance(n)` and `C(n)` is `CooldownTicks(n)`. The "time to alert" of a dog close to a patient all the time is (rolls needed − 1) × `Retry`: the first roll comes at once.
 
 | ID | Rule | Given | Expected | Spec |
@@ -122,3 +124,16 @@ A "roll" is one chance of one dog with one patient. "In hours" means game hours 
 | R112 | Other values at the old position belong to the skill there, and with nothing learned or wished there is nothing to clear | `HoldsOurs(2, true, true, 3, true, true)`, `HoldsOurs(3, false, true, 3, true, true)`, `HoldsOurs(3, true, false, 3, true, true)`, `HoldsOurs(0, false, false, 0, false, false)` | no every time | FR-029 |
 | R113 | A found patient is never missing too long | `MissingTooLong(-1, 900000)` | no | FR-029; review fix |
 | R114 | An unfound patient is kept for 5 days | `MissingTooLong(100000, 100000)`, `(100000, 399999)`, `(100000, 400000)` | no, no, yes | review fix (the 5 days are ours, not in the spec) |
+| R115 | A doctor on themselves at Medical 0, today's value | `Chance(0, self: true)` | 0.14 (within 0.0001) | FR-014, US3-15 |
+| R116 | On themselves at Medical 20, today's value | `Chance(20, self: true)` | 0.665 (within 0.0001) | FR-014, US3-15 |
+| R117 | On themselves in the middle | `Chance(10, self: true)` | 0.4025 (within 0.0001) | FR-014 |
+| R118 | On themselves is 70% at every skill level | `Chance(n, true)` and `Chance(n, false)` for n 0 to 20 | `Chance(n, true) == 0.7 * Chance(n, false)` (within 0.0001) | US3-15 |
+| R119 | Someone else gets the full chance | `Chance(0, false)`, `Chance(10, false)`, `Chance(20, false)` | 0.20, 0.575, 0.95 (within 0.0001) | FR-014 |
+| R120 | A skill outside 0 to 20 on oneself: limited first, then 70% | `Chance(-1, true)`, `Chance(21, true)`, `Chance(100, true)` | 0.14, 0.665, 0.665 (within 0.0001): never below 0.14 | data-model: Rules |
+| R121 | On themselves the chance still rises with every level | `Chance(n + 1, true)` and `Chance(n, true)` for n 0 to 19 | each higher than the one below | US3-6, FR-014 |
+| R122 | Work from the list: someone else, not suspended, no cooldown | `GoesFromList(suspended: false, ticksLeft: 0, self: false, otherCould: false)` | yes | FR-035 |
+| R123 | Another able doctor doesn't matter for someone else | `GoesFromList(false, 0, false, true)` | yes | FR-035 |
+| R124 | Suspended | `GoesFromList(true, 0, self, otherCould)` for all four of self and otherCould | no every time | FR-035, US9-7 |
+| R125 | Cooldown running, also one tick of it | `GoesFromList(false, t, self, otherCould)` for t 1 and 30000, all four combinations | no every time | FR-035, US9-4 |
+| R126 | A doctor's own entry with nobody else who could | `GoesFromList(false, 0, true, false)` | yes | FR-037, US9-12 |
+| R127 | A doctor's own entry while somebody else could | `GoesFromList(false, 0, true, true)` | no | FR-037, US9-12 |

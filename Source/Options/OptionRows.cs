@@ -27,7 +27,9 @@ namespace TheNoseKnows
     /// <summary>The rows of the options lists (research.md, R10).</summary>
     internal static class OptionRows
     {
-        public static List<OptionRow> Conditions() => Make(DefDatabase<HediffDef>.AllDefsListForReading);
+        /// <summary>Every condition but our own note on the health tab.</summary>
+        public static List<OptionRow> Conditions() =>
+            Make(DefDatabase<HediffDef>.AllDefsListForReading.Where(d => d != NoseDefOf.TNK_DogMedicalAlerted));
 
         public static List<OptionRow> Animals() =>
             Make(DefDatabase<ThingDef>.AllDefsListForReading.Where(d => d.race != null && d.race.Animal));

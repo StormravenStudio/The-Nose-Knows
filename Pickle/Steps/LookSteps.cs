@@ -65,7 +65,7 @@ namespace TheNoseKnows.Steps
                 Select(ctx, doctor);
                 List<FloatMenuOption> options = FloatMenuMakerMap.GetOptions(new List<Pawn> { doctor },
                     patient.DrawPos, out FloatMenuContext _);
-                ctx.Require(options.Any(o => o.Label.StripTags().StartsWith("Examine " + patient.LabelShort,
+                ctx.Require(options.Any(o => o.Label.StripTags().StartsWith(ExaminationSteps.Line(doctor, patient),
                     StringComparison.Ordinal)), "the menu would not hold the examination order");
 
                 var menu = new FloatMenu(options) { vanishIfMouseDistant = false };
@@ -75,21 +75,6 @@ namespace TheNoseKnows.Steps
                 Vector2 at = patient.DrawPos.MapToUIPosition();
                 menu.windowRect.x = Mathf.Clamp(at.x + 40f, 0f, UI.screenWidth - menu.windowRect.width);
                 menu.windowRect.y = Mathf.Clamp(at.y, 0f, UI.screenHeight - menu.windowRect.height);
-            });
-        }
-
-        [Then("the Sniffing icon is drawn on the Training tab")]
-        public async Task SniffingIconIsDrawn(PickleContext ctx)
-        {
-            int since = 0;
-            await OnMain(() => { since = Time.frameCount; });
-            await ctx.WaitFrames(3);
-            await OnMain(() =>
-            {
-                System.Reflection.PropertyInfo drawn = HarmonyLib.AccessTools.Property(
-                    HarmonyLib.AccessTools.TypeByName("TheNoseKnows.Patch_TrainingCard_SniffingIcon"), "DrawnInFrame");
-                ctx.Require(drawn != null, "the mod has no Sniffing icon patch");
-                ctx.Require((int)drawn.GetValue(null) >= since, "the Sniffing icon was not drawn in the last frames");
             });
         }
 

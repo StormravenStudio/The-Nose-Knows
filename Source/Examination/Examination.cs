@@ -15,6 +15,20 @@ namespace TheNoseKnows
         public static bool CanBeExamined(Pawn patient) =>
             SniffTracker.IsPatient(patient) && HasUnidentified(patient);
 
+        /// <summary>Whether the patient is drafted, fleeing or fighting a fire: no time to stand still for a
+        /// doctor who was not ordered there by the player.</summary>
+        public static bool Occupied(Pawn patient)
+        {
+            if (patient.Drafted || patient.MentalStateDef == MentalStateDefOf.PanicFlee)
+            {
+                return true;
+            }
+
+            JobDef job = patient.CurJobDef;
+            return job != null && (job == JobDefOf.Flee || job == JobDefOf.FleeAndCower
+                || job == JobDefOf.BeatFire || job == JobDefOf.ExtinguishSelf);
+        }
+
         /// <summary>Whether <see cref="Unidentified"/> would hold anything. Makes no list, as a running
         /// examination asks every tick.</summary>
         private static bool HasUnidentified(Pawn patient)
@@ -59,6 +73,21 @@ namespace TheNoseKnows
                     TheNoseKnowsMod.Settings.cooldownHours);
         }
 
+        /// <summary>Whether a doctor has taken on our examination of the patient.</summary>
+        public static bool BeingExamined(Pawn patient)
+        {
+            var reservations = patient.MapHeld?.reservationManager.ReservationsReadOnly;
+            for (int i = 0; reservations != null && i < reservations.Count; i++)
+            {
+                if (reservations[i].Layer == NoseDefOf.TNK_Examination && reservations[i].Target.Thing == patient)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>The end of an examination: one roll for all open alerts, the cooldown, and the news.
         /// Does nothing when there is no open alert.</summary>
         /// <param name="roll">0 to 1; below the doctor's chance is a success.</param>
@@ -75,9 +104,11 @@ namespace TheNoseKnows
             NamedArgument doctorName = doctor.LabelShort.Named("DOCTOR");
             NamedArgument patientName = patient.LabelShort.Named("PATIENT");
             int medicine = doctor.skills?.GetSkill(SkillDefOf.Medicine).Level ?? 0;
-            if (roll >= ExamRules.Chance(medicine))
+            bool self = doctor == patient;
+            if (roll >= ExamRules.Chance(medicine, self))
             {
-                Messages.Message("TNK_ExaminationFailed".Translate(doctorName, patientName), patient,
+                string failed = self ? "TNK_SelfExaminationFailed" : "TNK_ExaminationFailed";
+                Messages.Message(failed.Translate(doctorName, patientName), patient,
                     MessageTypeDefOf.NeutralEvent);
                 return;
             }
@@ -99,9 +130,11 @@ namespace TheNoseKnows
                 found.Add(instances[0].def.label);
             }
 
+            AlertMarks.Update(patient);
+
             Find.LetterStack.ReceiveLetter(
                 "TNK_IdentifiedLabel".Translate(patientName),
-                "TNK_IdentifiedText".Translate(doctorName, patientName,
+                (self ? "TNK_IdentifiedSelfText" : "TNK_IdentifiedText").Translate(doctorName, patientName,
                     found.ToCommaList(useAnd: true).Named("CONDITIONS")),
                 NoseDefOf.TNK_Identified,
                 new LookTargets(patient));

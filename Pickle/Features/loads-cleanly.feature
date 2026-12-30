@@ -29,6 +29,34 @@ Feature: The Nose Knows loads cleanly
     And def "TNK_Examination" of type "ReservationLayerDef" exists
 
   @smoke @no-fixture
+  Scenario: US9-1 - the operation and its doctor work exist
+    Then def "TNK_ExamineAfterAlertOperation" of type "RecipeDef" exists
+    And def "TNK_ExamineAfterAlertOperation" field "label" is "Examine after a dog's alert"
+    And def "TNK_ExamineAfterAlertOperation" field "description" is "A doctor examines the patient to find out what a dog was alerting to. It takes an hour, needs no bed or medicine, and can be tried again after the time set in the mod options. It stays on the list until the condition is identified."
+    And def "TNK_ExamineFromList" of type "WorkGiverDef" exists
+
+  @smoke @no-fixture
+  Scenario: US10-1 - the health tab note exists and reads as the contract says
+    Then def "TNK_DogMedicalAlerted" of type "HediffDef" exists
+    And def "TNK_DogMedicalAlerted" field "label" is "Dog Medical Alerted"
+    And def "TNK_DogMedicalAlerted" field "description" is "A dog has alerted to this patient. A doctor needs to examine them to find out why."
+
+  @smoke @no-fixture
+  Scenario: C2 and C4 - the texts of the operation and the self-examination have translation entries
+    Then The Nose Knows has a translated text containing "Do a self-examination after the dog's alert"
+    And The Nose Knows has a translated text containing "doing a self-examination after a dog's alert"
+    And The Nose Knows has a translated text containing "did a self-examination and found out what the dogs were alerting to:"
+    And The Nose Knows has a translated text containing "did a self-examination but couldn't identify the condition."
+    And The Nose Knows has a translated text containing "already on the list"
+    And The Nose Knows has a translated text containing "Can be examined again in"
+    And The Nose Knows has a translated text containing "Being examined"
+    And The Nose Knows has a translated text containing "Waiting for a doctor"
+
+  @smoke @no-fixture
+  Scenario: Clarifications - the options button is called Return to Default
+    Then The Nose Knows has a translated text containing "Return to Default"
+
+  @smoke @no-fixture
   Scenario: US1-1 - both letter kinds exist
     Then def "TNK_DogAlert" of type "LetterDef" exists
     And def "TNK_Identified" of type "LetterDef" exists
@@ -46,7 +74,16 @@ Feature: The Nose Knows loads cleanly
     And The Nose Knows has a translated text containing "already being examined"
 
   @smoke @no-fixture
-  Scenario: SC-001 - the game starts without errors, and without warnings involving The Nose Knows
+  Scenario: FR-033 - the hover texts of the dog's button have translation entries
+    Then The Nose Knows has a translated text containing "Sniffing level"
+    And The Nose Knows has a translated text containing "Chance to notice:"
+    And The Nose Knows has a translated text containing "Cooldown after a find:"
+    And The Nose Knows has a translated text containing "Ready."
+    And The Nose Knows has a translated text containing "On cooldown:"
+    And The Nose Knows has a translated text containing "waits 2 hours before trying the same patient again."
+
+  @smoke @no-fixture
+  Scenario: SC-001 -the game starts without errors, and without warnings involving The Nose Knows
     Then no errors were logged while the game started
     And no warnings involving The Nose Knows were logged while the game started
 

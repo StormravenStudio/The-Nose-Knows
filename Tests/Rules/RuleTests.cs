@@ -726,5 +726,93 @@ namespace RuleTests
             Check.True(!PatientRules.MissingTooLong(100000, 399999), "one tick early");
             Check.True(PatientRules.MissingTooLong(100000, 400000), "after 5 days");
         }
+
+        // A doctor examining themselves
+
+        static void SelfChanceIs(double expected, int level) =>
+            Check.Near(expected, ExamRules.Chance(level, self: true), 0.0001, $"Chance({level}, self)");
+
+        [Case("R115")]
+        static void SelfAtZero() => SelfChanceIs(0.14, 0);
+
+        [Case("R116")]
+        static void SelfAtTwenty() => SelfChanceIs(0.665, 20);
+
+        [Case("R117")]
+        static void SelfInTheMiddle() => SelfChanceIs(0.4025, 10);
+
+        [Case("R118")]
+        static void SelfIsSeventyPercentAtEveryLevel()
+        {
+            for (int n = 0; n <= 20; n++)
+            {
+                SelfChanceIs(0.7 * ExamRules.Chance(n, false), n);
+            }
+        }
+
+        [Case("R119")]
+        static void SomeoneElseGetsTheFullChance()
+        {
+            foreach ((int level, double expected) in new[] { (0, 0.20), (10, 0.575), (20, 0.95) })
+            {
+                Check.Near(expected, ExamRules.Chance(level, false), 0.0001, $"Chance({level}, other)");
+            }
+        }
+
+        [Case("R120")]
+        static void SelfOutOfRange()
+        {
+            SelfChanceIs(0.14, -1);
+            SelfChanceIs(0.665, 21);
+            SelfChanceIs(0.665, 100);
+        }
+
+        [Case("R121")]
+        static void SelfRisesWithEveryLevel()
+        {
+            for (int n = 0; n < 20; n++)
+            {
+                Check.True(ExamRules.Chance(n + 1, true) > ExamRules.Chance(n, true), $"no rise from {n}");
+            }
+        }
+
+        // Work from the list of operations
+
+        static void Goes(bool expected, bool suspended, int ticksLeft, bool self, bool otherCould) =>
+            Check.Equal(expected, ExamRules.GoesFromList(suspended, ticksLeft, self, otherCould),
+                $"GoesFromList({suspended}, {ticksLeft}, {self}, {otherCould})");
+
+        static void NeverGoes(bool suspended, int ticksLeft)
+        {
+            foreach (bool self in new[] { false, true })
+            {
+                foreach (bool otherCould in new[] { false, true })
+                {
+                    Goes(false, suspended, ticksLeft, self, otherCould);
+                }
+            }
+        }
+
+        [Case("R122")]
+        static void SomeoneElseFromTheList() => Goes(true, false, 0, false, false);
+
+        [Case("R123")]
+        static void AnotherDoctorDoesntMatterForSomeoneElse() => Goes(true, false, 0, false, true);
+
+        [Case("R124")]
+        static void SuspendedNeverGoes() => NeverGoes(true, 0);
+
+        [Case("R125")]
+        static void CooldownNeverGoes()
+        {
+            NeverGoes(false, 1);
+            NeverGoes(false, 30000);
+        }
+
+        [Case("R126")]
+        static void OwnEntryWithNobodyElse() => Goes(true, false, 0, true, false);
+
+        [Case("R127")]
+        static void OwnEntryWaitsForSomebodyElse() => Goes(false, false, 0, true, true);
     }
 }

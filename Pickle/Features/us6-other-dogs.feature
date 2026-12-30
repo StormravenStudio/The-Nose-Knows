@@ -84,9 +84,9 @@ Feature: The Nose Knows - dogs from other mods
     And the shown animals include "Husky"
     And the shown animals do not include "LabradorRetriever"
 
-  # "Back to the starting list" on the Dogs page: the player's additions and removals go, at once.
+  # "Return to Default" on the Dogs page: the player's additions and removals go, at once.
   @us6 @window @master-save
-  Scenario: Back to the starting list - the dogs are the three starting kinds again, at once
+  Scenario: Return to Default - the dogs are the three starting kinds again, at once
     Given a colony animal of kind "Cat" called "Tom" stands at (122, 101)
     And the pawn "Rex" stands at (118, 101)
     And the options list the missing condition "TNK_Test_GoneCondition" and the missing animal "TNK_Test_GoneDog" switched on
@@ -112,7 +112,7 @@ Feature: The Nose Knows - dogs from other mods
 
   # Assumptions: training already learned isn't erased when a kind leaves the list.
   @us6 @window @edge @master-save
-  Scenario: Back to the starting list - what a dropped kind had learned counts again if it is added back
+  Scenario: Return to Default - what a dropped kind had learned counts again if it is added back
     Given the animal "Cat" is switched on for the dogs
     And a colony animal of kind "Cat" called "Tom" stands at (122, 101)
     And "Tom" has been taught Sniffing completely

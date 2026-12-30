@@ -49,7 +49,9 @@ namespace TheNoseKnows.Steps
             {
                 OptionList list = Conditions(ctx);
                 var rows = list.All.ToDictionary(r => r.DefName);
-                List<HediffDef> defs = DefDatabase<HediffDef>.AllDefsListForReading;
+                // Our own note on the health tab is not for the dogs to react to.
+                List<HediffDef> defs = DefDatabase<HediffDef>.AllDefsListForReading
+                    .Where(d => d != NoseDefOf.TNK_DogMedicalAlerted).ToList();
                 List<string> missing = defs.Where(d => !rows.ContainsKey(d.defName)).Select(d => d.defName).ToList();
                 ctx.Assert(missing.Count == 0 && list.All.Count == defs.Count,
                     $"{list.All.Count} rows for {defs.Count} conditions; missing: {string.Join(", ", missing)}");
@@ -65,6 +67,17 @@ namespace TheNoseKnows.Steps
                 {
                     ctx.Assert(list.Shown.Count == defs.Count, $"{list.Shown.Count} of {defs.Count} conditions are shown");
                 }
+            });
+        }
+
+        [Then("the options do not offer the condition {string}")]
+        public Task DoesNotOffer(PickleContext ctx, string defName)
+        {
+            return OnMain(() =>
+            {
+                ctx.Require(DefDatabase<HediffDef>.GetNamedSilentFail(defName) != null,
+                    $"there is no condition \"{defName}\"");
+                ctx.Assert(Conditions(ctx).All.All(r => r.DefName != defName), $"the options offer {defName}");
             });
         }
 

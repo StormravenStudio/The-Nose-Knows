@@ -94,6 +94,18 @@ namespace TheNoseKnows.Steps
             });
         }
 
+        [Given("{string} has been undrafted")]
+        public Task Undrafted(PickleContext ctx, string name)
+        {
+            return OnMain(() =>
+            {
+                Pawn pawn = Get(ctx, name);
+                ctx.Require(pawn.drafter != null, $"{name} cannot be drafted");
+                pawn.drafter.Drafted = false;
+                ctx.Require(!pawn.Drafted, $"{name} stayed drafted");
+            });
+        }
+
         [Given("{string} has doctor work switched off in the Work tab")]
         public Task DoctorWorkOff(PickleContext ctx, string name)
         {
@@ -195,8 +207,7 @@ namespace TheNoseKnows.Steps
             return OnMain(() =>
             {
                 Pawn patient = Get(ctx, patientName);
-                string wanted = $"{Get(ctx, doctorName).LabelShort} examined {patient.LabelShort} but couldn't identify the condition."
-                    .CapitalizeFirst();
+                string wanted = FailureText(Get(ctx, doctorName), patient).CapitalizeFirst();
                 List<string> messages = Messaged().Select(m => m.text.StripTags()).ToList();
                 ctx.Assert(messages.Contains(wanted), $"no message reads \"{wanted}\"; there are: " + string.Join(" | ", messages));
             });
@@ -310,8 +321,98 @@ namespace TheNoseKnows.Steps
         }
 
         // ====================================================================================
+        // A doctor's own examination, and doctors left to their work
+        // ====================================================================================
+
+        /// <summary>The recipe behind the entry on the Operations tab.</summary>
+        private const string Operation = "TNK_ExamineAfterAlertOperation";
+
+        [Given("{string} has self-tend switched off")]
+        public Task SelfTendOff(PickleContext ctx, string name)
+        {
+            return OnMain(() =>
+            {
+                Pawn pawn = Get(ctx, name);
+                ctx.Require(pawn.playerSettings != null, $"{name} has no player settings");
+                pawn.playerSettings.selfTend = false;
+                ctx.Require(!pawn.playerSettings.selfTend, $"{name} still tends themselves");
+            });
+        }
+
+        /// <summary>No line that can be clicked; the pawn need not be able to take orders at all.</summary>
+        [Then("{string} can't be given the self-examination order")]
+        public Task NoSelfOrder(PickleContext ctx, string name)
+        {
+            return OnMain(() =>
+            {
+                RequireMap(ctx);
+                Pawn pawn = Get(ctx, name);
+                List<FloatMenuOption> options = FloatMenuMakerMap.GetOptions(new List<Pawn> { pawn }, pawn.DrawPos,
+                    out FloatMenuContext _);
+                ctx.Assert(!options.Any(o => !o.Disabled && o.Label.StripTags() == Line(pawn, pawn)),
+                    $"{name} can be ordered to examine themselves");
+            });
+        }
+
+        [Given("{string} is ready to work as a doctor")]
+        public Task ReadyDoctor(PickleContext ctx, string name)
+        {
+            return OnMain(() =>
+            {
+                Pawn pawn = Get(ctx, name);
+                ctx.Require(!pawn.WorkTypeIsDisabled(WorkTypeDefOf.Doctor), $"{name} is barred from doctor work");
+                pawn.workSettings.EnableAndInitializeIfNotAlreadyInitialized();
+                foreach (WorkTypeDef work in DefDatabase<WorkTypeDef>.AllDefsListForReading)
+                {
+                    if (!pawn.WorkTypeIsDisabled(work))
+                    {
+                        pawn.workSettings.SetPriority(work, work == WorkTypeDefOf.Doctor ? 1 : 0);
+                    }
+                }
+
+                for (int hour = 0; pawn.timetable != null && hour < 24; hour++)
+                {
+                    pawn.timetable.SetAssignment(hour, TimeAssignmentDefOf.Work);
+                }
+
+                foreach (Need need in pawn.needs.AllNeeds)
+                {
+                    need.CurLevelPercentage = 1f;
+                }
+
+                if (pawn.drafter != null)
+                {
+                    pawn.drafter.Drafted = false;
+                }
+
+                // Not the priority number: with manual priorities off, the game gives 3 for any work switched on.
+                ctx.Require(pawn.workSettings.WorkIsActive(WorkTypeDefOf.Doctor) && !pawn.Drafted && !pawn.Downed,
+                    $"{name} is not ready to work as a doctor");
+            });
+        }
+
+        [Then("the Operations tab of {string} does not list the examination")]
+        public Task NotListed(PickleContext ctx, string name)
+        {
+            return OnMain(() =>
+            {
+                int entries = Get(ctx, name).BillStack.Bills.Count(b => b.recipe.defName == Operation);
+                ctx.Assert(entries == 0, $"{name} has {entries} examination entries");
+            });
+        }
+
+        // ====================================================================================
         // Shared
         // ====================================================================================
+
+        /// <summary>The order's line in the contract's words.</summary>
+        internal static string Line(Pawn doctor, Pawn patient) => doctor == patient
+            ? "Do a self-examination after the dog's alert"
+            : $"Examine {patient.LabelShort} after the dog's alert";
+
+        private static string FailureText(Pawn doctor, Pawn patient) => doctor == patient
+            ? $"{doctor.LabelShort} did a self-examination but couldn't identify the condition."
+            : $"{doctor.LabelShort} examined {patient.LabelShort} but couldn't identify the condition.";
 
         /// <summary>Our line in the menu the game builds for a right click on the patient, or null.</summary>
         private static FloatMenuOption Option(PickleContext ctx, string doctorName, string patientName)
@@ -326,7 +427,7 @@ namespace TheNoseKnows.Steps
             ctx.Require(context != null && context.FirstSelectedPawn == doctor, $"{doctorName} can't be given orders");
             ctx.Require(!patient.Spawned || context.ClickedPawns.Contains(patient), $"the right click missed {patientName}");
 
-            string line = $"Examine {patient.LabelShort} after the dog's alert";
+            string line = Line(doctor, patient);
             List<FloatMenuOption> ours = options
                 .Where(o => o.Label.StripTags() == line || o.Label.StripTags().StartsWith(line + ": "))
                 .ToList();
@@ -387,11 +488,13 @@ namespace TheNoseKnows.Steps
         private static IEnumerable<Message> Messaged() => Find.Archive.ArchivablesListForReading.OfType<Message>();
 
         /// <summary>The success letters and failure messages about a patient.</summary>
-        private static List<string> Results(Pawn patient)
+        internal static List<string> Results(Pawn patient)
         {
             string failed = $" examined {patient.LabelShort} but couldn't identify the condition.";
+            string selfFailed = FailureText(patient, patient).CapitalizeFirst();
             return SuccessLetters(patient).Select(Text)
-                .Concat(Messaged().Select(m => m.text.StripTags()).Where(t => t.EndsWith(failed)))
+                .Concat(Messaged().Select(m => m.text.StripTags())
+                    .Where(t => t.EndsWith(failed) || t == selfFailed))
                 .ToList();
         }
 
@@ -400,8 +503,8 @@ namespace TheNoseKnows.Steps
         /// <summary>The list of conditions in the contract's sentence, or null if the letter's text is another.</summary>
         private static string Named(Letter letter, Pawn doctor, Pawn patient)
         {
-            string start = $"{doctor.LabelShort} examined {patient.LabelShort} and found out what the dogs were alerting to: "
-                .CapitalizeFirst();
+            string did = doctor == patient ? "did a self-examination" : $"examined {patient.LabelShort}";
+            string start = $"{doctor.LabelShort} {did} and found out what the dogs were alerting to: ".CapitalizeFirst();
             string text = Text(letter);
             return text != null && text.StartsWith(start) && text.EndsWith(".")
                 ? text.Substring(start.Length, text.Length - start.Length - 1)

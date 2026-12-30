@@ -39,6 +39,19 @@ A record exists while the longest (untrained) cooldown could still run; older on
 ### Sniffing training by pawn
 The game saves training by the skill's position, which shifts when another mod adds or removes a training skill. So the tracker also saves `sniffingIndex` (the skill's position, −1 in older saves) and a `sniffing` list of `pawnId`, `steps`, `learned`, `wanted`. When the position has changed, each pawn's values are restored as its training loads; the old position is cleared only if it still matches what was saved.
 
+### Saved by the game itself, on the pawn
+- **The operation**: a `Bill_ExamineAfterAlert` in the patient's `health.surgeryBills`. No fields of its own.
+- **The note**: a `TNK_DogMedicalAlerted` hediff. No fields of its own.
+
+Both only follow the alerts, which stay the one source of truth. The tracker brings them in line whenever it updates a record (every scan for pawns on a map, once a day elsewhere, and right after an alert or a finished examination):
+
+| The pawn | Note | Operation |
+|---|---|---|
+| Is a patient with an unidentified alert | exactly one, added if missing | left as the player set it |
+| Anything else | removed | removed |
+
+This happens before a record is dropped, so nothing is left behind.
+
 ### In memory only
 - **Last rolls**: for each dog and patient, the tick of the dog's last chance with them. Entries older than 2 hours are dropped once a day. Starts empty after loading.
 
@@ -76,7 +89,8 @@ A name is never in both "on" and "off". Switching a starting entry back on only 
 | `SniffRules.InReach` | squared distance, same room, both outdoors | yes / no, up to `ReachTiles` (20) |
 | `SniffRules.CanSniff` | on the list, grown, of the colony, spawned, awake, downed | yes / no |
 | `PatientRules.IsPatient` | dead, mechanoid, mutant, colonist, slave, prisoner, colony animal | yes / no |
-| `ExamRules.Chance` | Medical 0 to 20 | 0.20 + 0.0375 per level, kept between 0.20 and 0.95 |
+| `ExamRules.Chance` | Medical 0 to 20, whether the doctor is the patient | 0.20 + 0.0375 per level, kept between 0.20 and 0.95; then × 0.7 on themselves (0.14 to 0.665) |
+| `ExamRules.GoesFromList` | suspended, ticks of cooldown left, whether the doctor is the patient, whether somebody else could | yes when not suspended, no cooldown is left, and the patient is someone else or nobody else could |
 | `ExamRules.TicksLeft` | last examined, now, cooldown hours | ticks, 0 = allowed |
 | `ListRules.Effective` | starting, on, off | names in use |
 | `ListRules.Switch` | starting, on, off, name, wanted | new on and off |
@@ -90,6 +104,9 @@ A name is never in both "on" and "off". Switching a starting entry back on only 
 | TrainableDef | `TNK_Sniffing` | Special skill, prerequisite tameness, 7 steps (`SniffRules.Levels`). Created in code at the end of startup, so that it is the last skill (research.md, R6; T014), not in XML. Its name must not change after release |
 | JobDef | `TNK_ExamineAfterAlert` | |
 | ReservationLayerDef | `TNK_Examination` | |
+| RecipeDef | `TNK_ExamineAfterAlertOperation` | Not for a body part, no ingredients, no anaesthetic. In XML for `Human`; the other flesh races are added in code at startup (research.md, R12) |
+| WorkGiverDef | `TNK_ExamineFromList` | Doctor work, `priorityInType` 55, `directOrderable` false (our own order covers it), `canBeDoneByMechs` false, needs Manipulation |
+| HediffDef | `TNK_DogMedicalAlerted` | research.md, R13. Its name must not change after release |
 | LetterDef | `TNK_DogAlert`, `TNK_Identified` | |
 
-The skill needs one picture, an icon for the Training tab. A placeholder is used until the customer's is ready.
+One picture: the customer's Sniffing icon, used on the dog's button.

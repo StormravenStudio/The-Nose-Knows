@@ -6,7 +6,8 @@ Feature: The Nose Knows - a doctor finds out what it is
   succeeds when it is below the doctor's chance. 0.0 always succeeds, 0.999 always fails, 0.5
   fails at Medical 0 and succeeds at Medical 20.
 
-  The order's line is "Examine <patient> after the dog's alert" (contracts/player-facing.md).
+  The order's line is "Examine <patient> after the dog's alert", and "Do a self-examination after
+  the dog's alert" when the doctor is the patient (contracts/player-facing.md).
 
   Background: Ted, Rex and both doctors are shut in the sickbay.
 
@@ -46,12 +47,86 @@ Feature: The Nose Knows - a doctor finds out what it is
     Then "Ada" can order the examination of "Ted"
     And "Ada" has no examination order for "Bram"
 
-  @us3 @edge @master-save
-  Scenario: Edge - a doctor can't examine themselves
-    Given "Ada" has the condition "GutWorms"
+  # A doctor examining themselves (C4). When the doctor and the patient are the same name, the order
+  # steps look for "Do a self-examination after the dog's alert", and the result steps for the
+  # self-examination wording. The game's self-tend setting starts off and must not matter.
+  @us3 @master-save
+  Scenario: US3-14 - a doctor with an alert is offered a self-examination
+    Given "Ada" has self-tend switched off
+    And "Ada" has the condition "GutWorms"
+    Then "Ada" has no examination order for "Ada"
     When the dogs sniff once and every roll succeeds
     Then the number of dog alert letters is 1
+    And "Ada" can order the examination of "Ada"
+    And "Bram" can order the examination of "Ada"
+
+  @us3 @master-save @slow @timeout:600
+  Scenario: US3-14 - a self-examination takes the same hour and starts the same cooldown
+    Given "Ada" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And "Ada" is ordered to examine "Ada"
+    And the game runs until "Ada" starts examining "Ada", for at most 600 ticks
+    Then the activity of "Ada" reads "doing a self-examination after a dog's alert"
+    When the game runs for 2400 ticks
+    Then there is no examination result for "Ada"
+    And "Ada" has no examination cooldown
+    When the game runs for 200 ticks
+    Then there is an examination result for "Ada"
+    And "Ada" has 12 hours of examination cooldown left
+    And no errors were logged
+
+  @us3 @master-save
+  Scenario: US3-14 - a successful self-examination names the condition and shows it
+    Given "Ada" has the condition "LungRotExposure" at severity 0.1
+    When the dogs sniff once and every roll succeeds
+    And "Ada" finishes examining "Ada" with a roll of 0.0
+    Then there is a success letter for "Ada" by "Ada" naming "LungRotExposure"
+    And the health tab of "Ada" shows "LungRotExposure"
     And "Ada" has no examination order for "Ada"
+
+  @us3 @master-save
+  Scenario: US3-14 - a failed self-examination says so and the order waits out the cooldown
+    Given "Ada" has the condition "LungRotExposure" at severity 0.1
+    When the dogs sniff once and every roll succeeds
+    And "Ada" finishes examining "Ada" with a roll of 0.999
+    Then there is a failure message for "Ada" by "Ada"
+    And no letter or message gives away the condition "LungRotExposure"
+    And the examination order of "Ada" for "Ada" shows 12 hours left
+    And the examination order of "Bram" for "Ada" shows 12 hours left
+
+  # Medical 20 is 95% on someone else and 66.5% on oneself, so a roll of 0.7 tells them apart. Every
+  # skill level: rule cases R115 to R121.
+  @us3 @master-save
+  Scenario: US3-15 - on themselves a doctor has a lower chance than on someone else
+    Given "Ada" has the condition "GutWorms"
+    And "Ted" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 2
+    When "Ada" finishes examining "Ada" with a roll of 0.7
+    Then there is a failure message for "Ada" by "Ada"
+    When "Ada" finishes examining "Ted" with a roll of 0.7
+    Then there is a success letter for "Ted" by "Ada" naming "GutWorms"
+    Given the game clock moves on 12 hours without running
+    When "Ada" finishes examining "Ada" with a roll of 0.6
+    Then there is a success letter for "Ada" by "Ada" naming "GutWorms"
+
+  @us3 @master-save
+  Scenario: US3-16 - a colonist who can't do doctor work gets no self-examination
+    Given the pawn "Nora" stands at (100, 100)
+    And "Nora" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 1
+    And "Nora" has no examination order for "Nora"
+    And "Ada" can order the examination of "Nora"
+
+  @us3 @edge @master-save
+  Scenario: Edge - a colonist who is down can't examine themselves
+    Given "Ada" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    Then "Ada" can order the examination of "Ada"
+    When "Ada" is knocked down
+    Then "Ada" can't be given the self-examination order
     And "Bram" can order the examination of "Ada"
 
   @us3 @edge @master-save
@@ -138,12 +213,21 @@ Feature: The Nose Knows - a doctor finds out what it is
     And "Bram" can order the examination of "Ted"
 
   @us3 @master-save @slow @timeout:900
-  Scenario: US3-12 - doctors never start the examination on their own
+  # With the examination on the Operations tab they do: us9-operation.feature.
+  Scenario: US3-12 - with no order and nothing on the Operations tab, no doctor starts it
     Given "Ted" has the condition "GutWorms"
+    And "Ada" has the condition "GutWorms"
+    And "Ada" is ready to work as a doctor
+    And "Bram" is ready to work as a doctor
     When the dogs sniff once and every roll succeeds
-    And the game runs for 10000 ticks
+    And the dogs sniff once and every roll succeeds
+    Then the number of dog alert letters is 2
+    And the Operations tab of "Ted" does not list the examination
+    When the game runs for 10000 ticks
     Then there is no examination result for "Ted"
+    And there is no examination result for "Ada"
     And "Ted" has no examination cooldown
+    And "Ada" has no examination cooldown
     And "Ada" can order the examination of "Ted"
 
   # ---------------------------------------------------------------------------------------------
