@@ -2,7 +2,7 @@
 
 What changed in each version, for players. The newest is at the top.
 
-## Unreleased
+## 1.0.0 - 2026-12-30
 
 First version.
 
