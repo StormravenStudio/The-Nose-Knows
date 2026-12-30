@@ -199,6 +199,176 @@ Feature: The Nose Knows - look states
     Then the Sniffing buttons of "Rex" and "Bella" are not merged into one
     And I take a screenshot "button-two-dogs"
 
+  # ---------------------------------------------------------------------------------------------
+  # The operation (C2)
+  # ---------------------------------------------------------------------------------------------
+
+  @looks @master-save
+  Scenario: Look - the examination in the list of operations to add
+    Given "Ted" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And I open the operations to add for "Ted"
+    And the game runs for 5 ticks
+    Then I take a screenshot "operation-add-list"
+
+  @looks @master-save
+  Scenario: Look - the list of operations to add, already on the list
+    Given "Ted" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And the examination is added on the Operations tab of "Ted"
+    And I open the operations to add for "Ted"
+    And the game runs for 5 ticks
+    Then the operations to add for "Ted" show the examination greyed out with "already on the list"
+    And I take a screenshot "operation-add-list-already"
+
+  @looks @master-save
+  Scenario: Look - the entry waiting for a doctor
+    Given "Ted" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And the examination is added on the Operations tab of "Ted"
+    And I open the Operations page of the health tab of "Ted"
+    And the game runs for 5 ticks
+    Then the examination entry of "Ted" reads "Waiting for a doctor"
+    And I take a screenshot "operation-entry-waiting"
+
+  @looks @master-save
+  Scenario: Look - the entry on cooldown, with the time left
+    Given "Ted" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And "Ada" finishes examining "Ted" with a roll of 0.999
+    And the examination is added on the Operations tab of "Ted"
+    And the game clock moves on 5 hours without running
+    And I open the Operations page of the health tab of "Ted"
+    And the game runs for 5 ticks
+    Then the examination entry of "Ted" shows 7 hours left
+    And I take a screenshot "operation-entry-cooldown"
+
+  @looks @master-save @slow @timeout:600
+  Scenario: Look - the entry while the doctor is examining
+    Given "Ada" is ready to work as a doctor
+    And "Bram" has doctor work switched off in the Work tab
+    And "Ted" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And the examination is added on the Operations tab of "Ted"
+    And the game runs until "Ada" starts examining "Ted", for at most 3000 ticks
+    And I open the Operations page of the health tab of "Ted"
+    And the game runs for 5 ticks
+    Then the examination entry of "Ted" reads "Being examined"
+    And I take a screenshot "operation-entry-being-examined"
+
+  @looks @master-save
+  Scenario: Look - the entry suspended
+    Given "Ted" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And the examination is added on the Operations tab of "Ted"
+    And the examination entry of "Ted" is suspended
+    And I open the Operations page of the health tab of "Ted"
+    And the game runs for 5 ticks
+    Then I take a screenshot "operation-entry-suspended"
+
+  # ---------------------------------------------------------------------------------------------
+  # The note on the health tab (C3)
+  # ---------------------------------------------------------------------------------------------
+
+  @looks @master-save
+  Scenario: Look - the note on a colonist's health tab
+    Given "Ted" has the condition "LungRotExposure" at severity 0.1
+    When the dogs sniff once and every roll succeeds
+    And I close all dialogs
+    And I open the Overview page of the health tab of "Ted"
+    And the game runs for 5 ticks
+    Then "Ted" has exactly one dog alert note
+    And I take a screenshot "health-tab-note"
+
+  @looks @master-save
+  Scenario: Look - the note's hover text
+    Given "Ted" has the condition "LungRotExposure" at severity 0.1
+    When the dogs sniff once and every roll succeeds
+    And I open the Overview page of the health tab of "Ted"
+    And I hold the hover text of the dog alert note of "Ted" open
+    And the game runs for 5 ticks
+    Then I take a screenshot "health-tab-note-hover"
+
+  @looks @master-save
+  Scenario: Look - the note on an animal's health tab
+    Given the pawn "Cow" stands at (101, 103)
+    And "Cow" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And I open the Overview page of the health tab of "Cow"
+    And the game runs for 5 ticks
+    Then "Cow" has exactly one dog alert note
+    And I take a screenshot "health-tab-note-animal"
+
+  # ---------------------------------------------------------------------------------------------
+  # A doctor examining themselves (C4)
+  # ---------------------------------------------------------------------------------------------
+
+  @looks @master-save
+  Scenario: Look - the self-examination order
+    Given "Ada" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    Then "Ada" can order the examination of "Ada"
+    When I open the right-click menu of "Ada" on "Ada"
+    Then I take a screenshot "self-order-clickable"
+
+  @looks @master-save
+  Scenario: Look - the self-examination order during the cooldown
+    Given "Ada" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And "Ada" finishes examining "Ada" with a roll of 0.999
+    And I open the right-click menu of "Ada" on "Ada"
+    Then I take a screenshot "self-order-cooldown"
+
+  @looks @master-save
+  Scenario: Look - a doctor examining themselves, progress bar and activity text
+    Given "Ada" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And "Ada" is ordered to examine "Ada"
+    And the game runs until "Ada" starts examining "Ada", for at most 600 ticks
+    And the game runs for 1200 ticks
+    And I select the pawn "Ada"
+    Then the activity of "Ada" reads "doing a self-examination after a dog's alert"
+    And I take a screenshot "self-examining"
+
+  @looks @master-save
+  Scenario: Look - the success letter of a self-examination
+    Given "Ada" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And "Ada" finishes examining "Ada" with a roll of 0.0
+    And I open the newest letter titled "Identified: Ada"
+    And the game runs for 5 ticks
+    Then I take a screenshot "self-identified-letter-open"
+    And I close all dialogs
+
+  @looks @master-save
+  Scenario: Look - the failure message of a self-examination
+    Given "Ada" has the condition "GutWorms"
+    When the dogs sniff once and every roll succeeds
+    And "Ada" finishes examining "Ada" with a roll of 0.999
+    And the game runs for 10 ticks
+    Then there is a failure message for "Ada" by "Ada"
+    And I take a screenshot "self-failure-message"
+
+  # ---------------------------------------------------------------------------------------------
+  # The options
+  # ---------------------------------------------------------------------------------------------
+
+  @looks @window @master-save
+  Scenario: Look - the Return to Default button on the Conditions page with a change made
+    Given the condition "Malaria" is switched on for the dogs
+    When I open the options of The Nose Knows on the "Conditions" page
+    And the game runs for 5 ticks
+    Then I take a screenshot "options-return-to-default-conditions"
+    And I close all dialogs
+
+  @looks @window @master-save
+  Scenario: Look - the Return to Default button on the Dogs page with a change made
+    Given the animal "Cat" is switched on for the dogs
+    When I open the options of The Nose Knows on the "Dogs" page
+    And the game runs for 5 ticks
+    Then I take a screenshot "options-return-to-default-dogs"
+    And I close all dialogs
+
   @looks @window @master-save
   Scenario: Look - the Conditions options page
     When I open the options of The Nose Knows on the "Conditions" page

@@ -112,7 +112,7 @@ C2 to C4 were asked for by the customer and approved by the owner on the same da
 - Q: C3, can dogs react to it? → A: No. It isn't in the options list, and isn't treated as an illness (ours).
 - Q: C4, can a doctor examine themselves? → A: Yes, at 70% of the chance they would have with someone else: 14% at Medical 0, 66.5% at Medical 20. Everything else is the same. This replaces "The doctor examining themselves: not possible".
 - Q: C4, does the game's "self-tend" setting matter? → A: No (ours). The player orders it or puts it on the list, which is permission enough, and the setting starts switched off.
-- Q: C4 with C2, when does a doctor do their own operation? → A: Only when no other colonist or slave on the map could: assigned to doctor work, able to use their hands, not downed, not in a mental state, and with a way there. One who is asleep or busy counts as able, so the better chance is waited for (ours).
+- Q: C4 with C2, when does a doctor do their own operation? → A: Only when no other colonist or slave on the map could: assigned to doctor work, able to use their hands, not downed, not in a mental state, and with a way there (a patient outside their allowed area, or forbidden to them, is no way there). One who is asleep, busy or drafted counts as able, so the better chance is waited for (ours).
 - Q: What is the button in the options called? → A: "Return to Default" instead of "Back to the starting list". It still works at once, without asking.
 - Q: Are the numbers and texts right? → A: Yes. The wording is clear and the wait for an alert feels right, so chances and times stay.
 
